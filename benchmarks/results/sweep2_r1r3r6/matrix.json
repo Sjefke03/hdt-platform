@@ -33,8 +33,8 @@
       "always_build": false,
       "skip_demo": false,
       "bash": "C:\\Program Files\\Git\\bin\\bash.exe",
-      "python": "C:\\Users\\stefs\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
-      "out": "C:\\Users\\stefs\\Desktop\\Thesis\\benchmarks\\results",
+      "python": "python",
+      "out": "benchmarks/results",
       "run_id": "sweep2_r1r3r6",
       "paired": false,
       "dry_run": false
