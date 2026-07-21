@@ -1,0 +1,61 @@
+{
+  "executable_id": "edes-ogtt4-cumulative",
+  "name": "EDES OGTT4 Cumulative Meal-Stacking Predictor",
+  "version": "1.0.0",
+  "description": "Stacks N verified meals into ONE continuous ogtt4-scenario simulation with baseline carry-over and emits the cumulative predicted glucose/insulin series. Requires HDT-EDES-OGTT4-PARAMS from a prior ogtt4 calibration run.",
+  "image_uri": "executable_registry:5000/edes-ogtt4-cumulative:1.0.0",
+  "ontology_version_tag": "HDT-EDES-1.0.0",
+  "execution_command": [],
+  "env_vars": null,
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-EDES-OGTT4-PARAMS",
+      "name": "pretrained_params",
+      "description": "Pre-fitted EDES parameters from an ogtt4 calibration run",
+      "required": true
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-EDES-MEAL-SEQUENCE",
+      "name": "meal_sequence",
+      "description": "Verified meal sequence to stack into one continuous simulation",
+      "required": false
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "29463-7",
+      "name": "body_weight",
+      "description": "Patient body weight",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "14749-6",
+      "name": "cumulative_glucose_sim",
+      "description": "Continuous meal-stacked plasma glucose (CGM-comparable)",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "20448-7",
+      "name": "cumulative_insulin_sim",
+      "description": "Continuous meal-stacked plasma insulin",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-CUMULATIVE-GUT",
+      "name": "cumulative_gut_sim",
+      "description": "Continuous meal-stacked gut glucose",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-CUMULATIVE-IREM",
+      "name": "cumulative_irem_sim",
+      "description": "Continuous meal-stacked interstitium insulin",
+      "required": true
+    }
+  ]
+}

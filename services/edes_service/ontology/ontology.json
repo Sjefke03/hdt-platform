@@ -1,0 +1,76 @@
+{
+  "ontology_id": "HDT-EDES",
+  "version_tag": "HDT-EDES-1.0.0",
+  "description": "Domain extension for the Extended Dartmouth-Exeter Simulator (EDES). Defines only EDES-specific terms (model inputs, simulated trajectories, the fitted parameter bundle, custom diagnoses and clinical advice) and links them back into the LOINC/SNOMED/SOSA foundation. Raw measurement codes (14749-6, 20448-7, 29463-7) and SNOMED diagnoses (9414007, 44054006) live in the foundation, not here.",
+  "terms": [
+    { "type": "INPUT", "ontology_term_code": "HDT-EDES-MEAL-DOSE", "name": "Oral Glucose Dose", "description": "Carbohydrate load for the predictor (default 75 g for a standard OGTT).", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "g", "required": false, "format": { "value": "float" }, "attributes": { "min": 5, "max": 150, "step": 1, "default": 75, "scale": 1000 } },
+
+    { "type": "PANEL", "ontology_term_code": "HDT-LAB-CGM-PANEL", "name": "CGM Glucose Tolerance Session", "description": "A CGM-based glucose tolerance session — the same panel pattern as the OGTT, but composed from a continuous glucose-monitor stream plus the consumed glucose dose, with NO blood-drawn insulin member. This is the ontology contrast the demo highlights: where the OGTT panels carry a plasma-insulin curve (20448-7), the CGM panel does not — the estimator fits from glucose + dose alone (fasting insulin defaulted). STRUCTURAL; members are scalar observations sharing one group_id. When complete it fires EDES parameter estimation (cgm scenario).", "data_type": "CONCEPT", "term_class": "STRUCTURAL", "attributes": { "scenario": "cgm", "completeness": { "required_members": [ { "code": "14749-6", "min_points": 6 }, { "code": "HDT-EDES-MEAL-DOSE", "min_points": 1 } ] } } },
+
+    { "type": "OUTPUT", "ontology_term_code": "HDT-EDES-PLASMA-GLUCOSE", "name": "Simulated Plasma Glucose Trajectory", "description": "Model-calculated plasma glucose over 240 minutes. The same observable property as LOINC 14749-6, calculated rather than measured (SOSA: an Observation may estimate or calculate).", "data_type": "TIME_SERIES", "term_class": "OBSERVABLE", "unit": "mmol/L", "required": true, "format": { "timestamps_min": "array of float", "values": "array of float" } },
+    { "type": "OUTPUT", "ontology_term_code": "HDT-EDES-PLASMA-INSULIN", "name": "Simulated Plasma Insulin Trajectory", "description": "Model-calculated plasma insulin over 240 minutes.", "data_type": "TIME_SERIES", "term_class": "OBSERVABLE", "unit": "mU/L", "required": true, "format": { "timestamps_min": "array of float", "values": "array of float" } },
+    { "type": "OUTPUT", "ontology_term_code": "HDT-EDES-GUT-GLUCOSE", "name": "Gut Glucose Absorption", "description": "Model-calculated glucose mass in the gut compartment over time.", "data_type": "TIME_SERIES", "term_class": "OBSERVABLE", "unit": "mg", "required": true, "format": { "timestamps_min": "array of float", "values": "array of float" } },
+    { "type": "OUTPUT", "ontology_term_code": "HDT-EDES-INTERSTITIUM-INSULIN", "name": "Interstitium Insulin", "description": "Model-calculated interstitial (remote compartment) insulin over time.", "data_type": "TIME_SERIES", "term_class": "OBSERVABLE", "unit": "mU/L", "required": true, "format": { "timestamps_min": "array of float", "values": "array of float" } },
+    { "type": "OUTPUT", "ontology_term_code": "HDT-EDES-OGTT3-PARAMS", "name": "OGTT3 Fitted Parameters", "description": "Fitted EDES parameter bundle for the OGTT3 scenario (k8 fixed). Produced by the OGTT3 calibration service and consumed as the required input of the OGTT3 prediction service — one term, no SAME_AS indirection.", "data_type": "BUNDLE", "term_class": "OBSERVABLE", "attributes": { "fields": [ { "key": "k1", "label": "k1 — gut absorption", "min": 0.005, "max": 0.15, "step": 0.001, "decimals": 3 }, { "key": "k5", "label": "k5 — insulin secretion", "min": 0.005, "max": 0.08, "step": 0.001, "decimals": 3 }, { "key": "k6", "label": "k6 — insulin clearance", "min": 0.5, "max": 4.0, "step": 0.01, "decimals": 2 }, { "key": "sigma_g", "label": "σ_g — glucose noise", "min": 0.05, "max": 1.0, "step": 0.01, "decimals": 2 }, { "key": "sigma_i", "label": "σ_i — insulin noise", "min": 1.0, "max": 12.0, "step": 0.1, "decimals": 1 } ] } },
+    { "type": "OUTPUT", "ontology_term_code": "HDT-EDES-OGTT4-PARAMS", "name": "OGTT4 Fitted Parameters", "description": "Fitted EDES parameter bundle for the OGTT4 scenario (free k8, beta-cell enabled). Produced by the OGTT4 calibration service and consumed as the required input of the OGTT4 prediction service — one term, no SAME_AS indirection.", "data_type": "BUNDLE", "term_class": "OBSERVABLE", "attributes": { "fields": [ { "key": "k1", "label": "k1 — gut absorption", "min": 0.005, "max": 0.15, "step": 0.001, "decimals": 3 }, { "key": "k5", "label": "k5 — insulin secretion", "min": 0.005, "max": 0.08, "step": 0.001, "decimals": 3 }, { "key": "k6", "label": "k6 — insulin clearance", "min": 0.5, "max": 4.0, "step": 0.01, "decimals": 2 }, { "key": "k8", "label": "k8 — insulin action", "min": 1.0, "max": 16.0, "step": 0.1, "decimals": 1 }, { "key": "sigma_g", "label": "σ_g — glucose noise", "min": 0.05, "max": 1.0, "step": 0.01, "decimals": 2 }, { "key": "sigma_i", "label": "σ_i — insulin noise", "min": 1.0, "max": 12.0, "step": 0.1, "decimals": 1 } ] } },
+    { "type": "OUTPUT", "ontology_term_code": "HDT-EDES-CGM-PARAMS", "name": "CGM Fitted Parameters", "description": "Fitted EDES parameter bundle for the CGM scenario (k8 fixed). Produced by the CGM calibration service and consumed as the required input of the CGM prediction service — one term, no SAME_AS indirection.", "data_type": "BUNDLE", "term_class": "OBSERVABLE", "attributes": { "fields": [ { "key": "k1", "label": "k1 — gut absorption", "min": 0.005, "max": 0.15, "step": 0.001, "decimals": 3 }, { "key": "k5", "label": "k5 — insulin secretion", "min": 0.005, "max": 0.08, "step": 0.001, "decimals": 3 }, { "key": "k6", "label": "k6 — insulin clearance", "min": 0.5, "max": 4.0, "step": 0.01, "decimals": 2 }, { "key": "sigma_g", "label": "σ_g — glucose noise", "min": 0.05, "max": 1.0, "step": 0.01, "decimals": 2 }, { "key": "sigma_i", "label": "σ_i — insulin noise", "min": 1.0, "max": 12.0, "step": 0.1, "decimals": 1 } ] } },
+
+    { "type": "DIAGNOSIS", "ontology_term_code": "HDT-DIAG-ELEVATED-FASTING-GLUCOSE", "name": "Elevated Fasting Glucose", "description": "Fasting plasma glucose above 6.1 mmol/L.", "data_type": "BOOLEAN", "term_class": "OBSERVABLE", "threshold": 6.1, "unit": "mmol/L" },
+    { "type": "DIAGNOSIS", "ontology_term_code": "HDT-DIAG-NORMAL-GLUCOSE", "name": "Normal Glucose Regulation", "description": "Fasting glucose at or below 6.1 mmol/L AND peak glucose below 7.8 mmol/L.", "data_type": "BOOLEAN", "term_class": "OBSERVABLE", "unit": "mmol/L" },
+    { "type": "DIAGNOSIS", "ontology_term_code": "HDT-DIAG-INSULIN-RESISTANCE", "name": "Insulin Resistance", "description": "HOMA-IR above 3.0.", "data_type": "BOOLEAN", "term_class": "OBSERVABLE", "threshold": 3.0, "metric": "homa_ir", "reference": "Matthews et al. 1985", "attributes": { "snomed_candidate": "48606007", "verify": true } },
+    { "type": "DIAGNOSIS", "ontology_term_code": "HDT-DIAG-BORDERLINE-IR", "name": "Borderline Insulin Resistance", "description": "HOMA-IR between 2.0 and 3.0.", "data_type": "BOOLEAN", "term_class": "OBSERVABLE", "threshold_low": 2.0, "threshold_high": 3.0, "metric": "homa_ir" },
+    { "type": "DIAGNOSIS", "ontology_term_code": "HDT-DIAG-NORMAL-IR", "name": "Normal Insulin Sensitivity", "description": "HOMA-IR below 2.0.", "data_type": "BOOLEAN", "term_class": "OBSERVABLE", "threshold": 2.0, "metric": "homa_ir" },
+    { "type": "DIAGNOSIS", "ontology_term_code": "HDT-DIAG-IMPAIRED-BCF", "name": "Impaired Beta-cell Function", "description": "Insulinogenic index below 0.2 (OGTT4 only).", "data_type": "BOOLEAN", "term_class": "OBSERVABLE", "threshold": 0.2, "metric": "insulinogenic_index", "reference": "Wareham et al. 1995" },
+    { "type": "DIAGNOSIS", "ontology_term_code": "HDT-DIAG-REDUCED-BCF", "name": "Reduced Beta-cell Function", "description": "Insulinogenic index between 0.2 and 0.4 (OGTT4 only).", "data_type": "BOOLEAN", "term_class": "OBSERVABLE", "threshold_low": 0.2, "threshold_high": 0.4, "metric": "insulinogenic_index" },
+    { "type": "DIAGNOSIS", "ontology_term_code": "HDT-DIAG-NORMAL-BCF", "name": "Normal Beta-cell Function", "description": "Insulinogenic index at or above 0.4 (OGTT4 only).", "data_type": "BOOLEAN", "term_class": "OBSERVABLE", "threshold": 0.4, "metric": "insulinogenic_index" },
+
+    { "type": "INPUT", "ontology_term_code": "HDT-EDES-MEAL-SEQUENCE", "name": "Verified Meal Sequence", "description": "The patient’s verified (actually-eaten) meal log so far, as an ordered list of meal events {clock_min, dose}. The cumulative predictor stacks these into ONE continuous simulation with baseline carry-over. dose is in grams (converted to mg in the model).", "data_type": "TIME_SERIES", "term_class": "OBSERVABLE", "required": true, "format": { "meals": "array of {clock_min: float, dose: float}", "now_min": "float" } },
+    { "type": "OUTPUT", "ontology_term_code": "HDT-EDES-CUMULATIVE-GUT", "name": "Cumulative Predicted Gut Glucose", "description": "Continuous meal-stacked gut glucose absorption across the verified window.", "data_type": "TIME_SERIES", "term_class": "OBSERVABLE", "unit": "mg", "required": true, "format": { "timestamps_min": "array of float", "values": "array of float" } },
+    { "type": "OUTPUT", "ontology_term_code": "HDT-EDES-CUMULATIVE-IREM", "name": "Cumulative Predicted Interstitium Insulin", "description": "Continuous meal-stacked interstitial (remote) insulin across the verified window.", "data_type": "TIME_SERIES", "term_class": "OBSERVABLE", "unit": "mU/L", "required": true, "format": { "timestamps_min": "array of float", "values": "array of float" } }
+  ],
+  "relations": [
+    { "source_code": "14749-6", "source_system": "LOINC", "target_code": "HDT-EDES-PLASMA-GLUCOSE", "type": "AFFECTS" },
+    { "source_code": "20448-7", "source_system": "LOINC", "target_code": "HDT-EDES-PLASMA-INSULIN", "type": "AFFECTS" },
+    { "source_code": "HDT-EDES-MEAL-DOSE", "target_code": "HDT-EDES-GUT-GLUCOSE", "type": "AFFECTS" },
+
+    { "source_code": "HDT-EDES-PLASMA-GLUCOSE", "target_code": "14749-6", "target_system": "LOINC", "type": "ESTIMATES" },
+    { "source_code": "HDT-EDES-PLASMA-INSULIN", "target_code": "20448-7", "target_system": "LOINC", "type": "ESTIMATES" },
+
+    { "source_code": "9414007", "source_system": "SNOMED-CT", "target_code": "HDT-EDES-PLASMA-GLUCOSE", "type": "DERIVED_FROM" },
+    { "source_code": "44054006", "source_system": "SNOMED-CT", "target_code": "HDT-EDES-PLASMA-GLUCOSE", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-DIAG-ELEVATED-FASTING-GLUCOSE", "target_code": "HDT-EDES-PLASMA-GLUCOSE", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-DIAG-NORMAL-GLUCOSE", "target_code": "HDT-EDES-PLASMA-GLUCOSE", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-DIAG-INSULIN-RESISTANCE", "target_code": "HDT-EDES-PLASMA-INSULIN", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-DIAG-BORDERLINE-IR", "target_code": "HDT-EDES-PLASMA-INSULIN", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-DIAG-NORMAL-IR", "target_code": "HDT-EDES-PLASMA-INSULIN", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-DIAG-IMPAIRED-BCF", "target_code": "HDT-EDES-OGTT4-PARAMS", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-DIAG-REDUCED-BCF", "target_code": "HDT-EDES-OGTT4-PARAMS", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-DIAG-NORMAL-BCF", "target_code": "HDT-EDES-OGTT4-PARAMS", "type": "DERIVED_FROM" },
+
+    { "source_code": "HDT-ADVICE-MONITOR-GLUCOSE", "target_code": "9414007", "target_system": "SNOMED-CT", "type": "TRIGGERED_BY" },
+    { "source_code": "HDT-ADVICE-INCREASE-ACTIVITY", "target_code": "9414007", "target_system": "SNOMED-CT", "type": "TRIGGERED_BY" },
+    { "source_code": "HDT-ADVICE-REDUCE-CARBS", "target_code": "44054006", "target_system": "SNOMED-CT", "type": "TRIGGERED_BY" },
+    { "source_code": "HDT-ADVICE-CONSULT-HCP", "target_code": "44054006", "target_system": "SNOMED-CT", "type": "TRIGGERED_BY" },
+    { "source_code": "HDT-ADVICE-LIFESTYLE-IR", "target_code": "HDT-DIAG-INSULIN-RESISTANCE", "type": "TRIGGERED_BY" },
+    { "source_code": "HDT-ADVICE-BETA-CELL-FOLLOWUP", "target_code": "HDT-DIAG-IMPAIRED-BCF", "type": "TRIGGERED_BY" },
+
+    { "source_code": "113076002", "source_system": "SNOMED-CT", "target_code": "14749-6", "target_system": "LOINC", "type": "HAS_MEMBER" },
+    { "source_code": "113076002", "source_system": "SNOMED-CT", "target_code": "20448-7", "target_system": "LOINC", "type": "HAS_MEMBER" },
+
+    { "source_code": "HDT-LAB-CGM-PANEL", "target_code": "14749-6", "target_system": "LOINC", "type": "HAS_MEMBER" },
+    { "source_code": "HDT-LAB-CGM-PANEL", "target_code": "HDT-EDES-MEAL-DOSE", "type": "HAS_MEMBER" },
+
+    { "source_code": "20448-7", "source_system": "LOINC", "target_code": "HDT-EDES-INTERSTITIUM-INSULIN", "type": "AFFECTS" },
+
+    { "source_code": "HDT-EDES-MEAL-SEQUENCE", "target_code": "HDT-EDES-CUMULATIVE-GUT", "type": "AFFECTS" },
+    { "source_code": "HDT-EDES-MEAL-SEQUENCE", "target_code": "HDT-EDES-CUMULATIVE-IREM", "type": "AFFECTS" },
+
+    { "source_code": "HDT-EDES-CUMULATIVE-GUT", "target_code": "HDT-EDES-GUT-GLUCOSE", "type": "SAME_AS" },
+    { "source_code": "HDT-EDES-CUMULATIVE-IREM", "target_code": "HDT-EDES-INTERSTITIUM-INSULIN", "type": "SAME_AS" },
+
+    { "source_code": "HDT-EDES-OGTT3-PARAMS", "target_code": "113076002", "target_system": "SNOMED-CT", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-EDES-OGTT4-PARAMS", "target_code": "113076002", "target_system": "SNOMED-CT", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-EDES-CGM-PARAMS", "target_code": "HDT-LAB-CGM-PANEL", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-EDES-MEAL-SEQUENCE", "target_code": "HDT-EDES-MEAL-DOSE", "type": "DERIVED_FROM" }
+  ]
+}

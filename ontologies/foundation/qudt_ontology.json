@@ -1,0 +1,69 @@
+{
+  "ontology_id": "QUDT",
+  "version_tag": "QUDT-2.1",
+  "description": "QUDT quantities, quantity kinds and units. Quantity kinds carry a RECOMMENDED_UNIT to a QUDT unit; each QUDT unit carries HAS_UCUM_CODE to the UCUM symbol. LOINC observable properties link here via HAS_QUANTITY_KIND.",
+  "terms": [
+    { "type": "CLASS", "ontology_term_code": "qudt:QuantityKind", "name": "Quantity Kind", "description": "QUDT class: a kind of quantity (e.g. Mass, Volume).", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/schema/qudt/QuantityKind" } },
+    { "type": "CLASS", "ontology_term_code": "qudt:Unit", "name": "Unit", "description": "QUDT class: a unit of measure.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/schema/qudt/Unit" } },
+    { "type": "CLASS", "ontology_term_code": "qudt:QuantityValue", "name": "Quantity Value", "description": "QUDT class: a numeric value paired with a unit. Aligns with sosa:Result.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/schema/qudt/QuantityValue" } },
+
+    { "type": "QUANTITY_KIND", "ontology_term_code": "MolarConcentration", "name": "Molar Concentration", "description": "Amount of substance per unit volume.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/quantitykind/MolarConcentration" } },
+    { "type": "QUANTITY_KIND", "ontology_term_code": "MassConcentration", "name": "Mass Concentration", "description": "Mass per unit volume.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/quantitykind/MassConcentration" } },
+    { "type": "QUANTITY_KIND", "ontology_term_code": "Mass", "name": "Mass", "description": "Quantity of matter.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/quantitykind/Mass" } },
+    { "type": "QUANTITY_KIND", "ontology_term_code": "Frequency", "name": "Frequency", "description": "Number of occurrences per unit time.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/quantitykind/Frequency" } },
+    { "type": "QUANTITY_KIND", "ontology_term_code": "Volume", "name": "Volume", "description": "Amount of three-dimensional space occupied.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/quantitykind/Volume" } },
+    { "type": "QUANTITY_KIND", "ontology_term_code": "DimensionlessRatio", "name": "Dimensionless Ratio", "description": "Ratio of two quantities of the same kind (e.g. SpO2, FEV1/FVC).", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/quantitykind/DimensionlessRatio" } },
+
+    { "type": "UNIT", "ontology_term_code": "MilliMOL-PER-L", "name": "Millimole per Litre", "description": "QUDT unit for molar concentration.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/unit/MilliMOL-PER-L" } },
+    { "type": "UNIT", "ontology_term_code": "MilliU-PER-L", "name": "Milli-Unit per Litre", "description": "Insulin activity concentration unit. Not a standard QUDT unit IRI — platform-local.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "verify": true, "source": "platform-local" } },
+    { "type": "UNIT", "ontology_term_code": "MilliGM-PER-DeciL", "name": "Milligram per Decilitre", "description": "QUDT unit for mass concentration.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/unit/MilliGM-PER-DeciL" } },
+    { "type": "UNIT", "ontology_term_code": "GM-PER-DeciL", "name": "Gram per Decilitre", "description": "QUDT unit for mass concentration (haemoglobin).", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/unit/GM-PER-DeciL" } },
+    { "type": "UNIT", "ontology_term_code": "KiloGM", "name": "Kilogram", "description": "QUDT unit for mass.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/unit/KiloGM" } },
+    { "type": "UNIT", "ontology_term_code": "PER-MIN", "name": "Per Minute", "description": "QUDT unit for frequency.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/unit/PER-MIN" } },
+    { "type": "UNIT", "ontology_term_code": "L", "name": "Litre", "description": "QUDT unit for volume.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/unit/L" } },
+    { "type": "UNIT", "ontology_term_code": "PERCENT", "name": "Percent", "description": "QUDT unit for dimensionless ratio.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/unit/PERCENT" } },
+    { "type": "UNIT", "ontology_term_code": "GM", "name": "Gram", "description": "QUDT unit for mass (grams) — used for the oral glucose / meal dose.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/unit/GM" } },
+    { "type": "UNIT", "ontology_term_code": "MilliGM", "name": "Milligram", "description": "QUDT unit for mass (milligrams) — used for gut glucose mass.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://qudt.org/vocab/unit/MilliGM" } }
+  ],
+  "relations": [
+    { "source_code": "MolarConcentration", "target_code": "qudt:QuantityKind", "type": "INSTANCE_OF" },
+    { "source_code": "MassConcentration", "target_code": "qudt:QuantityKind", "type": "INSTANCE_OF" },
+    { "source_code": "Mass", "target_code": "qudt:QuantityKind", "type": "INSTANCE_OF" },
+    { "source_code": "Frequency", "target_code": "qudt:QuantityKind", "type": "INSTANCE_OF" },
+    { "source_code": "Volume", "target_code": "qudt:QuantityKind", "type": "INSTANCE_OF" },
+    { "source_code": "DimensionlessRatio", "target_code": "qudt:QuantityKind", "type": "INSTANCE_OF" },
+
+    { "source_code": "MilliMOL-PER-L", "target_code": "qudt:Unit", "type": "INSTANCE_OF" },
+    { "source_code": "MilliU-PER-L", "target_code": "qudt:Unit", "type": "INSTANCE_OF" },
+    { "source_code": "MilliGM-PER-DeciL", "target_code": "qudt:Unit", "type": "INSTANCE_OF" },
+    { "source_code": "GM-PER-DeciL", "target_code": "qudt:Unit", "type": "INSTANCE_OF" },
+    { "source_code": "KiloGM", "target_code": "qudt:Unit", "type": "INSTANCE_OF" },
+    { "source_code": "PER-MIN", "target_code": "qudt:Unit", "type": "INSTANCE_OF" },
+    { "source_code": "L", "target_code": "qudt:Unit", "type": "INSTANCE_OF" },
+    { "source_code": "PERCENT", "target_code": "qudt:Unit", "type": "INSTANCE_OF" },
+    { "source_code": "GM", "target_code": "qudt:Unit", "type": "INSTANCE_OF" },
+    { "source_code": "MilliGM", "target_code": "qudt:Unit", "type": "INSTANCE_OF" },
+
+    { "source_code": "MolarConcentration", "target_code": "MilliMOL-PER-L", "type": "RECOMMENDED_UNIT" },
+    { "source_code": "MassConcentration", "target_code": "MilliGM-PER-DeciL", "type": "RECOMMENDED_UNIT" },
+    { "source_code": "Mass", "target_code": "KiloGM", "type": "RECOMMENDED_UNIT" },
+    { "source_code": "Frequency", "target_code": "PER-MIN", "type": "RECOMMENDED_UNIT" },
+    { "source_code": "Volume", "target_code": "L", "type": "RECOMMENDED_UNIT" },
+    { "source_code": "DimensionlessRatio", "target_code": "PERCENT", "type": "RECOMMENDED_UNIT" },
+
+    { "source_code": "MilliMOL-PER-L", "target_code": "mmol/L", "target_system": "UCUM", "type": "HAS_UCUM_CODE" },
+    { "source_code": "MilliU-PER-L", "target_code": "mU/L", "target_system": "UCUM", "type": "HAS_UCUM_CODE" },
+    { "source_code": "MilliGM-PER-DeciL", "target_code": "mg/dL", "target_system": "UCUM", "type": "HAS_UCUM_CODE" },
+    { "source_code": "GM-PER-DeciL", "target_code": "g/dL", "target_system": "UCUM", "type": "HAS_UCUM_CODE" },
+    { "source_code": "KiloGM", "target_code": "kg", "target_system": "UCUM", "type": "HAS_UCUM_CODE" },
+    { "source_code": "PER-MIN", "target_code": "/min", "target_system": "UCUM", "type": "HAS_UCUM_CODE" },
+    { "source_code": "L", "target_code": "L", "target_system": "UCUM", "type": "HAS_UCUM_CODE" },
+    { "source_code": "PERCENT", "target_code": "%", "target_system": "UCUM", "type": "HAS_UCUM_CODE" },
+    { "source_code": "GM", "target_code": "g", "target_system": "UCUM", "type": "HAS_UCUM_CODE" },
+    { "source_code": "MilliGM", "target_code": "mg", "target_system": "UCUM", "type": "HAS_UCUM_CODE" },
+
+    { "source_code": "GM", "target_code": "Mass", "type": "HAS_QUANTITY_KIND" },
+    { "source_code": "MilliGM", "target_code": "Mass", "type": "HAS_QUANTITY_KIND" },
+    { "source_code": "GM-PER-DeciL", "target_code": "MassConcentration", "type": "HAS_QUANTITY_KIND" }
+  ]
+}

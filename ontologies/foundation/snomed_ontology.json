@@ -1,0 +1,14 @@
+{
+  "ontology_id": "SNOMED-CT",
+  "version_tag": "SNOMED-CT-2024",
+  "description": "SNOMED Clinical Terms — clinical findings used as interpretations of observations. Each finding INTERPRETS the LOINC observation it is derived from.",
+  "terms": [
+    { "type": "FINDING", "ontology_term_code": "9414007", "name": "Impaired Glucose Tolerance", "description": "Pre-diabetic state: peak 2-hour plasma glucose between 7.8 and 11.1 mmol/L.", "data_type": "BOOLEAN", "term_class": "CONCEPT", "attributes": { "snomed": "9414007" } },
+    { "type": "FINDING", "ontology_term_code": "44054006", "name": "Type 2 Diabetes Mellitus", "description": "Diabetes mellitus type 2. Used here as a risk flag: peak 2-hour plasma glucose at or above 11.1 mmol/L.", "data_type": "BOOLEAN", "term_class": "CONCEPT", "attributes": { "snomed": "44054006" } },
+    { "type": "PANEL", "ontology_term_code": "113076002", "name": "Glucose tolerance test", "description": "SNOMED CT Glucose tolerance test (oral glucose tolerance test) procedure - the canonical, addressable OGTT panel. The FHIR DiagnosticReport / Observation.hasMember analog: groups the plasma glucose + plasma insulin draws into one referenceable observation_group (members declared via HAS_MEMBER in the EDES domain extension, which uploads after this foundation file). The glucose dose is NOT a member — a standard OGTT uses a constant load (75 g), so it is the model's constant, not a measured analyte. Never stored as an observation itself (STRUCTURAL). When the group is complete it fires EDES parameter estimation; 3- vs 4-point sampling is handled by the estimator, not by separate panels.", "data_type": "CONCEPT", "term_class": "STRUCTURAL", "attributes": { "snomed": "113076002", "completeness": { "required_members": [ { "code": "14749-6", "min_points": 3 }, { "code": "20448-7", "min_points": 3 } ] } } }
+  ],
+  "relations": [
+    { "source_code": "9414007", "target_code": "14749-6", "target_system": "LOINC", "type": "INTERPRETS" },
+    { "source_code": "44054006", "target_code": "14749-6", "target_system": "LOINC", "type": "INTERPRETS" }
+  ]
+}

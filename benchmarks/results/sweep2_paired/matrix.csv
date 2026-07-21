@@ -1,0 +1,4 @@
+runners_req,orchestrators_req,users,concurrency,label,collected_at,runners_active,orchestrators_active,offered_rps,workflows_fired_in_window,achieved_completed_per_s,achieved_vs_offered,error_rate,completed,failed,in_flight,queued,latency_p50_ms,latency_p95_ms,latency_p99_ms,queue_wait_p95_ms,cpu_seconds_total,gb_seconds_total
+1,1,,,R1_O1_CL,2026-07-09T00:02:51.571821+00:00,1,1,0.635,58,0.602,0.948,0.0,87,0,0,0,4138.0,65222.6,77163.5,43951.39999999995,5.11,9.69
+3,3,,,R3_O3_CL,2026-07-09T00:06:18.874153+00:00,3,3,1.338,115,1.28,0.957,0.0,144,0,0,0,5021.5,23475.899999999998,29586.86,4254.75,11.61,25.28
+6,6,,,R6_O6_CL,2026-07-09T00:08:51.658961+00:00,6,6,1.793,67,1.552,0.866,0.0,96,0,0,0,7956.5,16346.25,20529.099999999988,7204.599999999992,7.88,20.43

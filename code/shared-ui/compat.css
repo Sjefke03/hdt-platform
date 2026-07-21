@@ -1,0 +1,49 @@
+/* ============================================================================
+   Compatibility bridge — maps the LEGACY CSS variables that existing HDT
+   components/inline-styles already reference onto the new design tokens.
+
+   This is what lets every existing screen pick up the new palette without
+   touching each component. As inline hardcodes are migrated to real tokens,
+   these aliases can be trimmed.  (--shadow-sm/md/lg keep the same names as the
+   tokens, so they are intentionally NOT redefined here.)
+   ========================================================================== */
+
+:root {
+  /* brand / accent */
+  --primary-color:   var(--accent);
+  --primary-light:   var(--accent-bg);
+  --secondary-color: var(--health);
+  --accent-color:    var(--accent);
+
+  /* status */
+  --warning-color: var(--warn);
+  --danger-color:  var(--danger);
+  --success-color: var(--ok);
+
+  /* surfaces / backgrounds */
+  --bg-color-main:  var(--bg);
+  --bg-color-light: var(--surface);
+  --surface-light:  var(--surface);
+  --surface-border-light: var(--border);
+
+  /* text */
+  --text-main-light:  var(--fg);
+  --text-muted-light: var(--fg-muted);
+
+  /* legacy "-dark" names some components referenced but were never defined
+     (the apps only ever shipped a light theme). Map them to light tokens so
+     those components stop falling back to nothing. */
+  --text-main-dark:      var(--fg);
+  --text-muted-dark:     var(--fg-muted);
+  --surface-dark:        var(--surface);
+  --surface-border-dark: var(--border);
+  --bg-color-dark:       var(--bg);
+
+  /* misc legacy */
+  --shadow-glow: var(--shadow-focus);
+
+  /* transitions */
+  --transition-fast:   var(--dur) var(--ease-out);
+  --transition-normal: var(--dur) var(--ease-out);
+  --transition-slow:   var(--dur-slow) var(--ease-out);
+}

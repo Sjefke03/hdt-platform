@@ -1,0 +1,25 @@
+{
+  "service_id": "demo-caffeine-service",
+  "name": "Caffeine",
+  "description": "Caffeine concentration decay curve + residual level for the demo service. Reference dashboard — the same result you get by building it live in the Dashboard Builder.",
+  "widgets": [
+    {
+      "title": "Caffeine concentration",
+      "component_key": "TimeSeriesPanel",
+      "layout_config": { "x": 0, "y": 0, "w": 8, "h": 6 },
+      "display_config": {
+        "color": "#a16207",
+        "yDomain": [0, "auto"],
+        "referenceLines": [ { "y": 1.0, "color": "#f87171", "label": "low (need coffee)" } ]
+      },
+      "bindings": [ { "term_code": "HDT-DEMO-CAFFEINE-CONC", "term_system": "HDT-DEMO" } ]
+    },
+    {
+      "title": "Residual level",
+      "component_key": "ScalarPanel",
+      "layout_config": { "x": 8, "y": 0, "w": 4, "h": 6 },
+      "display_config": { "decimals": 2 },
+      "bindings": [ { "term_code": "HDT-DEMO-CAFFEINE-LEVEL", "term_system": "HDT-DEMO" } ]
+    }
+  ]
+}

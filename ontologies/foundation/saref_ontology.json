@@ -1,0 +1,19 @@
+{
+  "ontology_id": "SAREF",
+  "version_tag": "SAREF-3.1",
+  "description": "Smart Applications REFerence ontology (ETSI SAREF) — devices, sensors, measurements and the properties they observe. Supplies the device/sensor side of the observation pattern; aligns with SOSA and QUDT.",
+  "terms": [
+    { "type": "CLASS", "ontology_term_code": "saref:Device", "name": "Device", "description": "A tangible object designed to accomplish a particular task (here, a measuring device).", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "https://saref.etsi.org/core/Device" } },
+    { "type": "CLASS", "ontology_term_code": "saref:Sensor", "name": "Sensor", "description": "A device that detects and responds to events or changes, producing measurements.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "https://saref.etsi.org/core/Sensor" } },
+    { "type": "CLASS", "ontology_term_code": "saref:Measurement", "name": "Measurement", "description": "A measured value made by a device, relating to a property and expressed in a unit.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "https://saref.etsi.org/core/Measurement" } },
+    { "type": "CLASS", "ontology_term_code": "saref:Property", "name": "Property", "description": "An aspect of an entity that can be observed/measured. Aligns with sosa:ObservableProperty.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "https://saref.etsi.org/core/Property" } },
+    { "type": "CLASS", "ontology_term_code": "saref:UnitOfMeasure", "name": "Unit of Measure", "description": "The unit in which a measurement is expressed. Aligns with qudt:Unit.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "https://saref.etsi.org/core/UnitOfMeasure" } }
+  ],
+  "relations": [
+    { "source_code": "saref:Sensor", "target_code": "saref:Device", "type": "SUBCLASS_OF" },
+    { "source_code": "saref:Sensor", "target_code": "saref:Measurement", "type": "MADE_BY_SENSOR" },
+    { "source_code": "saref:Measurement", "target_code": "saref:Property", "type": "OBSERVES_PROPERTY" },
+    { "source_code": "saref:Measurement", "target_code": "saref:UnitOfMeasure", "type": "MEASURED_IN" },
+    { "source_code": "saref:UnitOfMeasure", "target_code": "qudt:Unit", "target_system": "QUDT", "type": "ALIGNS_WITH" }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "executable_id": "edes-ogtt4-predictor",
+  "name": "EDES OGTT4 Carbohydrate Predictor",
+  "version": "1.0.0",
+  "description": "Forward-simulates plasma glucose and insulin response to a carbohydrate load using pre-fitted EDES parameters (OGTT4 scenario, k8 free). Requires HDT-EDES-PARAMS from a prior OGTT4 estimator run.",
+  "image_uri": "executable_registry:5000/edes-ogtt4-predictor:1.0.0",
+  "ontology_version_tag": "HDT-EDES-1.0.0",
+  "execution_command": [],
+  "env_vars": null,
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-EDES-OGTT4-PARAMS",
+      "name": "pretrained_params",
+      "description": "Pre-fitted EDES parameters from an OGTT4 estimator run (includes k8)",
+      "required": true
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "29463-7",
+      "name": "body_weight",
+      "description": "Patient body weight",
+      "required": false
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-EDES-MEAL-DOSE",
+      "name": "meal_dose",
+      "description": "Carbohydrate load to simulate (default 75 g)",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-PLASMA-GLUCOSE",
+      "name": "plasma_glucose_sim",
+      "description": "Predicted plasma glucose trajectory over 240 min",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-PLASMA-INSULIN",
+      "name": "plasma_insulin_sim",
+      "description": "Predicted plasma insulin trajectory over 240 min",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-GUT-GLUCOSE",
+      "name": "gut_glucose_sim",
+      "description": "Predicted gut glucose absorption over 240 min",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-INTERSTITIUM-INSULIN",
+      "name": "interstitium_insulin_sim",
+      "description": "Predicted interstitium insulin over 240 min",
+      "required": true
+    }
+  ]
+}

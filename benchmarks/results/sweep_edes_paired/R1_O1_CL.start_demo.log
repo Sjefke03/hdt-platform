@@ -1,0 +1,2506 @@
+
+[1m[36m═══ Phase 0 — Sync shared UI design system ═══[0m
+[sync-design] synced 5 files + 1 dir(s) -> src/design-system/
+[32m[OK][0m   synced design system → user_interface
+[sync-design] synced 5 files + 1 dir(s) -> src/design-system/
+[32m[OK][0m   synced design system → management_interface
+
+[1m[36m═══ Phase 1 — Database ═══[0m
+       Starting database + registry (persistent)...
+time="2026-07-09T01:47:37+02:00" level=warning msg="Found orphan containers ([code-model_runners-14 code-model_runners-13 code-model_runners-15 code-model_runners-12 code-model_runners-11 model_manager code-model_runners-10 model_registry]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container executable_registry Running 
+ Container hdt_db Running 
+       Waiting for database to become healthy...
+[32m[OK][0m   Database healthy
+       Pausing heartbeat services before clean...
+       Dropping all schemas (--clean)...
+time="2026-07-09T01:47:39+02:00" level=warning msg="Found orphan containers ([code-model_runners-14 code-model_runners-13 code-model_runners-15 code-model_runners-12 code-model_runners-11 model_manager code-model_runners-10 model_registry]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container hdt_db Running 
+ Container code-hdt_db_clean-1 Creating 
+ Container code-hdt_db_clean-1 Created 
+Attaching to hdt_db_clean-1, hdt_db
+ Container hdt_db Waiting 
+ Container hdt_db Healthy 
+ Container code-hdt_db_clean-1 Starting 
+ Container code-hdt_db_clean-1 Started 
+hdt_db_clean-1  | A more recent version of Flyway is available. Find out more about Flyway 12.10.0 at https://rd.gt/3rXiSlV
+hdt_db_clean-1  | 
+hdt_db_clean-1  | Flyway OSS Edition 10.22.0 by Redgate
+hdt_db_clean-1  | 
+hdt_db_clean-1  | See release notes here: https://rd.gt/416ObMi
+hdt_db_clean-1  | Database: jdbc:postgresql://hdt_db:5432/platform (PostgreSQL 16.13)
+hdt_db_clean-1  | Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+hdt_db_clean-1  | Successfully cleaned schema "public" (execution time 00:00.122s)
+hdt_db_clean-1  | Successfully cleaned schema "public" (execution time 00:00.016s)
+hdt_db_clean-1  | Successfully dropped post-schema database level objects (execution time 00:00.000s)
+[Khdt_db_clean-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container code-hdt_db_clean-1 Stopping 
+ Container code-hdt_db_clean-1 Stopped 
+ Container hdt_db Stopping 
+hdt_db          | 2026-07-08 23:47:41.555 UTC [1] LOG:  received fast shutdown request
+hdt_db          | 2026-07-08 23:47:41.558 UTC [1] LOG:  aborting any active transactions
+hdt_db          | 2026-07-08 23:47:41.558 UTC [80] FATAL:  terminating connection due to administrator command
+hdt_db          | 2026-07-08 23:47:41.558 UTC [72] FATAL:  terminating connection due to administrator command
+hdt_db          | 2026-07-08 23:47:41.558 UTC [64] FATAL:  terminating connection due to administrator command
+hdt_db          | 2026-07-08 23:47:41.558 UTC [57] FATAL:  terminating connection due to administrator command
+hdt_db          | 2026-07-08 23:47:41.558 UTC [32] FATAL:  terminating connection due to administrator command
+hdt_db          | 2026-07-08 23:47:41.559 UTC [1] LOG:  background worker "logical replication launcher" (PID 31) exited with exit code 1
+hdt_db          | 2026-07-08 23:47:41.561 UTC [26] LOG:  shutting down
+hdt_db          | 2026-07-08 23:47:41.563 UTC [26] LOG:  checkpoint starting: shutdown immediate
+hdt_db          | 2026-07-08 23:47:41.639 UTC [26] LOG:  checkpoint complete: wrote 250 buffers (1.5%); 0 WAL file(s) added, 0 removed, 1 recycled; write=0.008 s, sync=0.055 s, total=0.078 s; sync files=216, longest=0.003 s, average=0.001 s; distance=5042 kB, estimate=5042 kB; lsn=0/3415D3C0, redo lsn=0/3415D3C0
+hdt_db          | 2026-07-08 23:47:41.642 UTC [1] LOG:  database system is shut down
+ Container hdt_db Stopped 
+[Khdt_db exited with code 0
+Going to remove code-hdt_db_clean-1, hdt_db
+[32m[OK][0m   Schemas dropped
+       Purging RabbitMQ queues (--clean)...
+[32m[OK][0m   RabbitMQ queues purged
+       Applying migrations...
+time="2026-07-09T01:47:57+02:00" level=warning msg="Found orphan containers ([code-model_runners-14 code-model_runners-13 code-model_runners-15 code-model_runners-12 code-model_runners-11 model_manager code-model_runners-10 model_registry]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container hdt_db Creating 
+ Container hdt_db Created 
+ Container hdt_db_migrate Creating 
+ Container hdt_db_migrate Created 
+Attaching to hdt_db, hdt_db_migrate
+ Container hdt_db Starting 
+hdt_db  | 
+hdt_db  | PostgreSQL Database directory appears to contain a database; Skipping initialization
+hdt_db  | 
+ Container hdt_db Started 
+ Container hdt_db Waiting 
+hdt_db  | 2026-07-08 23:47:58.139 UTC [1] LOG:  starting PostgreSQL 16.13 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+hdt_db  | 2026-07-08 23:47:58.139 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+hdt_db  | 2026-07-08 23:47:58.139 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+hdt_db  | 2026-07-08 23:47:58.144 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+hdt_db  | 2026-07-08 23:47:58.150 UTC [29] LOG:  database system was shut down at 2026-07-08 23:47:41 UTC
+hdt_db  | 2026-07-08 23:47:58.158 UTC [1] LOG:  database system is ready to accept connections
+ Container hdt_db Healthy 
+ Container hdt_db_migrate Starting 
+ Container hdt_db_migrate Started 
+hdt_db_migrate  | A more recent version of Flyway is available. Find out more about Flyway 12.10.0 at https://rd.gt/3rXiSlV
+hdt_db_migrate  | 
+hdt_db_migrate  | Flyway OSS Edition 10.22.0 by Redgate
+hdt_db_migrate  | 
+hdt_db_migrate  | See release notes here: https://rd.gt/416ObMi
+hdt_db_migrate  | Database: jdbc:postgresql://hdt_db:5432/platform (PostgreSQL 16.13)
+hdt_db_migrate  | Schema history table "public"."flyway_schema_history" does not exist yet
+hdt_db_migrate  | Successfully validated 35 migrations (execution time 00:00.090s)
+hdt_db_migrate  | Creating Schema History table "public"."flyway_schema_history" ...
+hdt_db_migrate  | Current version of schema "public": << Empty Schema >>
+hdt_db_migrate  | Migrating schema "public" to version "1 - create schemas"
+hdt_db_migrate  | Migrating schema "public" to version "2 - ontology schema"
+hdt_db_migrate  | Migrating schema "public" to version "3 - model schema"
+hdt_db_migrate  | Migrating schema "public" to version "4 - user data schema"
+hdt_db_migrate  | Migrating schema "public" to version "5 - execution schema"
+hdt_db_migrate  | Migrating schema "public" to version "6 - viz schema"
+hdt_db_migrate  | Migrating schema "public" to version "7 - management schema"
+hdt_db_migrate  | Migrating schema "public" to version "8 - workflow"
+hdt_db_migrate  | Migrating schema "public" to version "9 - viz display config"
+hdt_db_migrate  | Migrating schema "public" to version "10 - service term"
+hdt_db_migrate  | Migrating schema "public" to version "11 - model io promotion"
+hdt_db_migrate  | Migrating schema "public" to version "12 - service model contract"
+hdt_db_migrate  | Migrating schema "public" to version "13 - service model trigger"
+hdt_db_migrate  | Migrating schema "public" to version "14 - rename visual components"
+hdt_db_migrate  | Migrating schema "public" to version "15 - term class"
+hdt_db_migrate  | Migrating schema "public" to version "16 - core reference data"
+hdt_db_migrate  | Migrating schema "public" to version "17 - observation term class constraint"
+hdt_db_migrate  | Migrating schema "public" to version "18 - widget rule target key"
+hdt_db_migrate  | Migrating schema "public" to version "19 - drop identity tables"
+hdt_db_migrate  | Migrating schema "public" to version "20 - interactive widgets"
+hdt_db_migrate  | Migrating schema "public" to version "21 - service terms metadata"
+hdt_db_migrate  | Migrating schema "public" to version "22 - observation triggers"
+hdt_db_migrate  | Migrating schema "public" to version "23 - observation groups"
+hdt_db_migrate  | Migrating schema "public" to version "24 - group triggers"
+hdt_db_migrate  | Migrating schema "public" to version "25 - ogtt input playback widgets"
+hdt_db_migrate  | Migrating schema "public" to version "26 - cgm tournament"
+hdt_db_migrate  | Migrating schema "public" to version "27 - meal sequence widget"
+hdt_db_migrate  | Migrating schema "public" to version "28 - prediction table"
+hdt_db_migrate  | Migrating schema "public" to version "29 - observation group type enum"
+hdt_db_migrate  | Migrating schema "public" to version "30 - workflow execution state"
+hdt_db_migrate  | Migrating schema "public" to version "31 - notifiable nudge"
+hdt_db_migrate  | Migrating schema "public" to version "32 - notifiable service scope"
+hdt_db_migrate  | Migrating schema "public" to version "33 - orchestrator heartbeat"
+hdt_db_migrate  | Migrating schema "public" to version "34 - performance instrumentation"
+hdt_db_migrate  | Migrating schema "public" to version "35 - rename model to executable"
+hdt_db_migrate  | Successfully applied 35 migrations to schema "public", now at version v35 (execution time 00:00.618s)
+[Khdt_db_migrate exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container hdt_db_migrate Stopping 
+ Container hdt_db_migrate Stopped 
+ Container hdt_db Stopping 
+hdt_db          | 2026-07-08 23:48:07.013 UTC [1] LOG:  received fast shutdown request
+hdt_db          | 2026-07-08 23:48:07.016 UTC [1] LOG:  aborting any active transactions
+hdt_db          | 2026-07-08 23:48:07.017 UTC [1] LOG:  background worker "logical replication launcher" (PID 32) exited with exit code 1
+hdt_db          | 2026-07-08 23:48:07.017 UTC [27] LOG:  shutting down
+hdt_db          | 2026-07-08 23:48:07.020 UTC [27] LOG:  checkpoint starting: shutdown immediate
+hdt_db          | 2026-07-08 23:48:07.106 UTC [27] LOG:  checkpoint complete: wrote 215 buffers (1.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.008 s, sync=0.070 s, total=0.089 s; sync files=307, longest=0.003 s, average=0.001 s; distance=1898 kB, estimate=1898 kB; lsn=0/34337E80, redo lsn=0/34337E80
+hdt_db          | 2026-07-08 23:48:07.109 UTC [1] LOG:  database system is shut down
+ Container hdt_db Stopped 
+[Khdt_db exited with code 0
+Going to remove hdt_db_migrate, hdt_db
+[32m[OK][0m   Migrations applied
+
+[1m[36m═══ Phase 2 — Build all images ═══[0m
+       Building platform service images...
+ Image localhost:5000/hdt-orchestrator:latest Building 
+ Image localhost:5000/hdt-nudger:latest Building 
+ Image localhost:5000/hdt-management-data-manager:latest Building 
+ Image localhost:5000/hdt-user-data-manager:latest Building 
+ Image localhost:5000/hdt-management-ui:latest Building 
+ Image localhost:5000/hdt-user-data-ingress:latest Building 
+ Image localhost:5000/hdt-executable-runners:latest Building 
+ Image localhost:5000/hdt-ontology-manager:latest Building 
+ Image localhost:5000/hdt-executable-manager:latest Building 
+ Image localhost:5000/hdt-user-ui:latest Building 
+ Image localhost:5000/hdt-management-api:latest Building 
+ Image localhost:5000/hdt-user-api:latest Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 6.29kB done
+#1 DONE 0.0s
+
+#2 [nudger internal] load build definition from Dockerfile
+#2 transferring dockerfile: 271B 0.0s done
+#2 DONE 0.0s
+
+#3 [user_data_manager internal] load build definition from Dockerfile
+#3 transferring dockerfile: 315B done
+#3 DONE 0.0s
+
+#4 [executable_manager internal] load build definition from Dockerfile
+#4 transferring dockerfile: 311B done
+#4 DONE 0.1s
+
+#5 [user_api internal] load build definition from Dockerfile
+#5 transferring dockerfile: 279B done
+#5 DONE 0.1s
+
+#6 [orchestrator internal] load build definition from Dockerfile
+#6 transferring dockerfile: 295B done
+#6 DONE 0.1s
+
+#7 [management_api internal] load build definition from Dockerfile
+#7 transferring dockerfile: 303B done
+#7 DONE 0.1s
+
+#8 [ontology_manager internal] load build definition from Dockerfile
+#8 transferring dockerfile: 311B done
+#8 DONE 0.1s
+
+#9 [orchestrator internal] load metadata for docker.io/library/python:3.11-slim
+#9 ...
+
+#10 [management_data_manager internal] load build definition from Dockerfile
+#10 transferring dockerfile: 339B done
+#10 DONE 0.1s
+
+#11 [user_ui internal] load build definition from Dockerfile
+#11 transferring dockerfile: 489B done
+#11 DONE 0.1s
+
+#12 [management_ui internal] load build definition from Dockerfile
+#12 transferring dockerfile: 489B done
+#12 DONE 0.1s
+
+#13 [user_data_ingress internal] load build definition from Dockerfile
+#13 transferring dockerfile: 315B done
+#13 DONE 0.2s
+
+#14 [executable_runners internal] load build definition from Dockerfile
+#14 transferring dockerfile: 311B done
+#14 DONE 0.2s
+
+#9 [executable_runners internal] load metadata for docker.io/library/python:3.11-slim
+#9 DONE 0.6s
+
+#15 [management_ui internal] load metadata for docker.io/library/node:20-alpine
+#15 DONE 0.5s
+
+#16 [management_ui internal] load .dockerignore
+#16 transferring context: 2B done
+#16 DONE 0.0s
+
+#17 [user_ui internal] load .dockerignore
+#17 transferring context: 2B done
+#17 DONE 0.0s
+
+#18 [user_api internal] load .dockerignore
+#18 transferring context: 2B done
+#18 DONE 0.1s
+
+#19 [user_data_ingress 1/6] FROM docker.io/library/python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3
+#19 resolve docker.io/library/python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3
+#19 resolve docker.io/library/python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3 0.1s done
+#19 DONE 0.1s
+
+#20 [management_ui development 1/5] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#20 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.1s done
+#20 DONE 0.1s
+
+#21 [user_data_ingress internal] load build context
+#21 transferring context: 1.59kB 0.0s done
+#21 DONE 0.0s
+
+#22 [ontology_manager internal] load build context
+#22 transferring context: 60.34kB 0.0s done
+#22 DONE 0.1s
+
+#23 [user_api internal] load build context
+#23 transferring context: 94.76kB 0.1s done
+#23 DONE 0.1s
+
+#24 [user_data_manager internal] load build context
+#24 ...
+
+#25 [ontology_manager 3/6] COPY ontology_manager/requirements.txt .
+#25 CACHED
+
+#26 [ontology_manager 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#26 CACHED
+
+#27 [ontology_manager 5/6] COPY shared /app/shared
+#27 CACHED
+
+#28 [user_api 3/6] COPY user_api/requirements.txt .
+#28 CACHED
+
+#29 [user_api 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#29 CACHED
+
+#30 [user_api 5/6] COPY shared /app/shared
+#30 CACHED
+
+#31 [ontology_manager 6/6] COPY ontology_manager /app/ontology_manager
+#31 CACHED
+
+#32 [user_api 6/6] COPY user_api /app/user_api
+#32 CACHED
+
+#33 [user_data_ingress 5/6] COPY shared /app/shared
+#33 CACHED
+
+#34 [user_data_ingress 3/6] COPY user_data_ingress/requirements.txt .
+#34 CACHED
+
+#35 [user_data_ingress 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#35 CACHED
+
+#36 [user_data_ingress 2/6] WORKDIR /app
+#36 CACHED
+
+#37 [user_data_ingress 6/6] COPY user_data_ingress /app/user_data_ingress
+#37 CACHED
+
+#38 [executable_manager internal] load build context
+#38 transferring context: 83.91kB 0.1s done
+#38 DONE 0.1s
+
+#39 [management_data_manager internal] load build context
+#39 transferring context: 191.26kB 0.1s done
+#39 DONE 0.2s
+
+#40 [management_api internal] load build context
+#40 transferring context: 105.27kB 0.1s done
+#40 DONE 0.2s
+
+#24 [user_data_manager internal] load build context
+#24 transferring context: 404.66kB 0.1s done
+#24 DONE 0.3s
+
+#41 [nudger internal] load build context
+#41 transferring context: 19.52kB 0.1s done
+#41 DONE 0.2s
+
+#42 [orchestrator internal] load build context
+#42 transferring context: 120.54kB 0.1s done
+#42 DONE 0.2s
+
+#43 [executable_runners internal] load build context
+#43 transferring context: 44.60kB 0.1s done
+#43 DONE 0.3s
+
+#44 [user_data_ingress] exporting to image
+#44 exporting layers 0.0s done
+#44 exporting manifest sha256:f0d2c746b2aaa5f53dc0e6d934305513835e2cd3b8ef519b7623fcd1d9e01074 0.0s done
+#44 exporting config sha256:854e9bda8201d6d4fe4e82c06ffd23c50ff9b3856e26ccf2bd759899ac78f0d9 0.0s done
+#44 exporting attestation manifest sha256:b15f4f5ac854500f5ea258f624c882fd9012d6528ee0aaeb56b37e540aecfd87
+#44 ...
+
+#45 [executable_manager 5/6] COPY shared /app/shared
+#45 CACHED
+
+#46 [executable_manager 3/6] COPY executable_manager/requirements.txt .
+#46 CACHED
+
+#47 [executable_manager 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#47 CACHED
+
+#36 [executable_manager 2/6] WORKDIR /app
+#36 CACHED
+
+#48 [executable_manager 6/6] COPY executable_manager /app/executable_manager
+#48 CACHED
+
+#49 [management_ui internal] load build context
+#49 transferring context: 1.13MB 0.4s done
+#49 DONE 0.5s
+
+#50 [user_ui internal] load build context
+#50 transferring context: 1.03MB 0.4s done
+#50 DONE 0.5s
+
+#51 [orchestrator 5/6] COPY shared /app/shared
+#51 CACHED
+
+#52 [orchestrator 3/6] COPY orchestrator/requirements.txt .
+#52 CACHED
+
+#53 [orchestrator 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#53 CACHED
+
+#54 [management_data_manager 5/6] COPY shared /app/shared
+#54 CACHED
+
+#55 [management_data_manager 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#55 CACHED
+
+#56 [management_data_manager 3/6] COPY management_data_manager/requirements.txt .
+#56 CACHED
+
+#57 [orchestrator 6/6] COPY orchestrator /app/orchestrator
+#57 CACHED
+
+#58 [management_data_manager 6/6] COPY management_data_manager /app/management_data_manager
+#58 CACHED
+
+#59 [user_data_manager 5/6] COPY shared /app/shared
+#59 CACHED
+
+#60 [user_data_manager 3/6] COPY user_data_manager/requirements.txt .
+#60 CACHED
+
+#61 [user_data_manager 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#61 CACHED
+
+#62 [nudger 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#62 CACHED
+
+#63 [nudger 3/6] COPY nudger/requirements.txt .
+#63 CACHED
+
+#64 [nudger 5/6] COPY shared /app/shared
+#64 CACHED
+
+#65 [management_api 5/6] COPY shared /app/shared
+#65 CACHED
+
+#66 [management_api 3/6] COPY management_api/requirements.txt .
+#66 CACHED
+
+#67 [management_api 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#67 CACHED
+
+#68 [nudger 6/6] COPY nudger /app/nudger
+#68 CACHED
+
+#69 [management_api 6/6] COPY management_api /app/management_api
+#69 CACHED
+
+#70 [executable_runners 5/6] COPY shared /app/shared
+#70 CACHED
+
+#36 [executable_runners 2/6] WORKDIR /app
+#36 CACHED
+
+#71 [executable_runners 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#71 CACHED
+
+#72 [executable_runners 3/6] COPY executable_runners/requirements.txt .
+#72 CACHED
+
+#73 [executable_runners 6/6] COPY executable_runners /app/executable_runners
+#73 CACHED
+
+#74 [user_data_manager 6/6] COPY user_data_manager /app/user_data_manager
+#74 CACHED
+
+#75 [user_ui development 4/5] RUN npm ci
+#75 CACHED
+
+#76 [user_ui development 3/5] COPY package.json package-lock.json ./
+#76 CACHED
+
+#77 [user_ui development 5/5] COPY . .
+#77 CACHED
+
+#78 [management_ui development 2/5] WORKDIR /app
+#78 CACHED
+
+#79 [management_ui development 4/5] RUN npm ci
+#79 CACHED
+
+#80 [management_ui development 3/5] COPY package.json package-lock.json ./
+#80 CACHED
+
+#81 [management_ui development 5/5] COPY . .
+#81 CACHED
+
+#82 [user_ui] exporting to image
+#82 exporting layers done
+#82 exporting manifest sha256:1de55b1f7ca465bd61e813f5df79092d3f1bf20b53aab3b0eaab1ae170a207ee 0.0s done
+#82 exporting config sha256:971ba864e423f80eaaac38c8ea2cdb30f914558dc0cf87cca0e40e0ccbca4d36 0.1s done
+#82 ...
+
+#83 [user_api] exporting to image
+#83 exporting layers 0.0s done
+#83 exporting manifest sha256:b560f0320c09e205f15a3edfc17fe7c5a6248f1834913009707cd3f20d6a074e 0.0s done
+#83 exporting config sha256:239582540307d15064f79291dbbf61eeb3f8e0178d4bb52f82af3ad700f9f697 done
+#83 exporting attestation manifest sha256:648ec400f0868e7c043d39e0c941b6462a2989f7a371f2a7c6217d38e69a375b 0.1s done
+#83 exporting manifest list sha256:73b7367e0235cabc3e0d818ab6905219f70e63ad9df15b0db930bd3fe9188ad8 0.1s done
+#83 naming to localhost:5000/hdt-user-api:latest 0.0s done
+#83 unpacking to localhost:5000/hdt-user-api:latest 0.1s done
+#83 DONE 0.6s
+
+#44 [user_data_ingress] exporting to image
+#44 exporting attestation manifest sha256:b15f4f5ac854500f5ea258f624c882fd9012d6528ee0aaeb56b37e540aecfd87 0.1s done
+#44 exporting manifest list sha256:da93e9ca909649d118f71799cb889856620ea4f90b15fb2ab37fd061bb350a51 0.1s done
+#44 naming to localhost:5000/hdt-user-data-ingress:latest 0.0s done
+#44 unpacking to localhost:5000/hdt-user-data-ingress:latest 0.1s done
+#44 DONE 0.6s
+
+#84 [ontology_manager] exporting to image
+#84 exporting layers 0.0s done
+#84 exporting manifest sha256:3141652b06d8fd64c17ffc200fd64f7bc083a11ff92598c0457096fdcafc853b 0.0s done
+#84 exporting config sha256:9d3b73a52c83bffd862463931e93d488cf25f72faa279a89b5c5b5e4e7454d0e 0.0s done
+#84 exporting attestation manifest sha256:062383d6ed9b066ae6af5bada99e7af20b53a45838b09b77249cd848fee7f255 0.1s done
+#84 exporting manifest list sha256:e35eac9784ab4fd83ac33ea96539afcae92ab62b312e68c8245f02876faf1b4d 0.0s done
+#84 naming to localhost:5000/hdt-ontology-manager:latest 0.0s done
+#84 unpacking to localhost:5000/hdt-ontology-manager:latest 0.1s done
+#84 DONE 0.7s
+
+#82 [user_ui] exporting to image
+#82 exporting attestation manifest sha256:5be4dbf65fafc6ec25bd56aed7381de2006ef3af51904fb0b2ac4818a1cb8af0
+#82 exporting attestation manifest sha256:5be4dbf65fafc6ec25bd56aed7381de2006ef3af51904fb0b2ac4818a1cb8af0 0.4s done
+#82 exporting manifest list sha256:e98cb8dc456da8ccffc05d64331b87630c5928855bde1bedf3761c737da16f24
+#82 exporting manifest list sha256:e98cb8dc456da8ccffc05d64331b87630c5928855bde1bedf3761c737da16f24 0.1s done
+#82 naming to localhost:5000/hdt-user-ui:latest 0.0s done
+#82 unpacking to localhost:5000/hdt-user-ui:latest
+#82 unpacking to localhost:5000/hdt-user-ui:latest 0.1s done
+#82 DONE 1.0s
+
+#85 [management_data_manager] exporting to image
+#85 exporting layers 0.0s done
+#85 exporting manifest sha256:ebf8404feeb4abc1659264d85dd727cad4bd8db88108ab433edf16a00beb4d58 0.0s done
+#85 exporting config sha256:b1bff4db7e67392ddee6e08cb7057b75d6380535c35d9145dc77e254bffa5469 0.0s done
+#85 exporting attestation manifest sha256:3b0ea1de3221d1590d7c50df0022f3fa635f9dea7f8d0d2aac734c3ecbba4db1 0.4s done
+#85 exporting manifest list sha256:0d3bb8ef3f94d52efd84714ee52fbea80c7a35de9d1b1b98eca5647f6c4c0bbd 0.2s done
+#85 naming to localhost:5000/hdt-management-data-manager:latest 0.0s done
+#85 unpacking to localhost:5000/hdt-management-data-manager:latest 0.1s done
+#85 DONE 1.0s
+
+#86 [orchestrator] exporting to image
+#86 exporting layers done
+#86 exporting manifest sha256:fd4dccd88d4f5eed4698af9d58eb24118daccc19a7dcd6f37dc67d040e3f9eec 0.0s done
+#86 exporting config sha256:cf20016482a023c280199355fff7dff056317bc8ba744edf8fcd6dd02699c11b 0.0s done
+#86 exporting attestation manifest sha256:a986205e8ebaad3989b2d7f362278a6df971dfcdc24f7cbf8dc0487c3c57384b 0.4s done
+#86 exporting manifest list sha256:afa4a22a29dc01c91f6a965594fddd8b642926c49110ae133cc83c51c6a69483 0.2s done
+#86 naming to localhost:5000/hdt-orchestrator:latest 0.1s done
+#86 unpacking to localhost:5000/hdt-orchestrator:latest 0.0s done
+#86 DONE 1.0s
+
+#87 [executable_runners] exporting to image
+#87 exporting layers done
+#87 exporting manifest sha256:ad98daf1ee14d3d3cbaa4697c30107161ecdd458e8502716201d03e4117bbeec 0.0s done
+#87 exporting config sha256:cffac5e41380c116b22e3e41fd6030b8ce13432094d9a9c961721111fafa9688 0.0s done
+#87 exporting attestation manifest sha256:1aeb16a23473a2f9e63e75a83679a18b4aad9c584708df537275a6694d4d46f4 0.4s done
+#87 exporting manifest list sha256:9a302a1d82ce86a9429be00d2960d3c963e4d2debcef362d4596888812c9047c 0.2s done
+#87 naming to localhost:5000/hdt-executable-runners:latest 0.1s done
+#87 unpacking to localhost:5000/hdt-executable-runners:latest 0.1s done
+#87 DONE 1.0s
+
+#88 [executable_manager] exporting to image
+#88 exporting layers done
+#88 exporting manifest sha256:be775afbdaa021d4ee0dd1e59195e141f6a1636392251bbe998d87532aa9255e 0.0s done
+#88 exporting config sha256:75bbf2d79e7ea6d1ead18c2158ace190533cdfd33ad4004e814614612bd55614 0.0s done
+#88 exporting attestation manifest sha256:1b2686e4c67efefaed8b873c67d9f9e5b10af9d10eb792949b635614cc36e5f6 0.4s done
+#88 exporting manifest list sha256:aa4c8c5354d0eec8a2e58344b2fbc99d1e3b75b7b8e91bd9fe574899f76639d5 0.2s done
+#88 naming to localhost:5000/hdt-executable-manager:latest 0.1s done
+#88 unpacking to localhost:5000/hdt-executable-manager:latest 0.1s done
+#88 DONE 1.0s
+
+#89 [management_api] exporting to image
+#89 exporting layers 0.0s done
+#89 exporting manifest sha256:3f566ffe14187162aedae0d3419c4c1fe6992b83173fdeee9ac1858bed3203ff 0.0s done
+#89 exporting config sha256:b16aa52a058d5e81220d371a31b849c5f6dd01cc38d7ba637582c11766ef65da 0.0s done
+#89 exporting attestation manifest sha256:61900f7d908f5be51f2a20818bfd767bf7b56d839336602fb4216531515ce5fe 0.4s done
+#89 exporting manifest list sha256:3105391f1ce48bbb2378b842a9f5e168d046e0fc7b47e73e1b4b4a8168ec75c2 0.2s done
+#89 naming to localhost:5000/hdt-management-api:latest 0.1s done
+#89 unpacking to localhost:5000/hdt-management-api:latest 0.1s done
+#89 DONE 1.0s
+
+#90 [user_data_manager] exporting to image
+#90 exporting layers 0.0s done
+#90 exporting manifest sha256:a06e04803ee5989e2443a8160f2b86c313431c20812ea25b86c2335c250356f2 0.0s done
+#90 exporting config sha256:8d442e4e0009b9b807e53135c998a6d513dc6a4440a0f37c6b79204ec35bcd34 0.0s done
+#90 exporting attestation manifest sha256:f43130d20d10ec98a014919a7481c7db6fa04337b110755d466a823ecd0091fe 0.4s done
+#90 exporting manifest list sha256:8d3df316740702645fca5c69e018b8ce69166c0f98d5b9f906facbaa14a5fced 0.2s done
+#90 naming to localhost:5000/hdt-user-data-manager:latest 0.1s done
+#90 unpacking to localhost:5000/hdt-user-data-manager:latest 0.1s done
+#90 DONE 1.0s
+
+#91 [nudger] exporting to image
+#91 exporting layers 0.0s done
+#91 exporting manifest sha256:19dc9a52247a2bfd0eaaa978225b1dfae64c34baf7c917f3b3643836f5f7e72d 0.0s done
+#91 exporting config sha256:45cac559aa779914c4f15944afe2d355742b85724f54daf2e017e42300144fff 0.0s done
+#91 exporting attestation manifest sha256:18b641f832e32537644715506f7641825b3adce889fd9b263d7e242807ceba81 0.4s done
+#91 exporting manifest list sha256:a5db2aff89d4519ae1bbccdfa5f67ac15e188a7739eae04c110222b9ae622875 0.2s done
+#91 naming to localhost:5000/hdt-nudger:latest 0.0s done
+#91 unpacking to localhost:5000/hdt-nudger:latest 0.1s done
+#91 DONE 1.0s
+
+#92 [management_ui] exporting to image
+#92 exporting layers done
+#92 exporting manifest sha256:ef0b25ed2c67f5074c39437a24621015dfab7919e429a8ee61a5baeb321a0ba9 0.0s done
+#92 exporting config sha256:00cfdf7e464436e9dacfb5ab4e6d7984e40f04025d8330c8c19ecfcef6ec29ca 0.1s done
+#92 exporting attestation manifest sha256:8fe7cacef2f5f1946c441311891405b743c005b0c11b42c95144a00e69c87b75 0.4s done
+#92 exporting manifest list sha256:159a8bd4854006c9f44683416a28746965cb54c7a5554d80d036f6c312198739 0.1s done
+#92 naming to localhost:5000/hdt-management-ui:latest 0.0s done
+#92 unpacking to localhost:5000/hdt-management-ui:latest 0.0s done
+#92 DONE 1.0s
+
+#93 [user_api] resolving provenance for metadata file
+#93 ...
+
+#94 [executable_runners] resolving provenance for metadata file
+#94 DONE 0.5s
+
+#93 [user_api] resolving provenance for metadata file
+#93 DONE 0.6s
+
+#95 [user_ui] resolving provenance for metadata file
+#95 DONE 0.5s
+
+#96 [orchestrator] resolving provenance for metadata file
+#96 DONE 0.2s
+
+#97 [ontology_manager] resolving provenance for metadata file
+#97 DONE 0.1s
+
+#98 [management_data_manager] resolving provenance for metadata file
+#98 DONE 0.3s
+
+#99 [user_data_ingress] resolving provenance for metadata file
+#99 DONE 0.6s
+
+#100 [management_ui] resolving provenance for metadata file
+#100 DONE 0.0s
+
+#101 [management_api] resolving provenance for metadata file
+#101 DONE 0.4s
+
+#102 [user_data_manager] resolving provenance for metadata file
+#102 DONE 0.3s
+
+#103 [executable_manager] resolving provenance for metadata file
+#103 DONE 0.2s
+
+#104 [nudger] resolving provenance for metadata file
+#104 DONE 0.0s
+ Image localhost:5000/hdt-ontology-manager:latest Built 
+ Image localhost:5000/hdt-orchestrator:latest Built 
+ Image localhost:5000/hdt-user-ui:latest Built 
+ Image localhost:5000/hdt-user-api:latest Built 
+ Image localhost:5000/hdt-user-data-manager:latest Built 
+ Image localhost:5000/hdt-user-data-ingress:latest Built 
+ Image localhost:5000/hdt-nudger:latest Built 
+ Image localhost:5000/hdt-executable-runners:latest Built 
+ Image localhost:5000/hdt-executable-manager:latest Built 
+ Image localhost:5000/hdt-management-ui:latest Built 
+ Image localhost:5000/hdt-management-api:latest Built 
+ Image localhost:5000/hdt-management-data-manager:latest Built 
+[32m[OK][0m   Platform images built
+       Building test_models container images...
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 115B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 30B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3
+#5 resolve docker.io/library/python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] WORKDIR /app
+#6 CACHED
+
+#7 [3/3] COPY model.py .
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:1f9533afdc248a9881650cc0815b007d83eb51ac266ec6e610785048a37b38fe done
+#8 exporting config sha256:b8555365bd7da7b096f29e30dc3020a6bb2be2bb0a17c75e009503cec9017497 done
+#8 exporting attestation manifest sha256:f5aa7e8736cad8bd388d4339caa7243cff90baf930243139f2341d91c9b874b6 0.0s done
+#8 exporting manifest list sha256:16fc25f0827ab77528efe321f0bb7c0b50aa300ebd3e9094959bd200643ec62d
+#8 exporting manifest list sha256:16fc25f0827ab77528efe321f0bb7c0b50aa300ebd3e9094959bd200643ec62d 0.0s done
+#8 naming to localhost:8005/lung-function-model:1.0.0 done
+#8 unpacking to localhost:8005/lung-function-model:1.0.0 done
+#8 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/dnb5uh1jrgkqafz8rsvfo0b5l
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 115B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 30B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3
+#5 resolve docker.io/library/python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] WORKDIR /app
+#6 CACHED
+
+#7 [3/3] COPY model.py .
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:1c651527e05aa07fd8507e8697b6f038f06c59e44785b96be45e2956eba5db9b done
+#8 exporting config sha256:24d443b56639c3320e6b333506e8ac5316d84638ea07dbea2219c1520ae597c3 done
+#8 exporting attestation manifest sha256:58d9cbb17f8bfe6daa84ac23915425b0e52db0c14d9d85f05556240e061dd323 0.0s done
+#8 exporting manifest list sha256:d2977cded1b551810519fc9073dfabdf6430c485f2647ff09a5e5fcca4d56420
+#8 exporting manifest list sha256:d2977cded1b551810519fc9073dfabdf6430c485f2647ff09a5e5fcca4d56420 0.0s done
+#8 naming to localhost:8005/blood-analysis-model:1.0.0 done
+#8 unpacking to localhost:8005/blood-analysis-model:1.0.0 done
+#8 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/08rz8t7br9s1nwqo7s18cczvk
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 115B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 30B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3
+#5 resolve docker.io/library/python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] WORKDIR /app
+#6 CACHED
+
+#7 [3/3] COPY model.py .
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:430ae0261d0af974e97745f907fd73983e71063cf7ad8ca33444be5f11be6ca0 done
+#8 exporting config sha256:d42b5a185bf2acdfa46fc84f62e3b489cbd5c4d989624a504a401829f51e083c done
+#8 exporting attestation manifest sha256:b242dc19e8d1cf38149573f561de7daf03c36d9a7abd75617a9bd78437b8504c 0.0s done
+#8 exporting manifest list sha256:c5d06269fbc223d68d5ce1831fe5b3f8f264192bddf03074edae92de2d730c8d
+#8 exporting manifest list sha256:c5d06269fbc223d68d5ce1831fe5b3f8f264192bddf03074edae92de2d730c8d 0.0s done
+#8 naming to localhost:8005/heavy-respiratory-model:1.0.0 done
+#8 unpacking to localhost:8005/heavy-respiratory-model:1.0.0 done
+#8 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/y2l82h5l3mvuofjtiqt52oill
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 115B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 30B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3
+#5 resolve docker.io/library/python:3.11-slim@sha256:e031123e3d85762b141ad1cbc56452ba69c6e722ebf2f042cc0dc86c47c0d8b3 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] WORKDIR /app
+#6 CACHED
+
+#7 [3/3] COPY model.py .
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:5267c3c8009fa56c639641950be99e2aa98c40a10af16fdfa01a3b1ee24b8a03 done
+#8 exporting config sha256:0e60c49ccac82ddd3e9da0200c1154b4756f22c50d3f32fb679dceaf8ba72cdc done
+#8 exporting attestation manifest sha256:c0dc9d5042f0a927719911ec1f246175c4b191694635ec3822d2d3d36d7eade6 0.0s done
+#8 exporting manifest list sha256:2e7eb131d6dc12ee61062c51345f3773f9aac919d10db9c097375abaa6563150
+#8 exporting manifest list sha256:2e7eb131d6dc12ee61062c51345f3773f9aac919d10db9c097375abaa6563150 0.0s done
+#8 naming to localhost:8005/input-validator:1.0.0 done
+#8 unpacking to localhost:8005/input-validator:1.0.0 done
+#8 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/k460ofcneqgbtwhicdtxgncmo
+[32m[OK][0m   test_models images built
+       Building EDES container images...
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 665B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/julia:1.12
+#2 DONE 0.6s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 223B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 16.32kB done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21
+#5 resolve docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21 0.0s done
+#5 DONE 0.0s
+
+#6 [3/6] RUN julia --project=/app -e "         import Pkg;         Pkg.add(["Optim", "OrdinaryDiffEqTsit5", "JSON"]);         Pkg.precompile()" &&     rm -rf /root/.julia/registries            /root/.julia/clones            /root/.julia/logs &&     find /root/.julia -name "*.o" -delete &&     find /root/.julia -name "*.a" -delete
+#6 CACHED
+
+#7 [4/6] COPY src/ /app/src/
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [5/6] COPY edes_universal_runner.jl /app/
+#9 CACHED
+
+#10 [6/6] COPY ontology/ /app/ontology/
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:0db5df512f0858608dbc0b61f9abb495cd7146511eab937c925526c9f0fa1a43 done
+#11 exporting config sha256:568b86e44a735e3ae79ea0b1365c2de2d739f7b5e23db8ce7177cca00a77624c done
+#11 exporting attestation manifest sha256:22caa2feab58d32385ac0f8cc9dc78e45c61eea613ef00892bade7983f3d985e 0.0s done
+#11 exporting manifest list sha256:963501b972e0c02d3226974c0205eddde935250deeb640edd890b7f057a71089
+#11 exporting manifest list sha256:963501b972e0c02d3226974c0205eddde935250deeb640edd890b7f057a71089 0.0s done
+#11 naming to localhost:8005/edes-cgm-estimator:1.0.0 done
+#11 unpacking to localhost:8005/edes-cgm-estimator:1.0.0 done
+#11 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/ls5sjxj4jtuk2oxbrdhj2b4pd
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 667B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/julia:1.12
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 223B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 408B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21
+#5 resolve docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21 0.0s done
+#5 DONE 0.0s
+
+#6 [2/6] WORKDIR /app
+#6 CACHED
+
+#7 [3/6] RUN julia --project=/app -e "         import Pkg;         Pkg.add(["Optim", "OrdinaryDiffEqTsit5", "JSON"]);         Pkg.precompile()" &&     rm -rf /root/.julia/registries            /root/.julia/clones            /root/.julia/logs &&     find /root/.julia -name "*.o" -delete &&     find /root/.julia -name "*.a" -delete
+#7 CACHED
+
+#8 [4/6] COPY src/ /app/src/
+#8 CACHED
+
+#9 [5/6] COPY edes_universal_runner.jl /app/
+#9 CACHED
+
+#10 [6/6] COPY ontology/ /app/ontology/
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:ddfae57e0d81485743b7732d1fb72a4a949098feb7d79b031d4fdda830a22265 done
+#11 exporting config sha256:99d52ce5649fb146584afe1557941d270c4cad75b766c2abc41d46ccf26c4b55 done
+#11 exporting attestation manifest sha256:19db0d8cc54431276a50553f5f73db37f5de993a828f929f98a700c663c73539 0.0s done
+#11 exporting manifest list sha256:6fe11353ebd1644dc8be654d6a6eab38d7d31062ec207a28ade50a01eb348797
+#11 exporting manifest list sha256:6fe11353ebd1644dc8be654d6a6eab38d7d31062ec207a28ade50a01eb348797 0.0s done
+#11 naming to localhost:8005/edes-ogtt3-estimator:1.0.0 done
+#11 unpacking to localhost:8005/edes-ogtt3-estimator:1.0.0 done
+#11 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/26igudk10r7gw4n49imwmlwgm
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 667B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/julia:1.12
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 223B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 408B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21
+#5 resolve docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21 0.0s done
+#5 DONE 0.0s
+
+#6 [2/6] WORKDIR /app
+#6 CACHED
+
+#7 [3/6] RUN julia --project=/app -e "         import Pkg;         Pkg.add(["Optim", "OrdinaryDiffEqTsit5", "JSON"]);         Pkg.precompile()" &&     rm -rf /root/.julia/registries            /root/.julia/clones            /root/.julia/logs &&     find /root/.julia -name "*.o" -delete &&     find /root/.julia -name "*.a" -delete
+#7 CACHED
+
+#8 [4/6] COPY src/ /app/src/
+#8 CACHED
+
+#9 [5/6] COPY edes_universal_runner.jl /app/
+#9 CACHED
+
+#10 [6/6] COPY ontology/ /app/ontology/
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:335508537622a65357a6420e647a5e4977726b3f6263cec14b0b32094845765a done
+#11 exporting config sha256:9f94c34360810a915d3dc0220773872e1e5bc876d98bcb9f8e4a079c61ffa8ba done
+#11 exporting attestation manifest sha256:73e8cb6a86a497140fb871eaaf9e832abeb3f54c2049bbfdf9d2e360daed7e13 0.0s done
+#11 exporting manifest list sha256:7296a027cc62a542b632060bbc7511d79754cf7e6473bd00bd419f3daf3c605b
+#11 exporting manifest list sha256:7296a027cc62a542b632060bbc7511d79754cf7e6473bd00bd419f3daf3c605b 0.0s done
+#11 naming to localhost:8005/edes-ogtt4-estimator:1.0.0 done
+#11 unpacking to localhost:8005/edes-ogtt4-estimator:1.0.0 0.0s done
+#11 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/ncvkapy4lboht83fhjiboyef2
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 634B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/julia:1.12
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 223B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 338B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21
+#5 resolve docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] RUN julia --project=/app -e "         import Pkg;         Pkg.add(["Optim", "OrdinaryDiffEqTsit5", "JSON"]);         Pkg.precompile()" &&     rm -rf /root/.julia/registries            /root/.julia/clones            /root/.julia/logs &&     find /root/.julia -name "*.o" -delete &&     find /root/.julia -name "*.a" -delete
+#7 CACHED
+
+#8 [4/5] COPY src/ /app/src/
+#8 CACHED
+
+#9 [5/5] COPY edes_universal_runner.jl /app/
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:2e201724fe8849871145fe3d6b20cd8aa84d47674fec61343f3923147985f0bd done
+#10 exporting config sha256:7b703db9c07cd42a1370fdd7e5b3e4894061709a0118bc0122d435ceaa403fe2 done
+#10 exporting attestation manifest sha256:763ce424c3e95ef1994a108fd029b521393100c241c57afdb54b17a91fabec7a 0.0s done
+#10 exporting manifest list sha256:18705d2486eb15aaf9ba6aa64a310b110a5e4e4a23ca70432a5cc9ce0ef94401
+#10 exporting manifest list sha256:18705d2486eb15aaf9ba6aa64a310b110a5e4e4a23ca70432a5cc9ce0ef94401 0.0s done
+#10 naming to localhost:8005/edes-cgm-predictor:1.0.0 done
+#10 unpacking to localhost:8005/edes-cgm-predictor:1.0.0 0.0s done
+#10 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/yrd7prix3itqdmag6iq6ul1sz
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 636B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/julia:1.12
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 223B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 338B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21
+#5 resolve docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] RUN julia --project=/app -e "         import Pkg;         Pkg.add(["Optim", "OrdinaryDiffEqTsit5", "JSON"]);         Pkg.precompile()" &&     rm -rf /root/.julia/registries            /root/.julia/clones            /root/.julia/logs &&     find /root/.julia -name "*.o" -delete &&     find /root/.julia -name "*.a" -delete
+#7 CACHED
+
+#8 [4/5] COPY src/ /app/src/
+#8 CACHED
+
+#9 [5/5] COPY edes_universal_runner.jl /app/
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:89b1de4840573b9f925f8baabc60d26b1e9ee995272900423c5debdb14e69fe4 done
+#10 exporting config sha256:0eef3af06caa13acf1b5f849304c14642a89aa6dba44a889ee95761e9651ddd7 done
+#10 exporting attestation manifest sha256:d0477e020929306d5923cc625eb650a450795dc4d72cf1252fddc5a30b2302cd
+#10 exporting attestation manifest sha256:d0477e020929306d5923cc625eb650a450795dc4d72cf1252fddc5a30b2302cd 0.0s done
+#10 exporting manifest list sha256:ea0a9ff2a24aaf69366dcf20c67a75270dc7742861bf629bec6d01ae44924c25 0.0s done
+#10 naming to localhost:8005/edes-ogtt3-predictor:1.0.0 done
+#10 unpacking to localhost:8005/edes-ogtt3-predictor:1.0.0 done
+#10 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/yb4sukp6xtpu9lda6nymer4lo
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 636B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/julia:1.12
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 223B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 338B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21
+#5 resolve docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] RUN julia --project=/app -e "         import Pkg;         Pkg.add(["Optim", "OrdinaryDiffEqTsit5", "JSON"]);         Pkg.precompile()" &&     rm -rf /root/.julia/registries            /root/.julia/clones            /root/.julia/logs &&     find /root/.julia -name "*.o" -delete &&     find /root/.julia -name "*.a" -delete
+#7 CACHED
+
+#8 [4/5] COPY src/ /app/src/
+#8 CACHED
+
+#9 [5/5] COPY edes_universal_runner.jl /app/
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:980fca3f49508059e243d7f7284e16f968435d50db3c14fcdb4712c03cd26b6f done
+#10 exporting config sha256:86c6c9e64b0e45566195daa4cf6ef915f62f3a74f41fa7520a0823e74d6c97bb done
+#10 exporting attestation manifest sha256:e27e3ca56c2c390975c0eaf376cef097d68fa25ddcbbce8ed070dc986bb9a874 0.0s done
+#10 exporting manifest list sha256:6e4f53140e57c9a3bb33d1ac904ceb77fae214963f1960412c323c1ebff2d34c
+#10 exporting manifest list sha256:6e4f53140e57c9a3bb33d1ac904ceb77fae214963f1960412c323c1ebff2d34c 0.0s done
+#10 naming to localhost:8005/edes-ogtt4-predictor:1.0.0 done
+#10 unpacking to localhost:8005/edes-ogtt4-predictor:1.0.0 done
+#10 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/a2y5qoj7hjr1ws5zcf8s6e1xh
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 637B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/julia:1.12
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 223B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 338B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21
+#5 resolve docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] RUN julia --project=/app -e "         import Pkg;         Pkg.add(["Optim", "OrdinaryDiffEqTsit5", "JSON"]);         Pkg.precompile()" &&     rm -rf /root/.julia/registries            /root/.julia/clones            /root/.julia/logs &&     find /root/.julia -name "*.o" -delete &&     find /root/.julia -name "*.a" -delete
+#7 CACHED
+
+#8 [4/5] COPY src/ /app/src/
+#8 CACHED
+
+#9 [5/5] COPY edes_universal_runner.jl /app/
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:0a73206384a2c9f3ee45a5bdabacce1836b4ca2ee62b5b87f61286dbd6a655ab done
+#10 exporting config sha256:461339f6208f62d7cd131a409b0b6164f019607938dc65149130db32bd3f28d5 done
+#10 exporting attestation manifest sha256:71b80bb73dfb1621dd14aa31c93e5b16d86fa95d9d0abdf60c8c5a83f53750fa 0.0s done
+#10 exporting manifest list sha256:27afb9524c8bcb73f87d643352a95a7e5c50b653c95fea75763643a1b7b56946
+#10 exporting manifest list sha256:27afb9524c8bcb73f87d643352a95a7e5c50b653c95fea75763643a1b7b56946 0.0s done
+#10 naming to localhost:8005/edes-cgm-cumulative:1.0.0 done
+#10 unpacking to localhost:8005/edes-cgm-cumulative:1.0.0 0.0s done
+#10 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/2i3m8jf6v2okvklj8o0mrd2iz
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 639B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/julia:1.12
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 223B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 338B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21
+#5 resolve docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21 0.0s done
+#5 DONE 0.0s
+
+#6 [4/5] COPY src/ /app/src/
+#6 CACHED
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] RUN julia --project=/app -e "         import Pkg;         Pkg.add(["Optim", "OrdinaryDiffEqTsit5", "JSON"]);         Pkg.precompile()" &&     rm -rf /root/.julia/registries            /root/.julia/clones            /root/.julia/logs &&     find /root/.julia -name "*.o" -delete &&     find /root/.julia -name "*.a" -delete
+#8 CACHED
+
+#9 [5/5] COPY edes_universal_runner.jl /app/
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:3fc2c6aef57620ab90b97b25b106a07d5d997729e09dbdf2068b090e18be7012 done
+#10 exporting config sha256:0d768d43ee70e9b73b1d81a5a4123eb1f43a4f1bcf8bc86f1d594abd37f29672 done
+#10 exporting attestation manifest sha256:a936c69970f087f9fc75cf567ab70ca488d448d2a09121491b8a4cf064b10c95 0.0s done
+#10 exporting manifest list sha256:358695ea10b0239608b385e2754548b7dcdde54e7cfe153335cbeebbe211aa53
+#10 exporting manifest list sha256:358695ea10b0239608b385e2754548b7dcdde54e7cfe153335cbeebbe211aa53 0.0s done
+#10 naming to localhost:8005/edes-ogtt3-cumulative:1.0.0 done
+#10 unpacking to localhost:8005/edes-ogtt3-cumulative:1.0.0 done
+#10 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/p8pwdaal8iuyhm6w2f2v9x2j9
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 639B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/julia:1.12
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 223B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 338B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21
+#5 resolve docker.io/library/julia:1.12@sha256:c8f6d05962746a0a57c6f7b3b63a13858661bfa72ec2ca980288467e9104bb21 0.0s done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] RUN julia --project=/app -e "         import Pkg;         Pkg.add(["Optim", "OrdinaryDiffEqTsit5", "JSON"]);         Pkg.precompile()" &&     rm -rf /root/.julia/registries            /root/.julia/clones            /root/.julia/logs &&     find /root/.julia -name "*.o" -delete &&     find /root/.julia -name "*.a" -delete
+#7 CACHED
+
+#8 [4/5] COPY src/ /app/src/
+#8 CACHED
+
+#9 [5/5] COPY edes_universal_runner.jl /app/
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:e2b086a3354ef946b3cd9349ceea5ed9c5157169c4d869711ca5fd4e27fd9d47 done
+#10 exporting config sha256:18805383b3a313497c5bff2e7aabfd8dd4f2ce4614bf9b67be83e1c778432fe8 done
+#10 exporting attestation manifest sha256:33f16b00e6eead57df7b634191ec56d9e57ac6a8c0dc7b4ae9e753b9dbef90cb 0.0s done
+#10 exporting manifest list sha256:3d942bdd2c0cd6e485c34bf92f78adefd0cfa34b10eebe5a032825c756164512
+#10 exporting manifest list sha256:3d942bdd2c0cd6e485c34bf92f78adefd0cfa34b10eebe5a032825c756164512 0.0s done
+#10 naming to localhost:8005/edes-ogtt4-cumulative:1.0.0 done
+#10 unpacking to localhost:8005/edes-ogtt4-cumulative:1.0.0 done
+#10 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/adcowbc7rllwznbxey77419t7
+[32m[OK][0m   EDES images built
+       Building baseline model container images...
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 228B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 30B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.12-slim@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf
+#5 resolve docker.io/library/python:3.12-slim@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] WORKDIR /app
+#6 CACHED
+
+#7 [3/3] COPY model.py /app/model.py
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:c4b5a2ba685c39ac79c135badd7e637b2458111d83917cc8aea59ab18c8ba00f done
+#8 exporting config sha256:5490a2ba670258a22c1d2742564e41e46c3b9cf2b3edca11e42dc58edbf859ed done
+#8 exporting attestation manifest sha256:05ceabddd07c2a7b9b4f6ff7aa874c906d512688dcaaf9255c29662513034989 0.0s done
+#8 exporting manifest list sha256:71fea4b0134ec7d6deb9c61f15ab937d043f3925392cecf7a25d4e7884b1527a
+#8 exporting manifest list sha256:71fea4b0134ec7d6deb9c61f15ab937d043f3925392cecf7a25d4e7884b1527a 0.0s done
+#8 naming to localhost:8005/baseline-estimator:1.0.0 done
+#8 unpacking to localhost:8005/baseline-estimator:1.0.0 done
+#8 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/ft0qxn3gnon6b1xeb5kp8zeq3
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 230B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 30B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.12-slim@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf
+#5 resolve docker.io/library/python:3.12-slim@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] WORKDIR /app
+#6 CACHED
+
+#7 [3/3] COPY model.py /app/model.py
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:cfdebe62769c9abd97c97b62ba21ae4b36e789593e45900bd01636b15f3d40f4 done
+#8 exporting config sha256:22473dc23635a404bf80e8f83b9bbc21fe4a757469702533effcab935e586ce7 done
+#8 exporting attestation manifest sha256:f6eb5cebf7ca86b08551a08a31f4b3420c223bf25f5a5b7d2a94554354693778 0.0s done
+#8 exporting manifest list sha256:3ef72797a10855d937077bd557a6cf2ecc434f0a307482ab671ce234236fbc38
+#8 exporting manifest list sha256:3ef72797a10855d937077bd557a6cf2ecc434f0a307482ab671ce234236fbc38 0.0s done
+#8 naming to localhost:8005/baseline-cumulative:1.0.0 done
+#8 unpacking to localhost:8005/baseline-cumulative:1.0.0 done
+#8 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/me2ofwjbkmzh09defjz8ihct0
+[32m[OK][0m   baseline images built
+       Building flat-baseline (no-skill floor) container image...
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 216B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 30B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.12-slim@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf
+#5 resolve docker.io/library/python:3.12-slim@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] WORKDIR /app
+#6 CACHED
+
+#7 [3/3] COPY model.py /app/model.py
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:84fa71a450a7bb5a7aa8d7210a691b63b90949527dea4f3cf9900cd6e65fbbbf done
+#8 exporting config sha256:0632b67a226796b54345888cbd6ceef51ad24b764caa49be18957f094bbcdf79 done
+#8 exporting attestation manifest sha256:190759a7b249a5b1680641b8839cbf959109aa6cc9a593cbb4d5344269364ea1 0.0s done
+#8 exporting manifest list sha256:40b9ef9edbc94b977625c9efbbda740c9a0f15d117dc52f6e356bd06c21a874a
+#8 exporting manifest list sha256:40b9ef9edbc94b977625c9efbbda740c9a0f15d117dc52f6e356bd06c21a874a 0.0s done
+#8 naming to localhost:8005/flat-cumulative:1.0.0 done
+#8 unpacking to localhost:8005/flat-cumulative:1.0.0 done
+#8 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/v1pflovwb6wa2c1uvtrcqurf5
+[32m[OK][0m   flat-baseline image built
+
+[1m[36m═══ Phase 3 — Start platform stack ═══[0m
+       Starting all platform services (executable_runners x1, orchestrator x1)...
+time="2026-07-09T01:48:26+02:00" level=warning msg="Found orphan containers ([code-model_runners-14 code-model_runners-13 code-model_runners-15 code-model_runners-12 code-model_runners-11 model_manager code-model_runners-10 model_registry]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container hdt_db Creating 
+ Container executable_registry Running 
+ Container rabbitmq Running 
+ Container user_data_ingress Recreate 
+ Container management_api Recreate 
+ Container code-executable_runners-20 Stopping 
+ Container code-executable_runners-21 Stopping 
+ Container code-executable_runners-23 Stopping 
+ Container user_api Recreate 
+ Container code-executable_runners-25 Stopping 
+ Container code-executable_runners-22 Stopping 
+ Container code-executable_runners-24 Recreate 
+ Container code-executable_runners-21 Stopped 
+ Container code-executable_runners-21 Removing 
+ Container code-executable_runners-23 Stopped 
+ Container code-executable_runners-23 Removing 
+ Container code-executable_runners-25 Stopped 
+ Container code-executable_runners-25 Removing 
+ Container code-executable_runners-20 Stopped 
+ Container code-executable_runners-20 Removing 
+ Container code-executable_runners-22 Stopped 
+ Container code-executable_runners-22 Removing 
+ Container code-executable_runners-21 Removed 
+ Container code-executable_runners-23 Removed 
+ Container code-executable_runners-25 Removed 
+ Container code-executable_runners-22 Removed 
+ Container code-executable_runners-20 Removed 
+ Container hdt_db Created 
+ Container management_data_manager Recreate 
+ Container user_data_manager Recreate 
+ Container code-orchestrator-11 Recreate 
+ Container code-orchestrator-10 Stopping 
+ Container executable_manager Recreate 
+ Container ontology_manager Recreate 
+ Container code-orchestrator-12 Stopping 
+ Container nudger Recreate 
+ Container code-orchestrator-10 Stopped 
+ Container code-orchestrator-10 Removing 
+ Container code-orchestrator-12 Stopped 
+ Container code-orchestrator-12 Removing 
+ Container code-orchestrator-10 Removed 
+ Container code-orchestrator-12 Removed 
+ Container code-executable_runners-24 Recreated 
+ Container user_data_ingress Recreated 
+ Container code-orchestrator-11 Recreated 
+ Container user_api Recreated 
+ Container user_ui Recreate 
+ Container management_api Recreated 
+ Container management_ui Recreate 
+ Container user_data_manager Recreated 
+ Container nudger Recreated 
+ Container ontology_manager Recreated 
+ Container management_data_manager Recreated 
+ Container executable_manager Recreated 
+ Container user_ui Recreated 
+ Container management_ui Recreated 
+ Container hdt_db Starting 
+ Container rabbitmq Waiting 
+ Container rabbitmq Waiting 
+ Container rabbitmq Waiting 
+ Container rabbitmq Waiting 
+ Container hdt_db Started 
+ Container hdt_db Waiting 
+ Container rabbitmq Waiting 
+ Container hdt_db Waiting 
+ Container rabbitmq Waiting 
+ Container rabbitmq Waiting 
+ Container hdt_db Waiting 
+ Container hdt_db Waiting 
+ Container rabbitmq Waiting 
+ Container hdt_db Waiting 
+ Container rabbitmq Waiting 
+ Container hdt_db Waiting 
+ Container rabbitmq Waiting 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container user_data_ingress Starting 
+ Container user_api Starting 
+ Container rabbitmq Healthy 
+ Container code-executable_runners-24 Starting 
+ Container rabbitmq Healthy 
+ Container management_api Starting 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container user_api Started 
+ Container user_ui Starting 
+ Container user_data_ingress Started 
+ Container management_api Started 
+ Container management_ui Starting 
+ Container code-executable_runners-24 Started 
+ Container user_ui Started 
+ Container management_ui Started 
+ Container hdt_db Healthy 
+ Container nudger Starting 
+ Container hdt_db Healthy 
+ Container ontology_manager Starting 
+ Container hdt_db Healthy 
+ Container management_data_manager Starting 
+ Container hdt_db Healthy 
+ Container code-orchestrator-11 Starting 
+ Container hdt_db Healthy 
+ Container executable_manager Starting 
+ Container hdt_db Healthy 
+ Container user_data_manager Starting 
+ Container nudger Started 
+ Container user_data_manager Started 
+ Container management_data_manager Started 
+ Container code-orchestrator-11 Started 
+ Container executable_manager Started 
+ Container ontology_manager Started 
+[32m[OK][0m   Platform services started
+
+[1m[36m═══ Phase 4 — Push model containers → localhost:8005 ═══[0m
+       Pushing test_models containers...
+The push refers to repository [localhost:8005/lung-function-model]
+3ec520ed9418: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+e368183000ad: Waiting
+fd9491d77693: Waiting
+e95a6c7ea7d4: Waiting
+298bacc1f3a5: Waiting
+e368183000ad: Waiting
+fd9491d77693: Waiting
+e95a6c7ea7d4: Waiting
+298bacc1f3a5: Waiting
+3ec520ed9418: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+e368183000ad: Waiting
+fd9491d77693: Waiting
+e95a6c7ea7d4: Waiting
+298bacc1f3a5: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e368183000ad: Waiting
+fd9491d77693: Waiting
+e95a6c7ea7d4: Waiting
+298bacc1f3a5: Waiting
+3ec520ed9418: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+e368183000ad: Waiting
+fd9491d77693: Waiting
+e95a6c7ea7d4: Waiting
+298bacc1f3a5: Waiting
+3ec520ed9418: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+3ec520ed9418: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+e368183000ad: Waiting
+fd9491d77693: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Layer already exists
+e368183000ad: Pushed
+fd9491d77693: Layer already exists
+e95a6c7ea7d4: Layer already exists
+298bacc1f3a5: Layer already exists
+3ec520ed9418: Layer already exists
+f66cea3b82f9: Layer already exists
+1.0.0: digest: sha256:16fc25f0827ab77528efe321f0bb7c0b50aa300ebd3e9094959bd200643ec62d size: 856
+The push refers to repository [localhost:8005/blood-analysis-model]
+366300b8d1b0: Waiting
+d3d15f6ec8b8: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+3ec520ed9418: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+298bacc1f3a5: Waiting
+3ec520ed9418: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+366300b8d1b0: Waiting
+d3d15f6ec8b8: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+3ec520ed9418: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+366300b8d1b0: Waiting
+d3d15f6ec8b8: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+366300b8d1b0: Waiting
+d3d15f6ec8b8: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+366300b8d1b0: Waiting
+d3d15f6ec8b8: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+3ec520ed9418: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+3ec520ed9418: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+366300b8d1b0: Waiting
+d3d15f6ec8b8: Waiting
+e95a6c7ea7d4: Layer already exists
+e88c749751cb: Layer already exists
+366300b8d1b0: Pushed
+d3d15f6ec8b8: Layer already exists
+f66cea3b82f9: Layer already exists
+298bacc1f3a5: Layer already exists
+3ec520ed9418: Layer already exists
+1.0.0: digest: sha256:d2977cded1b551810519fc9073dfabdf6430c485f2647ff09a5e5fcca4d56420 size: 856
+The push refers to repository [localhost:8005/heavy-respiratory-model]
+bc486516240d: Waiting
+3282b59114b6: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+bc486516240d: Waiting
+3282b59114b6: Waiting
+bc486516240d: Waiting
+3282b59114b6: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+bc486516240d: Waiting
+3282b59114b6: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+bc486516240d: Waiting
+3282b59114b6: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+bc486516240d: Waiting
+3282b59114b6: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+bc486516240d: Pushed
+3282b59114b6: Layer already exists
+298bacc1f3a5: Layer already exists
+f66cea3b82f9: Layer already exists
+3ec520ed9418: Layer already exists
+e88c749751cb: Layer already exists
+e95a6c7ea7d4: Layer already exists
+1.0.0: digest: sha256:c5d06269fbc223d68d5ce1831fe5b3f8f264192bddf03074edae92de2d730c8d size: 856
+The push refers to repository [localhost:8005/input-validator]
+18ed0843880f: Waiting
+237519c7bdac: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+3ec520ed9418: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+3ec520ed9418: Waiting
+18ed0843880f: Waiting
+237519c7bdac: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+e88c749751cb: Waiting
+3ec520ed9418: Waiting
+18ed0843880f: Waiting
+237519c7bdac: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+e95a6c7ea7d4: Waiting
+237519c7bdac: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+3ec520ed9418: Waiting
+18ed0843880f: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+3ec520ed9418: Waiting
+18ed0843880f: Waiting
+237519c7bdac: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+237519c7bdac: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+e95a6c7ea7d4: Waiting
+e88c749751cb: Waiting
+3ec520ed9418: Waiting
+18ed0843880f: Waiting
+3ec520ed9418: Layer already exists
+18ed0843880f: Pushed
+237519c7bdac: Layer already exists
+f66cea3b82f9: Layer already exists
+298bacc1f3a5: Layer already exists
+e95a6c7ea7d4: Layer already exists
+e88c749751cb: Layer already exists
+1.0.0: digest: sha256:2e7eb131d6dc12ee61062c51345f3773f9aac919d10db9c097375abaa6563150 size: 856
+       Pushing EDES containers...
+The push refers to repository [localhost:8005/edes-cgm-estimator]
+4b83f76b6d2d: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+430eac6efc5e: Waiting
+cd68cdfbad06: Waiting
+430eac6efc5e: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+430eac6efc5e: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+430eac6efc5e: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e4326bf71eca: Waiting
+430eac6efc5e: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+430eac6efc5e: Waiting
+4b83f76b6d2d: Layer already exists
+c5ba8d849f80: Layer already exists
+bf968ea1572a: Layer already exists
+7a1fc40bcdfb: Layer already exists
+71541e7da5c5: Layer already exists
+e95a6c7ea7d4: Layer already exists
+2c56c3ddf8fc: Layer already exists
+e4326bf71eca: Layer already exists
+430eac6efc5e: Pushed
+cd68cdfbad06: Layer already exists
+1.0.0: digest: sha256:963501b972e0c02d3226974c0205eddde935250deeb640edd890b7f057a71089 size: 856
+The push refers to repository [localhost:8005/edes-ogtt3-estimator]
+cd68cdfbad06: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+6d12a879cca8: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+6d12a879cca8: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+cd68cdfbad06: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+cd68cdfbad06: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+6d12a879cca8: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+7a1fc40bcdfb: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+6d12a879cca8: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+cd68cdfbad06: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+6d12a879cca8: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+cd68cdfbad06: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+cd68cdfbad06: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+6d12a879cca8: Waiting
+cd68cdfbad06: Layer already exists
+c5ba8d849f80: Layer already exists
+7a1fc40bcdfb: Layer already exists
+bf968ea1572a: Layer already exists
+2c56c3ddf8fc: Layer already exists
+e4326bf71eca: Layer already exists
+71541e7da5c5: Layer already exists
+6d12a879cca8: Pushed
+4b83f76b6d2d: Layer already exists
+e95a6c7ea7d4: Layer already exists
+1.0.0: digest: sha256:6fe11353ebd1644dc8be654d6a6eab38d7d31062ec207a28ade50a01eb348797 size: 856
+The push refers to repository [localhost:8005/edes-ogtt4-estimator]
+175460482aaf: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+175460482aaf: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+7a1fc40bcdfb: Waiting
+175460482aaf: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+175460482aaf: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+175460482aaf: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+175460482aaf: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+e4326bf71eca: Layer already exists
+bf968ea1572a: Layer already exists
+71541e7da5c5: Layer already exists
+c5ba8d849f80: Layer already exists
+7a1fc40bcdfb: Layer already exists
+175460482aaf: Pushed
+cd68cdfbad06: Layer already exists
+4b83f76b6d2d: Layer already exists
+2c56c3ddf8fc: Layer already exists
+e95a6c7ea7d4: Layer already exists
+1.0.0: digest: sha256:7296a027cc62a542b632060bbc7511d79754cf7e6473bd00bd419f3daf3c605b size: 856
+The push refers to repository [localhost:8005/edes-cgm-predictor]
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+a0316ce9eceb: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+a0316ce9eceb: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+a0316ce9eceb: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+a0316ce9eceb: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+a0316ce9eceb: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+a0316ce9eceb: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+a0316ce9eceb: Pushed
+7a1fc40bcdfb: Layer already exists
+4b83f76b6d2d: Layer already exists
+2c56c3ddf8fc: Layer already exists
+e95a6c7ea7d4: Layer already exists
+e4326bf71eca: Layer already exists
+71541e7da5c5: Layer already exists
+c5ba8d849f80: Layer already exists
+bf968ea1572a: Layer already exists
+1.0.0: digest: sha256:18705d2486eb15aaf9ba6aa64a310b110a5e4e4a23ca70432a5cc9ce0ef94401 size: 856
+The push refers to repository [localhost:8005/edes-ogtt3-predictor]
+a3ed451778a0: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+4b83f76b6d2d: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+4b83f76b6d2d: Waiting
+a3ed451778a0: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+4b83f76b6d2d: Waiting
+a3ed451778a0: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+4b83f76b6d2d: Waiting
+a3ed451778a0: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+4b83f76b6d2d: Waiting
+a3ed451778a0: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+4b83f76b6d2d: Waiting
+a3ed451778a0: Waiting
+a3ed451778a0: Pushed
+7a1fc40bcdfb: Layer already exists
+71541e7da5c5: Layer already exists
+e95a6c7ea7d4: Layer already exists
+2c56c3ddf8fc: Layer already exists
+c5ba8d849f80: Layer already exists
+e4326bf71eca: Layer already exists
+bf968ea1572a: Layer already exists
+4b83f76b6d2d: Layer already exists
+1.0.0: digest: sha256:ea0a9ff2a24aaf69366dcf20c67a75270dc7742861bf629bec6d01ae44924c25 size: 856
+The push refers to repository [localhost:8005/edes-ogtt4-predictor]
+2c56c3ddf8fc: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+d5e3e3c429fa: Waiting
+71541e7da5c5: Waiting
+d5e3e3c429fa: Waiting
+71541e7da5c5: Waiting
+2c56c3ddf8fc: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+d5e3e3c429fa: Waiting
+71541e7da5c5: Waiting
+2c56c3ddf8fc: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+d5e3e3c429fa: Waiting
+71541e7da5c5: Waiting
+2c56c3ddf8fc: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Waiting
+7a1fc40bcdfb: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+d5e3e3c429fa: Waiting
+71541e7da5c5: Waiting
+2c56c3ddf8fc: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+d5e3e3c429fa: Waiting
+71541e7da5c5: Waiting
+2c56c3ddf8fc: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+d5e3e3c429fa: Pushed
+71541e7da5c5: Layer already exists
+2c56c3ddf8fc: Layer already exists
+c5ba8d849f80: Layer already exists
+4b83f76b6d2d: Layer already exists
+bf968ea1572a: Layer already exists
+7a1fc40bcdfb: Layer already exists
+e95a6c7ea7d4: Layer already exists
+e4326bf71eca: Layer already exists
+1.0.0: digest: sha256:6e4f53140e57c9a3bb33d1ac904ceb77fae214963f1960412c323c1ebff2d34c size: 856
+The push refers to repository [localhost:8005/edes-cgm-cumulative]
+2c56c3ddf8fc: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+bf968ea1572a: Waiting
+a5600a09ef70: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+bf968ea1572a: Waiting
+a5600a09ef70: Waiting
+c5ba8d849f80: Waiting
+2c56c3ddf8fc: Waiting
+a5600a09ef70: Waiting
+c5ba8d849f80: Waiting
+2c56c3ddf8fc: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+bf968ea1572a: Waiting
+a5600a09ef70: Waiting
+c5ba8d849f80: Waiting
+2c56c3ddf8fc: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+bf968ea1572a: Waiting
+a5600a09ef70: Waiting
+c5ba8d849f80: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+bf968ea1572a: Waiting
+a5600a09ef70: Waiting
+c5ba8d849f80: Waiting
+2c56c3ddf8fc: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+4b83f76b6d2d: Layer already exists
+e95a6c7ea7d4: Layer already exists
+e4326bf71eca: Layer already exists
+71541e7da5c5: Layer already exists
+bf968ea1572a: Layer already exists
+a5600a09ef70: Pushed
+c5ba8d849f80: Layer already exists
+2c56c3ddf8fc: Layer already exists
+7a1fc40bcdfb: Layer already exists
+1.0.0: digest: sha256:27afb9524c8bcb73f87d643352a95a7e5c50b653c95fea75763643a1b7b56946 size: 856
+The push refers to repository [localhost:8005/edes-ogtt3-cumulative]
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+629fdec5c410: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+629fdec5c410: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+629fdec5c410: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+629fdec5c410: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+629fdec5c410: Waiting
+7a1fc40bcdfb: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+629fdec5c410: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Layer already exists
+2c56c3ddf8fc: Layer already exists
+e4326bf71eca: Layer already exists
+71541e7da5c5: Layer already exists
+c5ba8d849f80: Layer already exists
+bf968ea1572a: Layer already exists
+e95a6c7ea7d4: Layer already exists
+629fdec5c410: Pushed
+7a1fc40bcdfb: Layer already exists
+1.0.0: digest: sha256:358695ea10b0239608b385e2754548b7dcdde54e7cfe153335cbeebbe211aa53 size: 856
+The push refers to repository [localhost:8005/edes-ogtt4-cumulative]
+7629a89c3308: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+7629a89c3308: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+e95a6c7ea7d4: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+7629a89c3308: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+7629a89c3308: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+7629a89c3308: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+7629a89c3308: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+7629a89c3308: Pushed
+7a1fc40bcdfb: Layer already exists
+71541e7da5c5: Layer already exists
+e95a6c7ea7d4: Layer already exists
+c5ba8d849f80: Layer already exists
+e4326bf71eca: Layer already exists
+4b83f76b6d2d: Layer already exists
+2c56c3ddf8fc: Layer already exists
+bf968ea1572a: Layer already exists
+1.0.0: digest: sha256:3d942bdd2c0cd6e485c34bf92f78adefd0cfa34b10eebe5a032825c756164512 size: 856
+       Pushing baseline containers...
+The push refers to repository [localhost:8005/baseline-estimator]
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+a03b33ec3605: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+e95a6c7ea7d4: Waiting
+df79d931cd67: Waiting
+a03b33ec3605: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+e95a6c7ea7d4: Waiting
+b51bf7ad4fe9: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+e95a6c7ea7d4: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+a03b33ec3605: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+e95a6c7ea7d4: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+a03b33ec3605: Waiting
+b32430367bf0: Waiting
+e95a6c7ea7d4: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+a03b33ec3605: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+e95a6c7ea7d4: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+a03b33ec3605: Waiting
+67b321c74aad: Waiting
+a03b33ec3605: Pushed
+67b321c74aad: Layer already exists
+aff2d9f8dc87: Layer already exists
+b32430367bf0: Layer already exists
+e95a6c7ea7d4: Layer already exists
+b51bf7ad4fe9: Layer already exists
+df79d931cd67: Layer already exists
+1.0.0: digest: sha256:71fea4b0134ec7d6deb9c61f15ab937d043f3925392cecf7a25d4e7884b1527a size: 856
+The push refers to repository [localhost:8005/baseline-cumulative]
+b32430367bf0: Waiting
+a71ba9e3575e: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+e95a6c7ea7d4: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+e95a6c7ea7d4: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+b32430367bf0: Waiting
+a71ba9e3575e: Waiting
+a71ba9e3575e: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+e95a6c7ea7d4: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+b32430367bf0: Waiting
+b32430367bf0: Waiting
+a71ba9e3575e: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+e95a6c7ea7d4: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+aff2d9f8dc87: Waiting
+e95a6c7ea7d4: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+b32430367bf0: Waiting
+a71ba9e3575e: Waiting
+67b321c74aad: Waiting
+a71ba9e3575e: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+e95a6c7ea7d4: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+b32430367bf0: Waiting
+e95a6c7ea7d4: Layer already exists
+b51bf7ad4fe9: Layer already exists
+df79d931cd67: Layer already exists
+b32430367bf0: Layer already exists
+a71ba9e3575e: Pushed
+67b321c74aad: Layer already exists
+aff2d9f8dc87: Layer already exists
+1.0.0: digest: sha256:3ef72797a10855d937077bd557a6cf2ecc434f0a307482ab671ce234236fbc38 size: 856
+       Pushing flat-baseline container...
+The push refers to repository [localhost:8005/flat-cumulative]
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+e95a6c7ea7d4: Waiting
+1ff717e68985: Waiting
+f3a10925b321: Waiting
+aff2d9f8dc87: Waiting
+df79d931cd67: Waiting
+aff2d9f8dc87: Waiting
+df79d931cd67: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+e95a6c7ea7d4: Waiting
+1ff717e68985: Waiting
+f3a10925b321: Waiting
+f3a10925b321: Waiting
+aff2d9f8dc87: Waiting
+df79d931cd67: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+e95a6c7ea7d4: Waiting
+1ff717e68985: Waiting
+df79d931cd67: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+e95a6c7ea7d4: Waiting
+1ff717e68985: Waiting
+f3a10925b321: Waiting
+aff2d9f8dc87: Waiting
+aff2d9f8dc87: Waiting
+df79d931cd67: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+e95a6c7ea7d4: Waiting
+1ff717e68985: Waiting
+f3a10925b321: Waiting
+1ff717e68985: Waiting
+f3a10925b321: Waiting
+aff2d9f8dc87: Waiting
+df79d931cd67: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+e95a6c7ea7d4: Waiting
+aff2d9f8dc87: Layer already exists
+df79d931cd67: Layer already exists
+b32430367bf0: Layer already exists
+b51bf7ad4fe9: Layer already exists
+e95a6c7ea7d4: Layer already exists
+1ff717e68985: Pushed
+f3a10925b321: Layer already exists
+1.0.0: digest: sha256:40b9ef9edbc94b977625c9efbbda740c9a0f15d117dc52f6e356bd06c21a874a size: 856
+[32m[OK][0m   Done pushing model containers to localhost:8005
+
+[1m[36m═══ Phase 5 — Wait for APIs ═══[0m
+       Waiting for management_api (http://localhost:18001/health)...
+[32m[OK][0m   management_api ready
+       Waiting for user_api (http://localhost:18000/health)...
+[32m[OK][0m   user_api ready
+
+[1m[36m═══ Phase 6 — Upload via API ═══[0m
+       Uploading foundation ontologies...
+[32m[OK][0m   ucum_ontology.json → /ontology/upload (200)
+[32m[OK][0m   qudt_ontology.json → /ontology/upload (200)
+[32m[OK][0m   saref_ontology.json → /ontology/upload (200)
+[32m[OK][0m   sosa_ontology.json → /ontology/upload (200)
+[32m[OK][0m   loinc_ontology.json → /ontology/upload (200)
+[32m[OK][0m   snomed_ontology.json → /ontology/upload (200)
+       Uploading model domain ontologies...
+[32m[OK][0m   edes_ontology.json → /ontology/upload (200)
+[32m[OK][0m   cardio_ontology.json → /ontology/upload (200)
+[32m[OK][0m   baseline_ontology.json → /ontology/upload (200)
+       Uploading test_models manifests...
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+       Uploading EDES model manifests...
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+       Uploading baseline model manifests...
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+       Uploading flat-baseline model manifest...
+[32m[OK][0m   manifest.json → /executable/upload (200)
+       Waiting for model uploads to settle...
+       Uploading service manifests...
+[32m[OK][0m   service_manifest.json → /service/upload (200)
+[32m[OK][0m   service_manifest_cgm.json → /service/upload (200)
+[32m[OK][0m   service_manifest_ogtt3.json → /service/upload (200)
+[32m[OK][0m   service_manifest_ogtt4.json → /service/upload (200)
+[32m[OK][0m   service_manifest_cgm_prediction.json → /service/upload (200)
+[32m[OK][0m   service_manifest_ogtt3_prediction.json → /service/upload (200)
+[32m[OK][0m   service_manifest_ogtt4_prediction.json → /service/upload (200)
+[32m[OK][0m   service_manifest_baseline.json → /service/upload (200)
+[32m[OK][0m   service_manifest_flat.json → /service/upload (200)
+
+[1m[36m═══ Phase 7 — Enroll test user ═══[0m
+[32m[OK][0m   Enrolled user-001 → cardiorespiratory-assessment
+[32m[OK][0m   Enrolled user-001 → edes-cgm
+[32m[OK][0m   Enrolled user-001 → edes-ogtt3
+[32m[OK][0m   Enrolled user-001 → edes-ogtt4
+[32m[OK][0m   Enrolled user-001 → baseline
+[32m[OK][0m   Enrolled user-001 → flat-baseline
+[32m[OK][0m   Enrolled user-001 → edes-cgm-prediction
+[32m[OK][0m   Enrolled user-001 → edes-ogtt3-prediction
+[32m[OK][0m   Enrolled user-001 → edes-ogtt4-prediction
+
+[1m[36m═══ Phase 8 — Upload dashboards ═══[0m
+[32m[OK][0m   dashboard_cgm_calibration.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_cgm_cumulative.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_cgm_prediction.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt3_calibration.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt3_cumulative.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt3_prediction.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt4_calibration.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt4_cumulative.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt4_prediction.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard.json → /dashboard/upload (200)
+
+[1m[36m═══ Phase 9 — Trigger sample runs ═══[0m
+[32m[OK][0m   cardiorespiratory-assessment — queued ("run_id":"b6a83910")
+[32m[OK][0m   group 113076002 submitted ("status":"COMPLETE")
+[32m[OK][0m   group HDT-LAB-CGM-PANEL submitted ("status":"COMPLETE")
+       Seeding user-001 tournament day (feed_cgm.py --stream-only)...
+▶ load: 1 profile(s) × 1 user(s) = 1 virtual users · concurrency 1 · http://localhost:18000
+  (--stream-only: skipping enroll/calibration — start_demo already did them; streaming the day's meals + CGM + insulin)
+  calibration barrier: ON — meals wait for params (→ predictions/VVUQ). Use --no-await-calibration for a pure throughput run.
+  ✓ [1/1] user-001
+
+── LOAD SUMMARY (send-side only — read latency/throughput from /system-performance) ──
+  virtual users : 1
+  requests sent : 51
+  http errors   : 0
+  wall time     : 59.0 s
+  send rate     : 0.9 req/s
+[32m[OK][0m   Tournament day seeded for user-001 (glucose + insulin tournaments)
+
+[1m[36m═══ Done ═══[0m
+[32m[OK][0m   Platform is ready!
+       
+         Management UI:  http://localhost:5174
+         User UI:        http://localhost:5173
+         Management API: http://localhost:18001
+         User API:       http://localhost:18000
+         RabbitMQ:       http://localhost:15672
+         Model registry: http://localhost:8005/v2/_catalog

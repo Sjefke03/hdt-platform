@@ -1,0 +1,83 @@
+{
+  "service_id": "edes-cgm",
+  "name": "EDES CGM — Calibration",
+  "description": "CGM calibration: edit/replay a continuous-monitor glucose session (what-if, no blood insulin), inspect the fitted EDES parameters, the model fit trajectories, body maps and the metabolic diagnoses derived from the fit.",
+  "widgets": [
+    { "title": "CGM Session Input", "component_key": "OgttInputPanel", "layout_config": {"x":0,"y":0,"w":5,"h":9}, "display_config": {"defaults":{"29463-7":75}}, "bindings": [] },
+    { "title": "Calibrated Cases", "component_key": "RunBrowserPanel", "layout_config": {"x":5,"y":0,"w":3,"h":9}, "display_config": {"filter":"calibration"}, "bindings": [] },
+    {
+      "title": "Fitted Parameters",
+      "component_key": "MetricSetPanel",
+      "layout_config": {"x":8,"y":0,"w":4,"h":9},
+      "display_config": { "metrics":[
+        {"key":"k1","label":"k1 (gut absorption)","unit":"min⁻¹","decimals":4},
+        {"key":"k5","label":"k5 (insulin secretion)","unit":"min⁻¹","decimals":4},
+        {"key":"k6","label":"k6 (insulin clearance)","unit":"min⁻¹","decimals":4},
+        {"key":"k8","label":"k8 (insulin action)","unit":"min⁻¹","decimals":4},
+        {"key":"sigma_g","label":"σ_g (glucose noise)","unit":"","decimals":4},
+        {"key":"sigma_i","label":"σ_i (insulin noise)","unit":"","decimals":4}
+      ] },
+      "bindings": [{"term_code":"HDT-EDES-CGM-PARAMS","term_system":"HDT-EDES"}]
+    },
+    { "title": "Replay", "component_key": "PlaybackPanel", "layout_config": {"x":0,"y":9,"w":12,"h":2}, "display_config": {}, "bindings": [] },
+
+    {
+      "title": "Body Map: Digestive",
+      "component_key": "BodyMapLayer",
+      "layout_config": {"x":0,"y":11,"w":4,"h":6},
+      "display_config": { "svgKey": "digestive", "organMarkers": [
+        {"termCode":"HDT-EDES-GUT-GLUCOSE","organGroupId":"small-intestine","labelPos":{"x":80,"y":48},"labelSide":"right","normalizeMax":3000,"color":"#f97316","label":"Gut Glucose"},
+        {"termCode":"HDT-EDES-PLASMA-GLUCOSE","organGroupId":"liver","labelPos":{"x":20,"y":28},"labelSide":"left","normalizeMax":12,"color":"#22c55e","label":"Plasma Glucose"}
+      ] },
+      "bindings": [{"term_code":"HDT-EDES-GUT-GLUCOSE","term_system":"HDT-EDES"},{"term_code":"HDT-EDES-PLASMA-GLUCOSE","term_system":"HDT-EDES"}],
+      "rules": [
+        {"source_term_code":"HDT-EDES-PLASMA-GLUCOSE","source_term_system":"HDT-EDES","target_term_code":"HDT-ANATOMY-LIVER","condition":{"op":">=","value":11.1},"visual_state":{"glow":"red"},"priority":0},
+        {"source_term_code":"HDT-EDES-PLASMA-GLUCOSE","source_term_system":"HDT-EDES","target_term_code":"HDT-ANATOMY-LIVER","condition":{"op":">=","value":7.8},"visual_state":{"glow":"amber"},"priority":1}
+      ]
+    },
+    {
+      "title": "Plasma Glucose (fit)", "component_key": "TimeSeriesPanel", "layout_config": {"x":4,"y":11,"w":4,"h":6},
+      "display_config": { "color":"#22c55e","yDomain":[3,"auto"],"normalizeMax":12,"thresholdWarn":7.8,"thresholdDanger":11.1,"referenceLines":[{"y":7.8,"color":"#fbbf24","label":"IGT"},{"y":11.1,"color":"#f87171","label":"T2D"}] },
+      "bindings": [{"term_code":"HDT-EDES-PLASMA-GLUCOSE","term_system":"HDT-EDES"}]
+    },
+    {
+      "title": "Plasma Insulin (fit)", "component_key": "TimeSeriesPanel", "layout_config": {"x":8,"y":11,"w":4,"h":6},
+      "display_config": { "color":"#818cf8","normalizeMax":100 },
+      "bindings": [{"term_code":"HDT-EDES-PLASMA-INSULIN","term_system":"HDT-EDES"}]
+    },
+
+    {
+      "title": "Body Map: Endocrine",
+      "component_key": "BodyMapLayer",
+      "layout_config": {"x":0,"y":17,"w":4,"h":6},
+      "display_config": { "svgKey": "endocrine", "organMarkers": [
+        {"termCode":"HDT-EDES-PLASMA-INSULIN","organGroupId":"pancreas","labelPos":{"x":80,"y":32},"labelSide":"right","normalizeMax":100,"color":"#818cf8","label":"Plasma Insulin"},
+        {"termCode":"HDT-EDES-INTERSTITIUM-INSULIN","organGroupId":"kidneys","labelPos":{"x":20,"y":44},"labelSide":"left","normalizeMax":12,"color":"#2dd4bf","label":"ISF Insulin"}
+      ] },
+      "bindings": [{"term_code":"HDT-EDES-PLASMA-INSULIN","term_system":"HDT-EDES"},{"term_code":"HDT-EDES-INTERSTITIUM-INSULIN","term_system":"HDT-EDES"}]
+    },
+    {
+      "title": "Gut Glucose Absorption", "component_key": "TimeSeriesPanel", "layout_config": {"x":4,"y":17,"w":4,"h":6},
+      "display_config": { "color":"#f97316","yDomain":[0,"auto"],"normalizeMax":3000 },
+      "bindings": [{"term_code":"HDT-EDES-GUT-GLUCOSE","term_system":"HDT-EDES"}]
+    },
+    {
+      "title": "Interstitial Insulin", "component_key": "TimeSeriesPanel", "layout_config": {"x":8,"y":17,"w":4,"h":6},
+      "display_config": { "color":"#2dd4bf","yDomain":[0,"auto"],"normalizeMax":12 },
+      "bindings": [{"term_code":"HDT-EDES-INTERSTITIUM-INSULIN","term_system":"HDT-EDES"}]
+    },
+
+    {
+      "title": "Diagnosis Overview", "component_key": "DiagnosisStrip", "layout_config": {"x":0,"y":23,"w":12,"h":2}, "display_config": {},
+      "bindings": [
+        {"term_code":"9414007","term_system":"SNOMED-CT"},
+        {"term_code":"44054006","term_system":"SNOMED-CT"},
+        {"term_code":"HDT-DIAG-ELEVATED-FASTING-GLUCOSE","term_system":"HDT-EDES"},
+        {"term_code":"HDT-DIAG-NORMAL-GLUCOSE","term_system":"HDT-EDES"},
+        {"term_code":"HDT-DIAG-INSULIN-RESISTANCE","term_system":"HDT-EDES"},
+        {"term_code":"HDT-DIAG-BORDERLINE-IR","term_system":"HDT-EDES"},
+        {"term_code":"HDT-DIAG-NORMAL-IR","term_system":"HDT-EDES"}
+      ]
+    }
+  ]
+}

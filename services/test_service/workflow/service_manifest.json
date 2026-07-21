@@ -1,0 +1,76 @@
+{
+  "service_id": "cardiorespiratory-assessment",
+  "name": "Cardiorespiratory Assessment",
+  "version": "2.0.0",
+  "description": "Four-step conditional cardiorespiratory assessment. Validates inputs, selects a respiratory model by patient weight (< 75 kg -> light branch, >= 75 kg -> heavy branch), then runs blood analysis using the merged SpO2 output. Triggered on a heart-rate observation; emits a body-weight nudge. All step I/O is keyed by ontology term code (the platform contract).",
+  "ontology_version_tag": "HDT-CARDIO-1.0.0",
+  "workflow_definition": {
+    "class": "Workflow",
+    "cwlVersion": "HDT-CWL-1.1",
+    "label": "Cardiorespiratory Health Assessment (Conditional)",
+    "inputs": {
+      "patient_weight": {"type": "float", "ontologyTermCode": "29463-7"},
+      "breathing_rate":  {"type": "float", "ontologyTermCode": "9279-1"},
+      "heart_rate":      {"type": "float", "ontologyTermCode": "8867-4", "trigger": true}
+    },
+    "outputs": {
+      "validated_weight": {
+        "type": "float",
+        "outputSource": "input_validator/29463-7",
+        "ontologyTermCode": "29463-7",
+        "notification": {
+          "condition_type": "THRESHOLD_GT",
+          "threshold": 75,
+          "display_name": "Body weight",
+          "message": "Your recorded body weight is above 75 kg — a good moment to review a Mediterranean-style eating pattern and daily activity with your coach.",
+          "enabled_by_default": true
+        }
+      },
+      "fvc":            {"type": "float",  "outputSource": {"coalesce": ["light_respiratory/19218-7",                 "heavy_respiratory/19218-7"]},                 "ontologyTermCode": "19218-7"},
+      "fev1":           {"type": "float",  "outputSource": {"coalesce": ["light_respiratory/20150-9",                 "heavy_respiratory/20150-9"]},                 "ontologyTermCode": "20150-9"},
+      "o2_saturation":  {"type": "float",  "outputSource": {"coalesce": ["light_respiratory/59408-5",                 "heavy_respiratory/59408-5"]},                 "ontologyTermCode": "59408-5"},
+      "fev1_fvc_ratio": {"type": "float",  "outputSource": {"coalesce": ["light_respiratory/HDT-LUNG-FEV1-FVC-RATIO", "heavy_respiratory/HDT-LUNG-FEV1-FVC-RATIO"]}, "ontologyTermCode": "HDT-LUNG-FEV1-FVC-RATIO"},
+      "diagnosis":      {"type": "string", "outputSource": "blood_model/HDT-BLOOD-DIAGNOSIS",  "ontologyTermCode": "HDT-BLOOD-DIAGNOSIS"},
+      "risk_score":     {"type": "float",  "outputSource": "blood_model/HDT-BLOOD-RISK-SCORE", "ontologyTermCode": "HDT-BLOOD-RISK-SCORE"},
+      "hemoglobin":     {"type": "float",  "outputSource": "blood_model/HDT-BLOOD-HEMOGLOBIN", "ontologyTermCode": "HDT-BLOOD-HEMOGLOBIN"}
+    },
+    "steps": {
+      "input_validator": {
+        "run": "input-validator:1.0.0",
+        "in": {
+          "29463-7": "patient_weight",
+          "9279-1":  "breathing_rate",
+          "8867-4":  "heart_rate"
+        },
+        "out": ["29463-7", "9279-1", "8867-4"]
+      },
+      "light_respiratory": {
+        "run": "lung-function-model:1.0.0",
+        "when": "inputs.patient_weight < 75",
+        "in": {
+          "29463-7": "input_validator/29463-7",
+          "9279-1":  "input_validator/9279-1"
+        },
+        "out": ["19218-7", "20150-9", "59408-5", "HDT-LUNG-FEV1-FVC-RATIO"]
+      },
+      "heavy_respiratory": {
+        "run": "heavy-respiratory-model:1.0.0",
+        "when": "inputs.patient_weight >= 75",
+        "in": {
+          "29463-7": "input_validator/29463-7",
+          "9279-1":  "input_validator/9279-1"
+        },
+        "out": ["19218-7", "20150-9", "59408-5", "HDT-LUNG-FEV1-FVC-RATIO"]
+      },
+      "blood_model": {
+        "run": "blood-analysis-model:1.0.0",
+        "in": {
+          "59408-5":  {"coalesce": ["light_respiratory/59408-5", "heavy_respiratory/59408-5"]},
+          "29463-7":  "input_validator/29463-7",
+          "8867-4":   "input_validator/8867-4"
+        },
+        "out": ["HDT-BLOOD-DIAGNOSIS", "HDT-BLOOD-HEMOGLOBIN", "HDT-BLOOD-RISK-SCORE"]
+      }
+    }
+  }
+}

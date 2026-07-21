@@ -1,0 +1,18 @@
+{
+  "ontology_id": "UCUM",
+  "version_tag": "UCUM-2024",
+  "description": "Unified Code for Units of Measure (UCUM) — canonical unit symbols. The terminal layer of the unit chain: QUDT units carry a HAS_UCUM_CODE relation to these symbols.",
+  "terms": [
+    { "type": "UNIT", "ontology_term_code": "mmol/L", "name": "millimole per litre", "description": "Amount-of-substance concentration, millimole per litre.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "mmol/L" } },
+    { "type": "UNIT", "ontology_term_code": "mU/L", "name": "milli-unit per litre", "description": "Insulin activity concentration. Note: strict UCUM is 'm[iU]/L'; 'mU/L' is the clinical shorthand used by the platform.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "m[iU]/L", "verify": true } },
+    { "type": "UNIT", "ontology_term_code": "mg/dL", "name": "milligram per decilitre", "description": "Mass concentration, milligram per decilitre.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "mg/dL" } },
+    { "type": "UNIT", "ontology_term_code": "g/dL", "name": "gram per decilitre", "description": "Mass concentration, gram per decilitre (e.g. haemoglobin).", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "g/dL" } },
+    { "type": "UNIT", "ontology_term_code": "kg", "name": "kilogram", "description": "Mass, kilogram.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "kg" } },
+    { "type": "UNIT", "ontology_term_code": "g", "name": "gram", "description": "Mass, gram.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "g" } },
+    { "type": "UNIT", "ontology_term_code": "mg", "name": "milligram", "description": "Mass, milligram.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "mg" } },
+    { "type": "UNIT", "ontology_term_code": "L", "name": "litre", "description": "Volume, litre.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "L" } },
+    { "type": "UNIT", "ontology_term_code": "%", "name": "percent", "description": "Dimensionless ratio expressed as a percentage.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "%" } },
+    { "type": "UNIT", "ontology_term_code": "/min", "name": "per minute", "description": "Frequency, events per minute (e.g. breaths/min, beats/min).", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "/min" } }
+  ],
+  "relations": []
+}

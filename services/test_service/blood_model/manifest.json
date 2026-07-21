@@ -1,0 +1,54 @@
+{
+  "executable_id": "blood-analysis-model",
+  "name": "Blood Analysis Model",
+  "version": "1.0.0",
+  "description": "Estimates hemoglobin, cardiorespiratory risk score, and diagnosis from SpO2 (piped from lung_model), heart rate, and body weight.",
+  "image_uri": "executable_registry:5000/blood-analysis-model:1.0.0",
+  "ontology_version_tag": "HDT-CARDIO-1.0.0",
+  "execution_command": [],
+  "env_vars": null,
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "59408-5",
+      "name": "SpO2",
+      "description": "Oxygen saturation — passed from lung_model output via CWL variable reference",
+      "required": true
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "8867-4",
+      "name": "Heart Rate",
+      "description": "Heart rate in beats per minute",
+      "required": true
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "29463-7",
+      "name": "Body Weight",
+      "description": "Patient body weight in kg",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-BLOOD-HEMOGLOBIN",
+      "name": "Estimated Hemoglobin",
+      "description": "Hemoglobin concentration estimate in g/dL",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-BLOOD-RISK-SCORE",
+      "name": "Cardiorespiratory Risk Score",
+      "description": "Composite risk score 0–100",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-BLOOD-DIAGNOSIS",
+      "name": "Cardiorespiratory Diagnosis",
+      "description": "Risk classification: normal | elevated | high",
+      "required": true
+    }
+  ]
+}

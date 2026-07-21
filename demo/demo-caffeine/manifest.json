@@ -1,0 +1,33 @@
+{
+  "executable_id": "demo-caffeine",
+  "name": "Caffeine Concentration (exponential decay)",
+  "version": "1.0.0",
+  "description": "A trivial demo model: single-compartment pharmacokinetic decay of plasma caffeine after an oral dose, C(t) = (dose/Vd)*exp(-ke*t). Registered through the same ontology-as-runtime-contract as every other model — a brand-new measurement type (caffeine, not glucose) with no platform code touched. Emits the decay curve (for a line graph) and the residual level at the 8h horizon (for a threshold nudge).",
+  "image_uri": "executable_registry:5000/demo-caffeine:1.0.0",
+  "ontology_version_tag": "HDT-DEMO-1.0.0",
+  "execution_command": [],
+  "env_vars": null,
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-DEMO-CAFFEINE-DOSE",
+      "name": "dose",
+      "description": "Oral caffeine dose in mg (one espresso ~80 mg). The single scalar this model consumes; logging it auto-fires the service.",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DEMO-CAFFEINE-CONC",
+      "name": "caffeine_conc",
+      "description": "Simulated plasma caffeine concentration over an 8-hour horizon — the exponential decay curve rendered as a line graph.",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DEMO-CAFFEINE-LEVEL",
+      "name": "caffeine_level",
+      "description": "Residual caffeine concentration at the end of the horizon — the scalar the threshold nudge fires on.",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+/* user_interface theme — signature accent: HEALTH GREEN.
+   This is the one file to edit to re-theme this app. */
+:root {
+  --primary-hue: 152;
+  --secondary-hue: 152;
+
+  --accent:       var(--health);
+  --accent-hover: var(--health-hover);
+  --accent-bg:    var(--health-bg);
+  --accent-line:  var(--health-line);
+}

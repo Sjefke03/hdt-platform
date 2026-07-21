@@ -1,0 +1,33 @@
+/* user_interface — design system entry.
+   Tokens + shared base + widgets come from the synced design-system (see shared-ui/).
+   Only app-LOCAL styles live below the imports. */
+@import "./design-system/tokens.css";
+@import "./design-system/compat.css";
+@import "./design-system/base.css";
+@import "./design-system/widgets/widgets.css";
+@import "./theme.css";
+
+/* ============================ user_interface local styles ================= */
+
+/* Demo / mockup indicator */
+.demo-badge, .mockup-section { position: relative; }
+.demo-badge::before,
+.mockup-section::before {
+  content: 'Demo';
+  position: absolute; top: 0.5rem; right: 0.5rem;
+  background: var(--brand); color: var(--on-accent);
+  padding: 0.2rem 0.5rem; border-radius: var(--radius-xs);
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; z-index: 10;
+}
+.mockup-section { border-left: 3px dashed var(--brand); }
+
+/* D3 chart tooltip */
+.d3-tooltip {
+  position: absolute; text-align: center; padding: 0.5rem 0.8rem;
+  font: var(--text-caption);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  pointer-events: none; color: var(--fg);
+  box-shadow: var(--shadow-md); opacity: 0;
+  transition: opacity var(--dur); z-index: 100;
+}

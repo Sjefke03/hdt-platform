@@ -1,0 +1,31 @@
+{
+  "service_id": "edes-cgm",
+  "name": "EDES CGM — Food What-If",
+  "description": "Cumulative food what-if (cgm): enter a hypothetical day's meal sequence, reuse the existing fitted CGM parameters (no recalibration), and see the alternative cumulative (meal-stacked) glucose curve. Runs are hypothetical and ephemeral — they never change the verified accumulated series or the VVUQ tournament.",
+  "widgets": [
+    { "title": "Food What-If", "component_key": "MealSequencePanel", "layout_config": {"x":0,"y":0,"w":5,"h":9}, "display_config": {}, "bindings": [] },
+    { "title": "Cumulative Cases", "component_key": "RunBrowserPanel", "layout_config": {"x":5,"y":0,"w":3,"h":9}, "display_config": {"filter":"cumulative"}, "bindings": [] },
+    {
+      "title": "Cumulative Glucose", "component_key": "TimeSeriesPanel", "layout_config": {"x":8,"y":0,"w":4,"h":9},
+      "display_config": { "color":"#22c55e","yDomain":[3,"auto"],"normalizeMax":14,"thresholdWarn":7.8,"thresholdDanger":11.1,"referenceLines":[{"y":7.8,"color":"#fbbf24","label":"IGT"},{"y":11.1,"color":"#f87171","label":"T2D"}] },
+      "bindings": [{"term_code":"14749-6","term_system":"LOINC"}]
+    },
+    { "title": "Replay", "component_key": "PlaybackPanel", "layout_config": {"x":0,"y":9,"w":12,"h":2}, "display_config": {}, "bindings": [] },
+
+    {
+      "title": "Cumulative Insulin", "component_key": "TimeSeriesPanel", "layout_config": {"x":0,"y":11,"w":4,"h":5},
+      "display_config": { "color":"#818cf8","yDomain":[0,"auto"],"normalizeMax":100 },
+      "bindings": [{"term_code":"20448-7","term_system":"LOINC"}]
+    },
+    {
+      "title": "Cumulative Gut Glucose", "component_key": "TimeSeriesPanel", "layout_config": {"x":4,"y":11,"w":4,"h":5},
+      "display_config": { "color":"#f97316","yDomain":[0,"auto"],"normalizeMax":3000 },
+      "bindings": [{"term_code":"HDT-EDES-CUMULATIVE-GUT","term_system":"HDT-EDES"}]
+    },
+    {
+      "title": "Cumulative Interstitial Insulin", "component_key": "TimeSeriesPanel", "layout_config": {"x":8,"y":11,"w":4,"h":5},
+      "display_config": { "color":"#2dd4bf","yDomain":[0,"auto"],"normalizeMax":12 },
+      "bindings": [{"term_code":"HDT-EDES-CUMULATIVE-IREM","term_system":"HDT-EDES"}]
+    }
+  ]
+}

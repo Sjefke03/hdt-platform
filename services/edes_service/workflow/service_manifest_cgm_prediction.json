@@ -1,0 +1,35 @@
+{
+  "service_id": "edes-cgm-prediction",
+  "name": "EDES CGM Meal Prediction",
+  "version": "1.0.0",
+  "description": "Prediction service for the CGM scenario. Fires when a meal dose is logged (HDT-EDES-MEAL-DOSE) and forecasts the post-meal glucose/insulin response using the latest CGM fitted parameters (required; produced by the CGM estimation service). No raw CGM data is needed.",
+  "ontology_version_tag": "HDT-EDES-1.0.0",
+  "workflow_definition": {
+    "cwlVersion": "HDT-CWL-1.1",
+    "class": "Workflow",
+    "label": "EDES CGM Meal Prediction",
+    "inputs": {
+      "pretrained_params": { "type": "object", "ontologyTermCode": "HDT-EDES-CGM-PARAMS" },
+      "meal_dose":         { "type": "float",  "ontologyTermCode": "HDT-EDES-MEAL-DOSE", "trigger": true },
+      "body_weight":       { "type": "float?", "ontologyTermCode": "29463-7" }
+    },
+    "outputs": {
+      "plasma_glucose_sim":       { "type": "object", "outputSource": "predict/plasma_glucose_sim",       "ontologyTermCode": "HDT-EDES-PLASMA-GLUCOSE" },
+      "plasma_insulin_sim":       { "type": "object", "outputSource": "predict/plasma_insulin_sim",       "ontologyTermCode": "HDT-EDES-PLASMA-INSULIN" },
+      "gut_glucose_sim":          { "type": "object", "outputSource": "predict/gut_glucose_sim",          "ontologyTermCode": "HDT-EDES-GUT-GLUCOSE" },
+      "interstitium_insulin_sim": { "type": "object", "outputSource": "predict/interstitium_insulin_sim", "ontologyTermCode": "HDT-EDES-INTERSTITIUM-INSULIN" }
+    },
+    "steps": {
+      "predict": {
+        "run": "edes-cgm-predictor:1.0.0",
+        "when": "inputs.pretrained_params != null",
+        "in": {
+          "HDT-EDES-PARAMS":    "pretrained_params",
+          "29463-7":            "body_weight",
+          "HDT-EDES-MEAL-DOSE": "meal_dose"
+        },
+        "out": ["plasma_glucose_sim", "plasma_insulin_sim", "gut_glucose_sim", "interstitium_insulin_sim"]
+      }
+    }
+  }
+}

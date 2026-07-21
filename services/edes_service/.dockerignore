@@ -1,0 +1,14 @@
+.git
+.gitignore
+**/.DS_Store
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.ipynb_checkpoints/
+*.png
+*_out.json
+results_test.json
+debug_loss.jl
+/testoutput/
+/testinput/

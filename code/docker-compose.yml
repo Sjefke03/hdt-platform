@@ -1,0 +1,421 @@
+x-log-env: &log-env
+  VERBOSE_PRODUCE: ${VERBOSE_PRODUCE:-false}
+  VERBOSE_CONSUME: ${VERBOSE_CONSUME:-false}
+
+x-rabbitmq-env: &rabbitmq-env
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+  RABBITMQ_PASS: ${RABBITMQ_PASS:-guest}
+
+x-platform-db-env: &platform-db-env
+  DB_HOST: hdt_db
+  DB_PORT: 5432
+  DB_NAME: ${DB_NAME:-platform}
+  DB_USER: ${DB_USER:-platform}
+  DB_PASS: ${DB_PASS:-platformpass}
+
+# Dev live-reload: watchfiles needs polling to detect host (Windows) bind-mount changes.
+# PYTHONDONTWRITEBYTECODE stops Python writing __pycache__/*.pyc — those transient
+# temp files otherwise crash the polling watcher mid-write (os error 2).
+x-dev-env: &dev-env
+  WATCHFILES_FORCE_POLLING: "true"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+services:
+
+  # ── Storage layer ──────────────────────────────────────────────────────────
+  # Profiles: database (DB only), storage (DB + registry), default (full stack)
+  # One-shot profiles (migrate, seed, clean) include hdt_db so it shares
+  # hdt_network and is resolvable by hostname within the same compose invocation.
+
+  hdt_db:
+    image: postgres:16-alpine
+    container_name: hdt_db
+    profiles: [storage, database, default, migrate, clean, seed]
+    environment:
+      POSTGRES_DB:       ${DB_NAME:-platform}
+      POSTGRES_USER:     ${DB_USER:-platform}
+      POSTGRES_PASSWORD: ${DB_PASS:-platformpass}
+    ports:
+      - "${DB_HOST_PORT:-5432}:5432"
+    volumes:
+      - hdt_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-platform} -d ${DB_NAME:-platform}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - hdt_network
+
+  executable_registry:
+    image: registry:2
+    container_name: executable_registry
+    profiles: [storage, default]
+    ports:
+      - "${REGISTRY_PORT:-5000}:5000"
+    volumes:
+      - executable_registry_data:/var/lib/registry
+    networks:
+      - hdt_network
+
+  # ── Migrate job (one-shot) ─────────────────────────────────────────────────
+  # Run with: docker-compose --profile migrate up   (exits when done)
+  # hdt_db is included in the migrate profile so both containers share hdt_network.
+
+  hdt_db_migrate:
+    image: flyway/flyway:10-alpine
+    container_name: hdt_db_migrate
+    profiles: [migrate]
+    depends_on:
+      hdt_db:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL:            jdbc:postgresql://hdt_db:5432/${DB_NAME:-platform}
+      FLYWAY_USER:           ${DB_USER:-platform}
+      FLYWAY_PASSWORD:       ${DB_PASS:-platformpass}
+      FLYWAY_LOCATIONS:      filesystem:/flyway/sql
+      FLYWAY_SCHEMAS:        public
+    command: migrate
+    volumes:
+      - ./database/migrations:/flyway/sql:ro
+    networks:
+      - hdt_network
+
+  # ── Seed job (one-shot) ────────────────────────────────────────────────────
+  # Requires DB already running and migrations applied: --profile database up -d, then --profile migrate up
+  # Run with: docker-compose --profile seed up   (exits when done)
+
+  hdt_db_seed:
+    image: flyway/flyway:10-alpine
+    container_name: hdt_db_seed
+    profiles: [seed]
+    depends_on:
+      hdt_db:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL:                 jdbc:postgresql://hdt_db:5432/${DB_NAME:-platform}
+      FLYWAY_USER:                ${DB_USER:-platform}
+      FLYWAY_PASSWORD:            ${DB_PASS:-platformpass}
+      FLYWAY_LOCATIONS:           filesystem:/flyway/sql
+      FLYWAY_TABLE:               flyway_seed_history
+      FLYWAY_BASELINE_ON_MIGRATE: "true"
+      FLYWAY_BASELINE_VERSION:    "0"
+    command: migrate
+    volumes:
+      - ./database/seeds:/flyway/sql:ro
+    networks:
+      - hdt_network
+
+  # ── Clean job (one-shot) ───────────────────────────────────────────────────
+  # Requires DB already running: docker-compose --profile database up -d
+  # Run with: docker-compose --profile clean up   (exits when done)
+  # Drops all objects in every managed schema, then migrate recreates them.
+
+  hdt_db_clean:
+    image: flyway/flyway:10-alpine
+    profiles: [clean]
+    depends_on:
+      hdt_db:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL:           jdbc:postgresql://hdt_db:5432/${DB_NAME:-platform}
+      FLYWAY_USER:          ${DB_USER:-platform}
+      FLYWAY_PASSWORD:      ${DB_PASS:-platformpass}
+      FLYWAY_LOCATIONS:     filesystem:/flyway/sql
+      FLYWAY_SCHEMAS:       public
+      FLYWAY_CLEAN_DISABLED: "false"
+    command: clean
+    volumes:
+      - ./database/migrations:/flyway/sql:ro
+    networks:
+      - hdt_network
+
+  # ── Application logic ──────────────────────────────────────────────────────
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    profiles: [default]
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+    networks:
+      - hdt_network
+
+  management_api:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-management-api:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: management_api/Dockerfile
+    container_name: management_api
+    profiles: [default]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "18001:8001"
+    volumes:
+      - ./shared:/app/shared
+      - ./management_api:/app/management_api
+      - executable_code_data:/code
+    command: ["watchfiles", "python -m management_api.service", "/app"]
+    environment:
+      <<: [*log-env, *rabbitmq-env, *dev-env]
+      HTTP_PORT: 8001
+      EXECUTABLE_CODE_PATH: /code
+    networks:
+      - hdt_network
+
+  management_data_manager:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-management-data-manager:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: management_data_manager/Dockerfile
+    container_name: management_data_manager
+    profiles: [default]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      hdt_db:
+        condition: service_healthy
+    volumes:
+      - ./shared:/app/shared
+      - ./management_data_manager:/app/management_data_manager
+    command: ["watchfiles", "python -m management_data_manager.service", "/app"]
+    environment:
+      <<: [*log-env, *rabbitmq-env, *platform-db-env, *dev-env]
+      DB_SCHEMA: public
+    networks:
+      - hdt_network
+
+  ontology_manager:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-ontology-manager:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: ontology_manager/Dockerfile
+    container_name: ontology_manager
+    profiles: [default]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      hdt_db:
+        condition: service_healthy
+    volumes:
+      - ./shared:/app/shared
+      - ./ontology_manager:/app/ontology_manager
+    command: ["watchfiles", "python -m ontology_manager.service", "/app"]
+    environment:
+      <<: [*log-env, *rabbitmq-env, *platform-db-env, *dev-env]
+      DB_SCHEMA: public
+    networks:
+      - hdt_network
+
+  user_api:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-user-api:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: user_api/Dockerfile
+    container_name: user_api
+    profiles: [default]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "18000:8000"
+    volumes:
+      - ./shared:/app/shared
+      - ./user_api:/app/user_api
+    command: ["watchfiles", "python -m user_api.service", "/app"]
+    environment:
+      <<: [*log-env, *rabbitmq-env, *dev-env]
+      HTTP_PORT: 8000
+    networks:
+      - hdt_network
+
+  user_data_ingress:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-user-data-ingress:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: user_data_ingress/Dockerfile
+    container_name: user_data_ingress
+    profiles: [default]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    volumes:
+      - ./shared:/app/shared
+      - ./user_data_ingress:/app/user_data_ingress
+    command: ["watchfiles", "python -m user_data_ingress.service", "/app"]
+    environment:
+      <<: [*log-env, *rabbitmq-env, *dev-env]
+    networks:
+      - hdt_network
+
+  user_data_manager:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-user-data-manager:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: user_data_manager/Dockerfile
+    container_name: user_data_manager
+    profiles: [default]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      hdt_db:
+        condition: service_healthy
+    volumes:
+      - ./shared:/app/shared
+      - ./user_data_manager:/app/user_data_manager
+    command: ["watchfiles", "python -m user_data_manager.service", "/app"]
+    environment:
+      <<: [*log-env, *rabbitmq-env, *platform-db-env, *dev-env]
+      DB_SCHEMA: public
+    networks:
+      - hdt_network
+
+  nudger:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-nudger:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: nudger/Dockerfile
+    container_name: nudger
+    profiles: [default]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      hdt_db:
+        condition: service_healthy
+    volumes:
+      - ./shared:/app/shared
+      - ./nudger:/app/nudger
+    command: ["watchfiles", "python -m nudger.service", "/app"]
+    environment:
+      <<: [*log-env, *rabbitmq-env, *platform-db-env, *dev-env]
+      DB_SCHEMA: public
+    networks:
+      - hdt_network
+
+  orchestrator:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-orchestrator:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: orchestrator/Dockerfile
+    # No container_name: the orchestrator is stateless (state in Postgres) so it scales
+    # to N replicas as competing consumers — a fixed name would block `up --scale orchestrator=N`.
+    profiles: [default]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      hdt_db:
+        condition: service_healthy
+    volumes:
+      - ./shared:/app/shared
+      - ./orchestrator:/app/orchestrator
+    command: ["watchfiles", "python -m orchestrator.service", "/app"]
+    environment:
+      <<: [*log-env, *rabbitmq-env, *platform-db-env, *dev-env]
+    networks:
+      - hdt_network
+
+  executable_runners:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-executable-runners:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: executable_runners/Dockerfile
+    # No container_name: stateless competing consumer → scales to N replicas.
+    profiles: [default]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    volumes:
+      - ./shared:/app/shared
+      - ./executable_runners:/app/executable_runners
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: ["watchfiles", "python -m executable_runners.service", "/app"]
+    environment:
+      <<: [*log-env, *rabbitmq-env, *dev-env]
+      DOCKER_HOST: ${DOCKER_HOST:-unix:///var/run/docker.sock}
+      EXECUTABLE_REGISTRY_HOST: "localhost:${REGISTRY_PORT:-5000}"
+    networks:
+      - hdt_network
+
+  executable_manager:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-executable-manager:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: executable_manager/Dockerfile
+    container_name: executable_manager
+    profiles: [default]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      hdt_db:
+        condition: service_healthy
+    volumes:
+      - ./shared:/app/shared
+      - ./executable_manager:/app/executable_manager
+    command: ["watchfiles", "python -m executable_manager.service", "/app"]
+    environment:
+      <<: [*log-env, *rabbitmq-env, *platform-db-env, *dev-env]
+      DB_SCHEMA: public
+      REGISTRY_URL: http://executable_registry:5000
+    networks:
+      - hdt_network
+
+  # ── UI ─────────────────────────────────────────────────────────────────────
+
+  user_ui:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-user-ui:${TAG:-latest}
+    build:
+      context: "user_interface"
+      dockerfile: Dockerfile
+      target: development
+    container_name: user_ui
+    profiles: [default]
+    ports:
+      - "5173:5173"
+    depends_on:
+      - user_api
+    networks:
+      - hdt_network
+    volumes:
+      - ./user_interface:/app
+      - ./shared-ui:/app/src/design-system:ro
+      - /app/node_modules
+
+  management_ui:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-management-ui:${TAG:-latest}
+    build:
+      context: "management_interface"
+      dockerfile: Dockerfile
+      target: development
+    container_name: management_ui
+    profiles: [default]
+    ports:
+      - "5174:5174"
+    depends_on:
+      - management_api
+    networks:
+      - hdt_network
+    volumes:
+      - ./management_interface:/app
+      - ./shared-ui:/app/src/design-system:ro
+      - /app/node_modules
+
+networks:
+  hdt_network:
+    driver: bridge
+
+volumes:
+  hdt_db_data:
+  executable_registry_data:
+  executable_code_data:

@@ -1,0 +1,54 @@
+{
+  "ontology_id": "HDT-DEMO",
+  "version_tag": "HDT-DEMO-1.0.0",
+  "description": "Demo domain extension: a brand-new, self-contained measurement type (plasma caffeine concentration) used to demonstrate the platform's low-code, model-agnostic path end to end — register an ontology term, an executable and a service, then visualize and nudge on it, with no platform code touched. Deliberately unrelated to glucose so it stands as its own colored system in the ontology graph.",
+  "terms": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-DEMO-CAFFEINE-DOSE",
+      "name": "Caffeine Dose",
+      "description": "Oral caffeine dose the user logs, in mg (one espresso is roughly 80 mg). The service's SINGLE_TERM auto-run trigger term — logging it fires the caffeine model.",
+      "data_type": "SCALAR",
+      "term_class": "OBSERVABLE",
+      "unit": "mg",
+      "required": true,
+      "format": { "value": "float" },
+      "attributes": { "min": 0, "max": 400, "step": 10, "default": 80, "scale": 1 }
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DEMO-CAFFEINE-CONC",
+      "name": "Caffeine Concentration Curve",
+      "description": "Model-calculated plasma caffeine concentration over an 8-hour horizon: C(t) = (dose / Vd) * exp(-ke * t). A simple decaying exponential, rendered as a line graph.",
+      "data_type": "TIME_SERIES",
+      "term_class": "OBSERVABLE",
+      "unit": "mg/L",
+      "required": true,
+      "format": { "timestamps_min": "array of float", "values": "array of float" }
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DEMO-CAFFEINE-LEVEL",
+      "name": "Residual Caffeine Level",
+      "description": "Model-calculated caffeine concentration at the end of the 8-hour horizon. The scalar a threshold nudge fires on when it drops below the limit.",
+      "data_type": "SCALAR",
+      "term_class": "OBSERVABLE",
+      "unit": "mg/L",
+      "required": true,
+      "format": { "value": "float" }
+    },
+    {
+      "type": "UNIT",
+      "ontology_term_code": "mg/L",
+      "name": "milligram per litre",
+      "description": "Mass concentration, milligram per litre (plasma caffeine concentration).",
+      "data_type": "CONCEPT",
+      "term_class": "CONCEPT",
+      "attributes": { "ucum": "mg/L" }
+    }
+  ],
+  "relations": [
+    { "source_code": "HDT-DEMO-CAFFEINE-DOSE", "target_code": "HDT-DEMO-CAFFEINE-CONC", "type": "AFFECTS" },
+    { "source_code": "HDT-DEMO-CAFFEINE-DOSE", "target_code": "HDT-DEMO-CAFFEINE-LEVEL", "type": "AFFECTS" }
+  ]
+}

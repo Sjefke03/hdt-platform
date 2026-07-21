@@ -1,0 +1,34 @@
+{
+  "ontology_id": "LOINC",
+  "version_tag": "LOINC-2024",
+  "description": "Logical Observation Identifiers Names and Codes (LOINC) — the observable properties measured across the platform. Each is an instance of sosa:ObservableProperty and links to its QUDT quantity kind (which in turn fixes the unit).",
+  "terms": [
+    { "type": "OBSERVABLE_PROPERTY", "ontology_term_code": "14749-6", "name": "Plasma Glucose", "description": "Plasma glucose concentration at a single point in time (one blood draw or CGM sample). A scalar analyte; a glucose curve (OGTT, CGM session) is a series of these scalar draws grouped by an observation_group, not a property of the term.", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "mmol/L", "attributes": { "loinc": "14749-6" } },
+    { "type": "OBSERVABLE_PROPERTY", "ontology_term_code": "20448-7", "name": "Plasma Insulin", "description": "Plasma insulin concentration at a single point in time (one blood draw). A scalar analyte; an OGTT insulin curve is a series of these scalar draws grouped by an observation_group, not a property of the term.", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "mU/L", "attributes": { "loinc": "20448-7" } },
+    { "type": "OBSERVABLE_PROPERTY", "ontology_term_code": "29463-7", "name": "Body Weight", "description": "Patient body weight.", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "kg", "attributes": { "loinc": "29463-7" } },
+    { "type": "OBSERVABLE_PROPERTY", "ontology_term_code": "9279-1", "name": "Respiratory Rate", "description": "Breathing rate in breaths per minute.", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "/min", "attributes": { "loinc": "9279-1" } },
+    { "type": "OBSERVABLE_PROPERTY", "ontology_term_code": "8867-4", "name": "Heart Rate", "description": "Heart rate in beats per minute.", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "/min", "attributes": { "loinc": "8867-4" } },
+    { "type": "OBSERVABLE_PROPERTY", "ontology_term_code": "19218-7", "name": "FVC", "description": "Forced vital capacity — maximum air exhaled after full inhalation.", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "L", "attributes": { "loinc": "19218-7" } },
+    { "type": "OBSERVABLE_PROPERTY", "ontology_term_code": "20150-9", "name": "FEV1", "description": "Forced expiratory volume in 1 second.", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "L", "attributes": { "loinc": "20150-9" } },
+    { "type": "OBSERVABLE_PROPERTY", "ontology_term_code": "59408-5", "name": "SpO2", "description": "Oxygen saturation by pulse oximetry.", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "%", "attributes": { "loinc": "59408-5" } }
+  ],
+  "relations": [
+    { "source_code": "14749-6", "target_code": "sosa:ObservableProperty", "target_system": "SOSA", "type": "INSTANCE_OF" },
+    { "source_code": "20448-7", "target_code": "sosa:ObservableProperty", "target_system": "SOSA", "type": "INSTANCE_OF" },
+    { "source_code": "29463-7", "target_code": "sosa:ObservableProperty", "target_system": "SOSA", "type": "INSTANCE_OF" },
+    { "source_code": "9279-1", "target_code": "sosa:ObservableProperty", "target_system": "SOSA", "type": "INSTANCE_OF" },
+    { "source_code": "8867-4", "target_code": "sosa:ObservableProperty", "target_system": "SOSA", "type": "INSTANCE_OF" },
+    { "source_code": "19218-7", "target_code": "sosa:ObservableProperty", "target_system": "SOSA", "type": "INSTANCE_OF" },
+    { "source_code": "20150-9", "target_code": "sosa:ObservableProperty", "target_system": "SOSA", "type": "INSTANCE_OF" },
+    { "source_code": "59408-5", "target_code": "sosa:ObservableProperty", "target_system": "SOSA", "type": "INSTANCE_OF" },
+
+    { "source_code": "14749-6", "target_code": "MolarConcentration", "target_system": "QUDT", "type": "HAS_QUANTITY_KIND" },
+    { "source_code": "20448-7", "target_code": "MassConcentration", "target_system": "QUDT", "type": "HAS_QUANTITY_KIND" },
+    { "source_code": "29463-7", "target_code": "Mass", "target_system": "QUDT", "type": "HAS_QUANTITY_KIND" },
+    { "source_code": "9279-1", "target_code": "Frequency", "target_system": "QUDT", "type": "HAS_QUANTITY_KIND" },
+    { "source_code": "8867-4", "target_code": "Frequency", "target_system": "QUDT", "type": "HAS_QUANTITY_KIND" },
+    { "source_code": "19218-7", "target_code": "Volume", "target_system": "QUDT", "type": "HAS_QUANTITY_KIND" },
+    { "source_code": "20150-9", "target_code": "Volume", "target_system": "QUDT", "type": "HAS_QUANTITY_KIND" },
+    { "source_code": "59408-5", "target_code": "DimensionlessRatio", "target_system": "QUDT", "type": "HAS_QUANTITY_KIND" }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "executable_id": "lung-function-model",
+  "name": "Lung Function Model",
+  "version": "1.0.0",
+  "description": "Estimates FVC, FEV1, SpO2, and FEV1/FVC ratio from patient weight and respiratory rate using a simplified Quanjer reference formula.",
+  "image_uri": "executable_registry:5000/lung-function-model:1.0.0",
+  "ontology_version_tag": "HDT-CARDIO-1.0.0",
+  "execution_command": [],
+  "env_vars": null,
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "29463-7",
+      "name": "Body Weight",
+      "description": "Patient body weight in kg",
+      "required": true
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "9279-1",
+      "name": "Respiratory Rate",
+      "description": "Breathing rate in breaths per minute",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "19218-7",
+      "name": "FVC",
+      "description": "Forced vital capacity in litres",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "20150-9",
+      "name": "FEV1",
+      "description": "Forced expiratory volume in 1 second, in litres",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "59408-5",
+      "name": "SpO2",
+      "description": "Estimated oxygen saturation percentage",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-LUNG-FEV1-FVC-RATIO",
+      "name": "FEV1/FVC Ratio",
+      "description": "Tiffeneau-Pinelli index",
+      "required": true
+    }
+  ]
+}

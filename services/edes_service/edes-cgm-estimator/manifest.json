@@ -1,0 +1,138 @@
+{
+  "executable_id": "edes-cgm-estimator",
+  "name": "EDES CGM Parameter Estimator",
+  "version": "1.0.0",
+  "description": "Fits EDES glucose-insulin model parameters (k1, k5, k6, sigma_g) to continuous glucose monitor (CGM) time series data using Nelder-Mead optimisation. Outputs fitted parameters, simulated trajectories, and glucose/insulin resistance diagnoses.",
+  "image_uri": "executable_registry:5000/edes-cgm-estimator:1.0.0",
+  "ontology_version_tag": "HDT-EDES-1.0.0",
+  "execution_command": [],
+  "env_vars": null,
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "14749-6",
+      "name": "plasma_glucose",
+      "description": "CGM plasma glucose time series",
+      "required": false
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "20448-7",
+      "name": "plasma_insulin_fasting",
+      "description": "Fasting plasma insulin (optional scalar baseline for CGM scenario; the CGM panel carries no insulin member, so the estimator uses a fasting default when absent)",
+      "required": false
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "29463-7",
+      "name": "body_weight",
+      "description": "Patient body weight",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-CGM-PARAMS",
+      "name": "fitted_parameters",
+      "description": "Fitted EDES parameters: k1, k5, k6, sigma_g, sigma_i",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-PLASMA-GLUCOSE",
+      "name": "plasma_glucose_sim",
+      "description": "Simulated plasma glucose trajectory over 240 min",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-PLASMA-INSULIN",
+      "name": "plasma_insulin_sim",
+      "description": "Simulated plasma insulin trajectory over 240 min",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-GUT-GLUCOSE",
+      "name": "gut_glucose_sim",
+      "description": "Simulated gut glucose absorption over 240 min",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-INTERSTITIUM-INSULIN",
+      "name": "interstitium_insulin_sim",
+      "description": "Simulated interstitium insulin over 240 min",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "9414007",
+      "name": "dx_igt",
+      "description": "Impaired Glucose Tolerance diagnosis",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "44054006",
+      "name": "dx_t2d",
+      "description": "Type 2 Diabetes Mellitus Risk diagnosis",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DIAG-NORMAL-GLUCOSE",
+      "name": "dx_normal_glucose",
+      "description": "Normal Glucose Regulation diagnosis",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DIAG-ELEVATED-FASTING-GLUCOSE",
+      "name": "dx_elevated_fasting",
+      "description": "Elevated Fasting Glucose diagnosis",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DIAG-INSULIN-RESISTANCE",
+      "name": "dx_insulin_resistance",
+      "description": "Insulin Resistance diagnosis (HOMA-IR > 3.0)",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DIAG-BORDERLINE-IR",
+      "name": "dx_borderline_ir",
+      "description": "Borderline Insulin Resistance diagnosis",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DIAG-NORMAL-IR",
+      "name": "dx_normal_ir",
+      "description": "Normal Insulin Sensitivity diagnosis",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DIAG-IMPAIRED-BCF",
+      "name": "dx_impaired_bcf",
+      "description": "Impaired Beta-cell Function (not applicable for CGM)",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DIAG-REDUCED-BCF",
+      "name": "dx_reduced_bcf",
+      "description": "Reduced Beta-cell Function (not applicable for CGM)",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-DIAG-NORMAL-BCF",
+      "name": "dx_normal_bcf",
+      "description": "Normal Beta-cell Function (not applicable for CGM)",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "executable_id": "baseline-estimator",
+  "name": "Baseline Glucose Calibrator (impulse-response)",
+  "version": "1.0.0",
+  "description": "Cheap, dependency-free Python calibrator. Reads the OGTT plasma-glucose curve (SNOMED 113076002 panel) and fits a closed-form impulse-response bundle (G0, A, tau_r, tau_d) with no ODE and no optimiser. Glucose-only; the non-mechanistic comparator to EDES, registered through the same ontology contract.",
+  "image_uri": "executable_registry:5000/baseline-estimator:1.0.0",
+  "ontology_version_tag": "HDT-BASELINE-1.0.0",
+  "execution_command": [],
+  "env_vars": null,
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "113076002",
+      "name": "ogtt",
+      "description": "OGTT panel (SNOMED 113076002 Glucose tolerance test) — received as ONE nested object keyed by member analyte code. The model reads the plasma glucose (14749-6) curve from inside it (insulin is ignored — glucose-only).",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-BASELINE-PARAMS",
+      "name": "fitted_parameters",
+      "description": "Fitted impulse-response parameter bundle: G0, A, tau_r, tau_d.",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-PLASMA-GLUCOSE",
+      "name": "plasma_glucose_sim",
+      "description": "Fitted single-meal (75 g) glucose trajectory over 240 min — the calibration-view curve.",
+      "required": false
+    }
+  ]
+}

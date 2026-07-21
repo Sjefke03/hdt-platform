@@ -1,0 +1,33 @@
+{
+  "executable_id": "baseline-cumulative",
+  "name": "Baseline Cumulative Meal-Stacking Predictor (impulse-response)",
+  "version": "1.0.0",
+  "description": "Linearly superimposes one impulse response per verified meal on the patient's basal and emits the CGM-comparable cumulative glucose series — the cheap, non-mechanistic comparator scored against EDES in the VVUQ glucose tournament (method 'baseline'). Requires HDT-BASELINE-PARAMS from a prior baseline calibration run.",
+  "image_uri": "executable_registry:5000/baseline-cumulative:1.0.0",
+  "ontology_version_tag": "HDT-BASELINE-1.0.0",
+  "execution_command": [],
+  "env_vars": null,
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-BASELINE-PARAMS",
+      "name": "pretrained_params",
+      "description": "Pre-fitted impulse-response bundle from a baseline calibration run.",
+      "required": true
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-EDES-MEAL-SEQUENCE",
+      "name": "meal_sequence",
+      "description": "Verified day-scoped meal sequence (basal + meals[{clock_min, dose grams}] + now_min) to stack into one continuous prediction.",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "14749-6",
+      "name": "cumulative_glucose_sim",
+      "description": "Continuous meal-stacked plasma glucose (CGM-comparable) — the shared tournament term, scored against the patient's CGM alongside the EDES methods.",
+      "required": true
+    }
+  ]
+}

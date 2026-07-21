@@ -1,0 +1,26 @@
+{
+  "executable_id": "flat-cumulative",
+  "name": "Flat Baseline Constant-Basal Predictor (no-skill floor)",
+  "version": "1.0.0",
+  "description": "Emits a constant glucose series at the patient's p10 resting-floor basal (delivered in the day-scoped meal sequence) across the day window — no parameters, no calibration, meals ignored. The VVUQ glucose tournament's no-skill floor (method 'flat'): the reference a mechanistic model must beat. Reuses the shared HDT-EDES observable terms by reference through one unchanged ontology contract.",
+  "image_uri": "executable_registry:5000/flat-cumulative:1.0.0",
+  "ontology_version_tag": "HDT-EDES-1.0.0",
+  "execution_command": [],
+  "env_vars": null,
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-EDES-MEAL-SEQUENCE",
+      "name": "meal_sequence",
+      "description": "Day-scoped meal sequence carrying the patient's basal (p10 resting floor) + now_min; only the basal and window are used (a flat model ignores the meals). Non-required so no upstream parameter bundle gates the floor — it competes on CGM-only patients too.",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "14749-6",
+      "name": "cumulative_glucose_sim",
+      "description": "Constant plasma-glucose series at the basal — the CGM-comparable no-skill floor scored against the patient's CGM alongside the EDES and impulse-response baseline methods.",
+      "required": true
+    }
+  ]
+}

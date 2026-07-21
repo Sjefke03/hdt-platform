@@ -1,0 +1,22 @@
+{
+  "ontology_id": "HDT-CARDIO",
+  "version_tag": "HDT-CARDIO-1.0.0",
+  "description": "Domain extension for the cardiorespiratory lung-blood workflow. Defines only the workflow's derived outputs and links each back to the LOINC measurements it is computed from. Raw measurements (29463-7, 9279-1, 8867-4, 19218-7, 20150-9, 59408-5) live in the LOINC foundation, not here.",
+  "terms": [
+    { "type": "OUTPUT", "ontology_term_code": "HDT-LUNG-FEV1-FVC-RATIO", "name": "FEV1/FVC Ratio", "description": "Tiffeneau-Pinelli index — ratio of FEV1 to FVC; values below 0.70 indicate airflow obstruction.", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "ratio" },
+    { "type": "OUTPUT", "ontology_term_code": "HDT-BLOOD-HEMOGLOBIN", "name": "Estimated Hemoglobin", "description": "Haemoglobin concentration estimated from SpO2 and physiological baseline.", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "g/dL" },
+    { "type": "OUTPUT", "ontology_term_code": "HDT-BLOOD-RISK-SCORE", "name": "Cardiorespiratory Risk Score", "description": "Composite risk score (0–100) derived from SpO2, heart rate and body weight.", "data_type": "SCALAR", "term_class": "OBSERVABLE", "unit": "score" },
+    { "type": "DIAGNOSIS", "ontology_term_code": "HDT-BLOOD-DIAGNOSIS", "name": "Cardiorespiratory Diagnosis", "description": "Categorical risk classification: normal | elevated | high.", "data_type": "CATEGORICAL", "term_class": "CONCEPT" },
+    { "type": "UNIT", "ontology_term_code": "ratio", "name": "ratio", "description": "Dimensionless ratio of two like quantities (platform convention; UCUM canonical is '1').", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "1" } },
+    { "type": "UNIT", "ontology_term_code": "score", "name": "score", "description": "Dimensionless composite score on a bounded scale (platform convention; not a UCUM unit).", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "ucum": "1" } }
+  ],
+  "relations": [
+    { "source_code": "HDT-LUNG-FEV1-FVC-RATIO", "target_code": "20150-9", "target_system": "LOINC", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-LUNG-FEV1-FVC-RATIO", "target_code": "19218-7", "target_system": "LOINC", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-BLOOD-HEMOGLOBIN", "target_code": "59408-5", "target_system": "LOINC", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-BLOOD-RISK-SCORE", "target_code": "59408-5", "target_system": "LOINC", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-BLOOD-RISK-SCORE", "target_code": "8867-4", "target_system": "LOINC", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-BLOOD-RISK-SCORE", "target_code": "29463-7", "target_system": "LOINC", "type": "DERIVED_FROM" },
+    { "source_code": "HDT-BLOOD-DIAGNOSIS", "target_code": "HDT-BLOOD-RISK-SCORE", "type": "DERIVED_FROM" }
+  ]
+}

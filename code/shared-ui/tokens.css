@@ -1,0 +1,241 @@
+/* ============================================================================
+   TU/e Digital Twin — Design Tokens  ·  Direction A "Clinical"
+   Source of truth: claude.ai/design "TU/e Digital Twin Design System".
+   Edit here (code/shared-ui/), then re-sync into each app (see sync-design.mjs).
+
+   FONTS
+     --font-sans  : Noto Sans       → DEFAULT — body, headings, UI
+     --font-serif : Charter         → math / equations + explicit serif
+     --font-mono  : Noto Sans Mono  → data readouts, code, figures
+
+   THEMES
+     :root                 → light / clinical theme (default — both HDT apps)
+     [data-theme="dark"]   → optional dark surface (charts/dashboards)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+Mono:wght@400;500;600&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/charter-webfont@4/charter.min.css');
+
+:root {
+  /* ---------------------------------------------------------------- FONTS */
+  --font-sans:  "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Charter", Georgia, "Times New Roman", serif;
+  --font-mono:  "Noto Sans Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* ====================================================== COLOR PRIMITIVES */
+  /* Brand stamp — scarlet (TU/e). Used SPARINGLY: rules, marks, alerts. */
+  --scarlet-50:  #FCEAEC;
+  --scarlet-100: #F8D2D6;
+  --scarlet-300: #EE8088;
+  --scarlet-500: #D72638;   /* core brand */
+  --scarlet-600: #C21E2F;
+  --scarlet-700: #A2182A;
+  --scarlet-900: #6E0E1C;
+
+  /* Tech blue — "technology" half. Primary functional accent. */
+  --blue-50:  #F1F7FD;
+  --blue-100: #E0EEFB;
+  --blue-200: #BDD9F4;
+  --blue-300: #7DBBF0;
+  --blue-400: #3E97E8;
+  --blue-500: #2E80DD;
+  --blue-600: #1F6FD0;      /* core blue */
+  --blue-700: #0E4C97;
+  --blue-800: #093A75;
+  --blue-900: #08305F;
+
+  /* Health green — "healthcare" half. Secondary functional accent. */
+  --green-50:  #F0FAF6;
+  --green-100: #DCF2EA;
+  --green-200: #B7E6D7;
+  --green-300: #74D9BE;
+  --green-400: #1FC39A;
+  --green-500: #16B083;
+  --green-600: #119C76;     /* core green */
+  --green-700: #0C7457;
+  --green-800: #095B45;
+  --green-900: #073D2E;
+
+  /* Amber — caution status only */
+  --amber-100: #FCEFD2;
+  --amber-500: #E8A317;
+  --amber-700: #B07A05;
+
+  /* Cool slate neutrals */
+  --n-0:   #FFFFFF;
+  --n-25:  #FBFCFD;
+  --n-50:  #F6F8FA;
+  --n-100: #EFF2F5;
+  --n-200: #E3E8ED;
+  --n-300: #C3CCD5;
+  --n-400: #95A2AF;
+  --n-500: #6E7E8F;
+  --n-600: #4A5663;
+  --n-700: #33424F;
+  --n-800: #1B2734;
+  --n-850: #0F1B2A;
+  --n-900: #0C1622;
+  --n-950: #08111B;
+
+  /* ===================================================== SEMANTIC · LIGHT */
+  --bg:            var(--n-25);
+  --surface:       var(--n-0);
+  --surface-2:     var(--n-50);
+  --surface-3:     var(--n-100);
+  --fg:            var(--n-850);
+  --fg-muted:      var(--n-600);
+  --fg-subtle:     var(--n-500);
+  --fg-faint:      var(--n-400);
+  --on-accent:     var(--n-0);
+
+  --border:        var(--n-200);
+  --border-strong: var(--n-300);
+  --border-faint:  var(--n-100);
+
+  --brand:         var(--scarlet-500);
+  --brand-hover:   var(--scarlet-600);
+  --brand-press:   var(--scarlet-700);
+  --brand-bg:      var(--scarlet-50);
+
+  --tech:          var(--blue-600);
+  --tech-hover:    var(--blue-700);
+  --tech-bg:       var(--blue-50);
+  --tech-line:     var(--blue-200);
+
+  --health:        var(--green-600);
+  --health-hover:  var(--green-700);
+  --health-bg:     var(--green-50);
+  --health-line:   var(--green-200);
+
+  --link:          var(--blue-600);
+  --focus-ring:    color-mix(in srgb, var(--blue-500) 55%, transparent);
+
+  --ok:     var(--green-600);  --ok-bg:     var(--green-50);  --ok-line:     var(--green-200);
+  --warn:   var(--amber-500);  --warn-bg:   var(--amber-100); --warn-line:   #F2DFA6;
+  --danger: var(--scarlet-500);--danger-bg: var(--scarlet-50);--danger-line: var(--scarlet-100);
+  --info:   #0C8FC2;           --info-bg:   #E2F3FA;          --info-line:   #B3E0F0;
+
+  /* data-viz series (use in this order) */
+  --series-1: var(--blue-600);
+  --series-2: var(--green-600);
+  --series-3: var(--blue-400);
+  --series-4: var(--green-400);
+  --series-5: var(--n-500);
+  --series-alert: var(--scarlet-500);
+
+  /* ----------------------------------------------------------- APP ACCENT
+     Each app overrides these in its own theme.css (user=green, mgmt=blue).
+     Defaults to tech blue so the system is usable without a theme.css. */
+  --accent:       var(--tech);
+  --accent-hover: var(--tech-hover);
+  --accent-bg:    var(--tech-bg);
+  --accent-line:  var(--tech-line);
+
+  /* ============================================================= SPACING */
+  --space-0: 0;   --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+  --space-4: 16px;--space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --space-10: 40px;--space-12: 48px;--space-16: 64px;--space-20: 80px;--space-24: 96px;
+
+  /* =============================================================== RADII */
+  --radius-xs: 4px; --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+  --radius-xl: 20px;--radius-2xl: 28px;--radius-pill: 999px;
+
+  /* ============================================================ ELEVATION */
+  --shadow-xs: 0 1px 2px rgba(15,27,42,.06);
+  --shadow-sm: 0 1px 2px rgba(15,27,42,.05), 0 2px 6px -2px rgba(15,27,42,.08);
+  --shadow-md: 0 2px 4px rgba(15,27,42,.05), 0 8px 20px -8px rgba(15,27,42,.14);
+  --shadow-lg: 0 4px 8px rgba(15,27,42,.06), 0 18px 40px -16px rgba(15,27,42,.20);
+  --shadow-focus: 0 0 0 3px var(--focus-ring);
+
+  /* ============================================================== MOTION */
+  --ease-out: cubic-bezier(.2, .7, .3, 1);
+  --ease-in-out: cubic-bezier(.45, 0, .25, 1);
+  --dur-fast: 120ms; --dur: 200ms; --dur-slow: 320ms;
+
+  /* ============================================== TYPE SCALE (semantic) */
+  --text-eyebrow:  600 12px/1.3 var(--font-sans);
+  --text-caption:  400 12.5px/1.45 var(--font-sans);
+  --text-small:    400 14px/1.5 var(--font-sans);
+  --text-body:     400 16px/1.6 var(--font-sans);
+  --text-body-lg:  400 18px/1.65 var(--font-sans);
+  --text-lead:     400 20px/1.55 var(--font-sans);
+
+  --text-h6: 600 15px/1.4 var(--font-sans);
+  --text-h5: 600 18px/1.35 var(--font-sans);
+  --text-h4: 600 22px/1.3 var(--font-sans);
+  --text-h3: 600 28px/1.25 var(--font-sans);
+  --text-h2: 600 36px/1.18 var(--font-sans);
+  --text-h1: 600 48px/1.1 var(--font-sans);
+  --text-display: 600 64px/1.04 var(--font-sans);
+
+  --tracking-tight: -.02em; --tracking-snug: -.01em; --tracking-normal: 0;
+  --tracking-wide: .04em; --tracking-eyebrow: .18em;
+
+  --text-data-sm: 500 14px/1.2 var(--font-mono);
+  --text-data:    600 22px/1.1 var(--font-mono);
+  --text-data-lg: 600 36px/1.05 var(--font-mono);
+  --text-data-xl: 600 56px/1.0 var(--font-mono);
+}
+
+/* ====================================================== SEMANTIC · DARK ===
+   Optional dark surface for charts/dashboards. Apply: <div data-theme="dark">. */
+[data-theme="dark"] {
+  --bg:        var(--n-900);
+  --surface:   #101D2C;
+  --surface-2: #0B1622;
+  --surface-3: #16263A;
+  --fg:        #DCE6F0;
+  --fg-muted:  #93A4B6;
+  --fg-subtle: #6E7E8F;
+  --fg-faint:  #4A5A6B;
+  --on-accent: var(--n-0);
+
+  --border:        #1E2C3C;
+  --border-strong: #2A3B4F;
+  --border-faint:  #16242F;
+
+  --brand:       #F0414F;
+  --brand-hover: #FF5A66;
+  --brand-bg:    color-mix(in srgb, var(--scarlet-500) 18%, transparent);
+
+  --tech:        var(--blue-400);
+  --tech-hover:  #5FA8EE;
+  --tech-bg:     color-mix(in srgb, var(--blue-500) 16%, transparent);
+  --tech-line:   color-mix(in srgb, var(--blue-400) 36%, transparent);
+
+  --health:      var(--green-400);
+  --health-hover:#3FD3AE;
+  --health-bg:   color-mix(in srgb, var(--green-500) 16%, transparent);
+  --health-line: color-mix(in srgb, var(--green-400) 36%, transparent);
+
+  --link:       var(--blue-400);
+  --focus-ring: color-mix(in srgb, var(--blue-400) 55%, transparent);
+
+  --ok:     var(--green-400); --ok-bg:     color-mix(in srgb, var(--green-500) 16%, transparent); --ok-line:     color-mix(in srgb, var(--green-400) 34%, transparent);
+  --warn:   var(--amber-500); --warn-bg:   color-mix(in srgb, var(--amber-500) 18%, transparent); --warn-line:   color-mix(in srgb, var(--amber-500) 36%, transparent);
+  --danger: #F0414F;          --danger-bg: color-mix(in srgb, var(--scarlet-500) 20%, transparent); --danger-line: color-mix(in srgb, var(--scarlet-500) 42%, transparent);
+  --info:   #3CC7F2;          --info-bg:   color-mix(in srgb, #3CC7F2 16%, transparent);  --info-line:   color-mix(in srgb, #3CC7F2 34%, transparent);
+
+  --series-1: var(--blue-400);
+  --series-2: var(--green-400);
+  --series-3: #7DBBF0;
+  --series-4: #3FD3AE;
+  --series-5: #93A4B6;
+  --series-alert: #F0414F;
+
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.4), 0 2px 8px -2px rgba(0,0,0,.5);
+  --shadow-md: 0 2px 6px rgba(0,0,0,.45), 0 10px 28px -10px rgba(0,0,0,.6);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.5), 0 22px 50px -16px rgba(0,0,0,.7);
+}
+
+/* ---------------------------------------------- optional helper classes --- */
+.t-eyebrow { font: var(--text-eyebrow); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--fg-subtle); }
+.t-h1 { font: var(--text-h1); letter-spacing: var(--tracking-tight); color: var(--fg); }
+.t-h2 { font: var(--text-h2); letter-spacing: var(--tracking-tight); color: var(--fg); }
+.t-h3 { font: var(--text-h3); letter-spacing: var(--tracking-snug); color: var(--fg); }
+.t-body { font: var(--text-body); color: var(--fg); }
+.t-muted { color: var(--fg-muted); }
+.t-data { font: var(--text-data); color: var(--fg); font-variant-numeric: tabular-nums; }
+.t-serif { font-family: var(--font-serif); }
+.t-mono { font-family: var(--font-mono); }

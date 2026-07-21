@@ -1,0 +1,1289 @@
+
+[1m[36m═══ Phase 0 — Sync shared UI design system ═══[0m
+[sync-design] synced 5 files + 1 dir(s) -> src/design-system/
+[32m[OK][0m   synced design system → user_interface
+[sync-design] synced 5 files + 1 dir(s) -> src/design-system/
+[32m[OK][0m   synced design system → management_interface
+
+[1m[36m═══ Phase 1 — Database ═══[0m
+       Starting database + registry (persistent)...
+time="2026-07-09T02:02:52+02:00" level=warning msg="Found orphan containers ([code-model_runners-14 code-model_runners-13 code-model_runners-15 code-model_runners-12 code-model_runners-11 model_manager code-model_runners-10 model_registry]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container hdt_db Running 
+ Container executable_registry Running 
+       Waiting for database to become healthy...
+[32m[OK][0m   Database healthy
+       Pausing heartbeat services before clean...
+       Dropping all schemas (--clean)...
+time="2026-07-09T02:02:53+02:00" level=warning msg="Found orphan containers ([code-model_runners-14 code-model_runners-13 code-model_runners-15 code-model_runners-12 code-model_runners-11 model_manager code-model_runners-10 model_registry]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container hdt_db Running 
+ Container code-hdt_db_clean-1 Creating 
+ Container code-hdt_db_clean-1 Created 
+Attaching to hdt_db_clean-1, hdt_db
+ Container hdt_db Waiting 
+ Container hdt_db Healthy 
+ Container code-hdt_db_clean-1 Starting 
+ Container code-hdt_db_clean-1 Started 
+hdt_db_clean-1  | A more recent version of Flyway is available. Find out more about Flyway 12.10.0 at https://rd.gt/3rXiSlV
+hdt_db_clean-1  | 
+hdt_db_clean-1  | Flyway OSS Edition 10.22.0 by Redgate
+hdt_db_clean-1  | 
+hdt_db_clean-1  | See release notes here: https://rd.gt/416ObMi
+hdt_db_clean-1  | Database: jdbc:postgresql://hdt_db:5432/platform (PostgreSQL 16.13)
+hdt_db_clean-1  | Successfully dropped pre-schema database level objects (execution time 00:00.000s)
+hdt_db_clean-1  | Successfully cleaned schema "public" (execution time 00:00.111s)
+hdt_db_clean-1  | Successfully cleaned schema "public" (execution time 00:00.012s)
+hdt_db_clean-1  | Successfully dropped post-schema database level objects (execution time 00:00.000s)
+[Khdt_db_clean-1 exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container code-hdt_db_clean-1 Stopping 
+ Container code-hdt_db_clean-1 Stopped 
+ Container hdt_db Stopping 
+hdt_db          | 2026-07-09 00:02:55.360 UTC [1] LOG:  received fast shutdown request
+hdt_db          | 2026-07-09 00:02:55.362 UTC [1] LOG:  aborting any active transactions
+hdt_db          | 2026-07-09 00:02:55.363 UTC [109] FATAL:  terminating connection due to administrator command
+hdt_db          | 2026-07-09 00:02:55.363 UTC [72] FATAL:  terminating connection due to administrator command
+hdt_db          | 2026-07-09 00:02:55.363 UTC [64] FATAL:  terminating connection due to administrator command
+hdt_db          | 2026-07-09 00:02:55.363 UTC [56] FATAL:  terminating connection due to administrator command
+hdt_db          | 2026-07-09 00:02:55.364 UTC [41] FATAL:  terminating connection due to administrator command
+hdt_db          | 2026-07-09 00:02:55.366 UTC [1] LOG:  background worker "logical replication launcher" (PID 32) exited with exit code 1
+hdt_db          | 2026-07-09 00:02:55.366 UTC [27] LOG:  shutting down
+hdt_db          | 2026-07-09 00:02:55.369 UTC [27] LOG:  checkpoint starting: shutdown immediate
+hdt_db          | 2026-07-09 00:02:55.369 UTC [425] FATAL:  the database system is shutting down
+hdt_db          | 2026-07-09 00:02:55.436 UTC [27] LOG:  checkpoint complete: wrote 243 buffers (1.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.007 s, sync=0.051 s, total=0.070 s; sync files=219, longest=0.003 s, average=0.001 s; distance=5063 kB, estimate=5063 kB; lsn=0/359FA110, redo lsn=0/359FA110
+hdt_db          | 2026-07-09 00:02:55.438 UTC [1] LOG:  database system is shut down
+ Container hdt_db Stopped 
+[Khdt_db exited with code 0
+Going to remove code-hdt_db_clean-1, hdt_db
+[32m[OK][0m   Schemas dropped
+       Purging RabbitMQ queues (--clean)...
+[32m[OK][0m   RabbitMQ queues purged
+       Applying migrations...
+time="2026-07-09T02:03:10+02:00" level=warning msg="Found orphan containers ([code-model_runners-14 code-model_runners-13 code-model_runners-15 code-model_runners-12 code-model_runners-11 model_manager code-model_runners-10 model_registry]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container hdt_db Creating 
+ Container hdt_db Created 
+ Container hdt_db_migrate Creating 
+ Container hdt_db_migrate Created 
+Attaching to hdt_db, hdt_db_migrate
+ Container hdt_db Starting 
+ Container hdt_db Started 
+ Container hdt_db Waiting 
+hdt_db  | 
+hdt_db  | PostgreSQL Database directory appears to contain a database; Skipping initialization
+hdt_db  | 
+hdt_db  | 2026-07-09 00:03:11.290 UTC [1] LOG:  starting PostgreSQL 16.13 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+hdt_db  | 2026-07-09 00:03:11.290 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+hdt_db  | 2026-07-09 00:03:11.290 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+hdt_db  | 2026-07-09 00:03:11.294 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+hdt_db  | 2026-07-09 00:03:11.300 UTC [29] LOG:  database system was shut down at 2026-07-09 00:02:55 UTC
+hdt_db  | 2026-07-09 00:03:11.308 UTC [1] LOG:  database system is ready to accept connections
+ Container hdt_db Healthy 
+ Container hdt_db_migrate Starting 
+ Container hdt_db_migrate Started 
+hdt_db_migrate  | A more recent version of Flyway is available. Find out more about Flyway 12.10.0 at https://rd.gt/3rXiSlV
+hdt_db_migrate  | 
+hdt_db_migrate  | Flyway OSS Edition 10.22.0 by Redgate
+hdt_db_migrate  | 
+hdt_db_migrate  | See release notes here: https://rd.gt/416ObMi
+hdt_db_migrate  | Database: jdbc:postgresql://hdt_db:5432/platform (PostgreSQL 16.13)
+hdt_db_migrate  | Schema history table "public"."flyway_schema_history" does not exist yet
+hdt_db_migrate  | Successfully validated 35 migrations (execution time 00:00.073s)
+hdt_db_migrate  | Creating Schema History table "public"."flyway_schema_history" ...
+hdt_db_migrate  | Current version of schema "public": << Empty Schema >>
+hdt_db_migrate  | Migrating schema "public" to version "1 - create schemas"
+hdt_db_migrate  | Migrating schema "public" to version "2 - ontology schema"
+hdt_db_migrate  | Migrating schema "public" to version "3 - model schema"
+hdt_db_migrate  | Migrating schema "public" to version "4 - user data schema"
+hdt_db_migrate  | Migrating schema "public" to version "5 - execution schema"
+hdt_db_migrate  | Migrating schema "public" to version "6 - viz schema"
+hdt_db_migrate  | Migrating schema "public" to version "7 - management schema"
+hdt_db_migrate  | Migrating schema "public" to version "8 - workflow"
+hdt_db_migrate  | Migrating schema "public" to version "9 - viz display config"
+hdt_db_migrate  | Migrating schema "public" to version "10 - service term"
+hdt_db_migrate  | Migrating schema "public" to version "11 - model io promotion"
+hdt_db_migrate  | Migrating schema "public" to version "12 - service model contract"
+hdt_db_migrate  | Migrating schema "public" to version "13 - service model trigger"
+hdt_db_migrate  | Migrating schema "public" to version "14 - rename visual components"
+hdt_db_migrate  | Migrating schema "public" to version "15 - term class"
+hdt_db_migrate  | Migrating schema "public" to version "16 - core reference data"
+hdt_db_migrate  | Migrating schema "public" to version "17 - observation term class constraint"
+hdt_db_migrate  | Migrating schema "public" to version "18 - widget rule target key"
+hdt_db_migrate  | Migrating schema "public" to version "19 - drop identity tables"
+hdt_db_migrate  | Migrating schema "public" to version "20 - interactive widgets"
+hdt_db_migrate  | Migrating schema "public" to version "21 - service terms metadata"
+hdt_db_migrate  | Migrating schema "public" to version "22 - observation triggers"
+hdt_db_migrate  | Migrating schema "public" to version "23 - observation groups"
+hdt_db_migrate  | Migrating schema "public" to version "24 - group triggers"
+hdt_db_migrate  | Migrating schema "public" to version "25 - ogtt input playback widgets"
+hdt_db_migrate  | Migrating schema "public" to version "26 - cgm tournament"
+hdt_db_migrate  | Migrating schema "public" to version "27 - meal sequence widget"
+hdt_db_migrate  | Migrating schema "public" to version "28 - prediction table"
+hdt_db_migrate  | Migrating schema "public" to version "29 - observation group type enum"
+hdt_db_migrate  | Migrating schema "public" to version "30 - workflow execution state"
+hdt_db_migrate  | Migrating schema "public" to version "31 - notifiable nudge"
+hdt_db_migrate  | Migrating schema "public" to version "32 - notifiable service scope"
+hdt_db_migrate  | Migrating schema "public" to version "33 - orchestrator heartbeat"
+hdt_db_migrate  | Migrating schema "public" to version "34 - performance instrumentation"
+hdt_db_migrate  | Migrating schema "public" to version "35 - rename model to executable"
+hdt_db_migrate  | Successfully applied 35 migrations to schema "public", now at version v35 (execution time 00:00.604s)
+[Khdt_db_migrate exited with code 0
+ Compose Stopping Aborting on container exit...
+ Container hdt_db_migrate Stopping 
+ Container hdt_db_migrate Stopped 
+ Container hdt_db Stopping 
+hdt_db          | 2026-07-09 00:03:19.824 UTC [1] LOG:  received fast shutdown request
+hdt_db          | 2026-07-09 00:03:19.826 UTC [1] LOG:  aborting any active transactions
+hdt_db          | 2026-07-09 00:03:19.827 UTC [1] LOG:  background worker "logical replication launcher" (PID 32) exited with exit code 1
+hdt_db          | 2026-07-09 00:03:19.827 UTC [27] LOG:  shutting down
+hdt_db          | 2026-07-09 00:03:19.830 UTC [27] LOG:  checkpoint starting: shutdown immediate
+hdt_db          | 2026-07-09 00:03:19.911 UTC [27] LOG:  checkpoint complete: wrote 220 buffers (1.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.006 s, sync=0.069 s, total=0.084 s; sync files=309, longest=0.003 s, average=0.001 s; distance=1907 kB, estimate=1907 kB; lsn=0/35BD6F68, redo lsn=0/35BD6F68
+hdt_db          | 2026-07-09 00:03:19.914 UTC [1] LOG:  database system is shut down
+ Container hdt_db Stopped 
+[Khdt_db exited with code 0
+Going to remove hdt_db_migrate, hdt_db
+[32m[OK][0m   Migrations applied
+
+[1m[36m═══ Phase 2 — Build skipped (--no-build) ═══[0m
+
+[1m[36m═══ Phase 3 — Start platform stack ═══[0m
+       Starting all platform services (executable_runners x3, orchestrator x3)...
+time="2026-07-09T02:03:20+02:00" level=warning msg="Found orphan containers ([code-model_runners-14 code-model_runners-13 code-model_runners-15 code-model_runners-12 code-model_runners-11 model_manager code-model_runners-10 model_registry]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container hdt_db Creating 
+ Container executable_registry Running 
+ Container rabbitmq Running 
+ Container user_data_ingress Running 
+ Container user_api Running 
+ Container code-executable_runners-31 Creating 
+ Container code-executable_runners-30 Creating 
+ Container management_api Running 
+ Container user_ui Running 
+ Container management_ui Running 
+ Container code-executable_runners-31 Created 
+ Container code-executable_runners-30 Created 
+ Container hdt_db Created 
+ Container user_data_manager Running 
+ Container ontology_manager Running 
+ Container nudger Running 
+ Container code-orchestrator-17 Creating 
+ Container executable_manager Running 
+ Container code-orchestrator-18 Creating 
+ Container management_data_manager Running 
+ Container code-orchestrator-18 Created 
+ Container code-orchestrator-17 Created 
+ Container hdt_db Starting 
+ Container rabbitmq Waiting 
+ Container rabbitmq Waiting 
+ Container rabbitmq Waiting 
+ Container rabbitmq Waiting 
+ Container hdt_db Started 
+ Container hdt_db Waiting 
+ Container rabbitmq Waiting 
+ Container rabbitmq Waiting 
+ Container hdt_db Waiting 
+ Container rabbitmq Waiting 
+ Container rabbitmq Waiting 
+ Container hdt_db Waiting 
+ Container hdt_db Waiting 
+ Container rabbitmq Waiting 
+ Container hdt_db Waiting 
+ Container rabbitmq Waiting 
+ Container hdt_db Waiting 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container code-executable_runners-30 Starting 
+ Container rabbitmq Healthy 
+ Container code-executable_runners-30 Started 
+ Container code-executable_runners-31 Starting 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container rabbitmq Healthy 
+ Container code-executable_runners-31 Started 
+ Container code-executable_runners-29 Starting 
+ Container code-executable_runners-29 Started 
+ Container hdt_db Healthy 
+ Container hdt_db Healthy 
+ Container code-orchestrator-17 Starting 
+ Container hdt_db Healthy 
+ Container hdt_db Healthy 
+ Container hdt_db Healthy 
+ Container hdt_db Healthy 
+ Container code-orchestrator-17 Started 
+ Container code-orchestrator-18 Starting 
+ Container code-orchestrator-18 Started 
+ Container code-orchestrator-16 Starting 
+ Container code-orchestrator-16 Started 
+[32m[OK][0m   Platform services started
+
+[1m[36m═══ Phase 4 — Push model containers → localhost:8005 ═══[0m
+       Pushing test_models containers...
+The push refers to repository [localhost:8005/lung-function-model]
+298bacc1f3a5: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+29c93a614805: Waiting
+fd9491d77693: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+29c93a614805: Waiting
+fd9491d77693: Waiting
+298bacc1f3a5: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+29c93a614805: Waiting
+fd9491d77693: Waiting
+298bacc1f3a5: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+298bacc1f3a5: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+29c93a614805: Waiting
+fd9491d77693: Waiting
+29c93a614805: Waiting
+fd9491d77693: Waiting
+298bacc1f3a5: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+29c93a614805: Waiting
+fd9491d77693: Waiting
+298bacc1f3a5: Waiting
+fd9491d77693: Layer already exists
+298bacc1f3a5: Layer already exists
+e95a6c7ea7d4: Layer already exists
+3ec520ed9418: Layer already exists
+f66cea3b82f9: Layer already exists
+e88c749751cb: Layer already exists
+29c93a614805: Already exists
+1.0.0: digest: sha256:5b65aced54defdd134fec54d54719b4b8b243e244db61cf41bb678412de8e638 size: 856
+The push refers to repository [localhost:8005/blood-analysis-model]
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+ceb4571b0da9: Waiting
+d3d15f6ec8b8: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+ceb4571b0da9: Waiting
+d3d15f6ec8b8: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+d3d15f6ec8b8: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+ceb4571b0da9: Waiting
+ceb4571b0da9: Waiting
+d3d15f6ec8b8: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+d3d15f6ec8b8: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+ceb4571b0da9: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+ceb4571b0da9: Waiting
+d3d15f6ec8b8: Waiting
+298bacc1f3a5: Waiting
+e88c749751cb: Layer already exists
+e95a6c7ea7d4: Layer already exists
+ceb4571b0da9: Already exists
+d3d15f6ec8b8: Layer already exists
+298bacc1f3a5: Layer already exists
+f66cea3b82f9: Layer already exists
+3ec520ed9418: Layer already exists
+1.0.0: digest: sha256:6827978036abf1131496a9bb2fa08d2b3c155e683526e73bc768cc1ab8ef6eba size: 856
+The push refers to repository [localhost:8005/heavy-respiratory-model]
+e88c749751cb: Waiting
+e08a2ebabd38: Waiting
+3282b59114b6: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e08a2ebabd38: Waiting
+3282b59114b6: Waiting
+f66cea3b82f9: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e08a2ebabd38: Waiting
+3282b59114b6: Waiting
+298bacc1f3a5: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e08a2ebabd38: Waiting
+3282b59114b6: Waiting
+f66cea3b82f9: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e08a2ebabd38: Waiting
+3282b59114b6: Waiting
+298bacc1f3a5: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e08a2ebabd38: Waiting
+3282b59114b6: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+3ec520ed9418: Layer already exists
+e88c749751cb: Layer already exists
+e08a2ebabd38: Already exists
+3282b59114b6: Layer already exists
+298bacc1f3a5: Layer already exists
+f66cea3b82f9: Layer already exists
+e95a6c7ea7d4: Layer already exists
+1.0.0: digest: sha256:b70e60801ddfb0ac193f7809a8a3e42902dde43d40f6cd285eb3531a824b9bd4 size: 856
+The push refers to repository [localhost:8005/input-validator]
+d5220dfe46c8: Waiting
+237519c7bdac: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+d5220dfe46c8: Waiting
+237519c7bdac: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+d5220dfe46c8: Waiting
+237519c7bdac: Waiting
+e88c749751cb: Waiting
+d5220dfe46c8: Waiting
+237519c7bdac: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+d5220dfe46c8: Waiting
+237519c7bdac: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+298bacc1f3a5: Waiting
+f66cea3b82f9: Waiting
+e95a6c7ea7d4: Waiting
+3ec520ed9418: Waiting
+e88c749751cb: Waiting
+d5220dfe46c8: Waiting
+237519c7bdac: Waiting
+e95a6c7ea7d4: Layer already exists
+3ec520ed9418: Layer already exists
+e88c749751cb: Layer already exists
+d5220dfe46c8: Already exists
+237519c7bdac: Layer already exists
+298bacc1f3a5: Layer already exists
+f66cea3b82f9: Layer already exists
+1.0.0: digest: sha256:22d178813721bb706a3ad69d863b9f5598f5f82c70bf35a29d423abe67bda469 size: 856
+       Pushing EDES containers...
+The push refers to repository [localhost:8005/edes-cgm-estimator]
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+1ba22d25c52b: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+e4326bf71eca: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+1ba22d25c52b: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+1ba22d25c52b: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+1ba22d25c52b: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+1ba22d25c52b: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+cd68cdfbad06: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+1ba22d25c52b: Waiting
+c5ba8d849f80: Waiting
+bf968ea1572a: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+71541e7da5c5: Layer already exists
+1ba22d25c52b: Already exists
+c5ba8d849f80: Layer already exists
+bf968ea1572a: Layer already exists
+cd68cdfbad06: Layer already exists
+4b83f76b6d2d: Layer already exists
+2c56c3ddf8fc: Layer already exists
+e95a6c7ea7d4: Layer already exists
+e4326bf71eca: Layer already exists
+7a1fc40bcdfb: Layer already exists
+1.0.0: digest: sha256:7434f40b3b2c85bba89457d5446b3a195f9fb082e2abb5f75fd0373d1857bf52 size: 856
+The push refers to repository [localhost:8005/edes-ogtt3-estimator]
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+cc853f2e24b0: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+71541e7da5c5: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+cc853f2e24b0: Waiting
+cd68cdfbad06: Waiting
+7a1fc40bcdfb: Waiting
+cc853f2e24b0: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+71541e7da5c5: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+71541e7da5c5: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+cc853f2e24b0: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+cc853f2e24b0: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+71541e7da5c5: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+cc853f2e24b0: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+71541e7da5c5: Waiting
+2c56c3ddf8fc: Waiting
+e95a6c7ea7d4: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Layer already exists
+e4326bf71eca: Layer already exists
+bf968ea1572a: Layer already exists
+7a1fc40bcdfb: Layer already exists
+cc853f2e24b0: Already exists
+cd68cdfbad06: Layer already exists
+4b83f76b6d2d: Layer already exists
+71541e7da5c5: Layer already exists
+2c56c3ddf8fc: Layer already exists
+e95a6c7ea7d4: Layer already exists
+1.0.0: digest: sha256:92ab2dbf8f7eb8b758a208b8f8db4dd4921cd825e651c509a9cc389f23839629 size: 856
+The push refers to repository [localhost:8005/edes-ogtt4-estimator]
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+271ea3a8539e: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+271ea3a8539e: Waiting
+cd68cdfbad06: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+271ea3a8539e: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+271ea3a8539e: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+271ea3a8539e: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+271ea3a8539e: Waiting
+cd68cdfbad06: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+4b83f76b6d2d: Layer already exists
+2c56c3ddf8fc: Layer already exists
+bf968ea1572a: Layer already exists
+7a1fc40bcdfb: Layer already exists
+c5ba8d849f80: Layer already exists
+71541e7da5c5: Layer already exists
+e95a6c7ea7d4: Layer already exists
+e4326bf71eca: Layer already exists
+271ea3a8539e: Already exists
+cd68cdfbad06: Layer already exists
+1.0.0: digest: sha256:95b79011dac6ac0f298b933096acafb8a2a83cdf169d6f370def79b64dc82b8d size: 856
+The push refers to repository [localhost:8005/edes-cgm-predictor]
+e4326bf71eca: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+fe87d7a8d436: Waiting
+7a1fc40bcdfb: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+fe87d7a8d436: Waiting
+7a1fc40bcdfb: Waiting
+e95a6c7ea7d4: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+fe87d7a8d436: Waiting
+7a1fc40bcdfb: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+c5ba8d849f80: Waiting
+fe87d7a8d436: Waiting
+7a1fc40bcdfb: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+fe87d7a8d436: Waiting
+7a1fc40bcdfb: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+c5ba8d849f80: Waiting
+fe87d7a8d436: Waiting
+7a1fc40bcdfb: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+2c56c3ddf8fc: Waiting
+4b83f76b6d2d: Layer already exists
+bf968ea1572a: Layer already exists
+2c56c3ddf8fc: Layer already exists
+fe87d7a8d436: Already exists
+7a1fc40bcdfb: Layer already exists
+e95a6c7ea7d4: Layer already exists
+e4326bf71eca: Layer already exists
+c5ba8d849f80: Layer already exists
+71541e7da5c5: Layer already exists
+1.0.0: digest: sha256:c429c7229f9d48fd3891e4d621cacec85e898f2b7a851768e990a04f91841ddc size: 856
+The push refers to repository [localhost:8005/edes-ogtt3-predictor]
+e4326bf71eca: Waiting
+3e7d4d307f3f: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+3e7d4d307f3f: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+3e7d4d307f3f: Waiting
+7a1fc40bcdfb: Waiting
+3e7d4d307f3f: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+3e7d4d307f3f: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+4b83f76b6d2d: Waiting
+bf968ea1572a: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+3e7d4d307f3f: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+2c56c3ddf8fc: Waiting
+3e7d4d307f3f: Already exists
+7a1fc40bcdfb: Layer already exists
+71541e7da5c5: Layer already exists
+e95a6c7ea7d4: Layer already exists
+2c56c3ddf8fc: Layer already exists
+4b83f76b6d2d: Layer already exists
+bf968ea1572a: Layer already exists
+c5ba8d849f80: Layer already exists
+e4326bf71eca: Layer already exists
+1.0.0: digest: sha256:3971efdc1d4cc92f5c4cf24ae2d409cec6f3c46226bcdbced4d5e5b4bc951b4e size: 856
+The push refers to repository [localhost:8005/edes-ogtt4-predictor]
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+c8094e6c9ab5: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+c8094e6c9ab5: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+c8094e6c9ab5: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+c8094e6c9ab5: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+c8094e6c9ab5: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+c8094e6c9ab5: Waiting
+e95a6c7ea7d4: Layer already exists
+e4326bf71eca: Layer already exists
+2c56c3ddf8fc: Layer already exists
+bf968ea1572a: Layer already exists
+c8094e6c9ab5: Already exists
+7a1fc40bcdfb: Layer already exists
+c5ba8d849f80: Layer already exists
+71541e7da5c5: Layer already exists
+4b83f76b6d2d: Layer already exists
+1.0.0: digest: sha256:77249cc10b238c6150443a646f3cf868d82d61b421f127afed7a12a18495c591 size: 856
+The push refers to repository [localhost:8005/edes-cgm-cumulative]
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+4b83f76b6d2d: Waiting
+e74b33cd7977: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+4b83f76b6d2d: Waiting
+e74b33cd7977: Waiting
+7a1fc40bcdfb: Waiting
+e74b33cd7977: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+4b83f76b6d2d: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+4b83f76b6d2d: Waiting
+e74b33cd7977: Waiting
+7a1fc40bcdfb: Waiting
+e74b33cd7977: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+4b83f76b6d2d: Waiting
+e74b33cd7977: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+71541e7da5c5: Waiting
+e95a6c7ea7d4: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Layer already exists
+4b83f76b6d2d: Layer already exists
+e74b33cd7977: Already exists
+7a1fc40bcdfb: Layer already exists
+c5ba8d849f80: Layer already exists
+e4326bf71eca: Layer already exists
+2c56c3ddf8fc: Layer already exists
+bf968ea1572a: Layer already exists
+71541e7da5c5: Layer already exists
+1.0.0: digest: sha256:934dd1b1528ab6e1c2eeef8a6730962d583ee8ba0ae87a4980fda96c7e3fe702 size: 856
+The push refers to repository [localhost:8005/edes-ogtt3-cumulative]
+71541e7da5c5: Waiting
+e4326bf71eca: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+91b39b749bb7: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+91b39b749bb7: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e4326bf71eca: Waiting
+71541e7da5c5: Waiting
+e4326bf71eca: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+91b39b749bb7: Waiting
+7a1fc40bcdfb: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+91b39b749bb7: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e4326bf71eca: Waiting
+c5ba8d849f80: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+e95a6c7ea7d4: Waiting
+91b39b749bb7: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e4326bf71eca: Waiting
+e95a6c7ea7d4: Waiting
+91b39b749bb7: Waiting
+7a1fc40bcdfb: Waiting
+71541e7da5c5: Waiting
+e4326bf71eca: Waiting
+c5ba8d849f80: Waiting
+4b83f76b6d2d: Waiting
+2c56c3ddf8fc: Waiting
+bf968ea1572a: Waiting
+e4326bf71eca: Layer already exists
+c5ba8d849f80: Layer already exists
+4b83f76b6d2d: Layer already exists
+2c56c3ddf8fc: Layer already exists
+bf968ea1572a: Layer already exists
+e95a6c7ea7d4: Layer already exists
+91b39b749bb7: Already exists
+7a1fc40bcdfb: Layer already exists
+71541e7da5c5: Layer already exists
+1.0.0: digest: sha256:7f9e834aeb8000968d167c565414e95a0c994996b8e5844c58a3dd77bcc8790d size: 856
+The push refers to repository [localhost:8005/edes-ogtt4-cumulative]
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+bf968ea1572a: Waiting
+e4326bf71eca: Waiting
+c46dfab72bc5: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+2c56c3ddf8fc: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+bf968ea1572a: Waiting
+e4326bf71eca: Waiting
+c46dfab72bc5: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+2c56c3ddf8fc: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+bf968ea1572a: Waiting
+e4326bf71eca: Waiting
+c46dfab72bc5: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+2c56c3ddf8fc: Waiting
+c46dfab72bc5: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+2c56c3ddf8fc: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+bf968ea1572a: Waiting
+e4326bf71eca: Waiting
+2c56c3ddf8fc: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+bf968ea1572a: Waiting
+e4326bf71eca: Waiting
+c46dfab72bc5: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+71541e7da5c5: Waiting
+4b83f76b6d2d: Waiting
+e95a6c7ea7d4: Waiting
+bf968ea1572a: Waiting
+e4326bf71eca: Waiting
+c46dfab72bc5: Waiting
+7a1fc40bcdfb: Waiting
+c5ba8d849f80: Waiting
+2c56c3ddf8fc: Waiting
+71541e7da5c5: Layer already exists
+4b83f76b6d2d: Layer already exists
+e95a6c7ea7d4: Layer already exists
+bf968ea1572a: Layer already exists
+e4326bf71eca: Layer already exists
+c46dfab72bc5: Already exists
+7a1fc40bcdfb: Layer already exists
+c5ba8d849f80: Layer already exists
+2c56c3ddf8fc: Layer already exists
+1.0.0: digest: sha256:be7ea2a0604e485eed84a1c8121956d04c073d360070275c90010be0bf7a5c09 size: 856
+       Pushing baseline containers...
+The push refers to repository [localhost:8005/baseline-estimator]
+df79d931cd67: Waiting
+e95a6c7ea7d4: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+469c2c2a9c7e: Waiting
+67b321c74aad: Waiting
+b51bf7ad4fe9: Waiting
+469c2c2a9c7e: Waiting
+67b321c74aad: Waiting
+df79d931cd67: Waiting
+e95a6c7ea7d4: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+df79d931cd67: Waiting
+e95a6c7ea7d4: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+469c2c2a9c7e: Waiting
+67b321c74aad: Waiting
+469c2c2a9c7e: Waiting
+67b321c74aad: Waiting
+df79d931cd67: Waiting
+e95a6c7ea7d4: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+469c2c2a9c7e: Waiting
+67b321c74aad: Waiting
+df79d931cd67: Waiting
+e95a6c7ea7d4: Waiting
+67b321c74aad: Waiting
+df79d931cd67: Waiting
+e95a6c7ea7d4: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+469c2c2a9c7e: Waiting
+67b321c74aad: Layer already exists
+df79d931cd67: Layer already exists
+e95a6c7ea7d4: Layer already exists
+aff2d9f8dc87: Layer already exists
+b32430367bf0: Layer already exists
+b51bf7ad4fe9: Layer already exists
+469c2c2a9c7e: Already exists
+1.0.0: digest: sha256:907fbac122b0c50f69515ee3531ef54ff94a15876a7097b3b504a0153d7c9482 size: 856
+The push refers to repository [localhost:8005/baseline-cumulative]
+e95a6c7ea7d4: Waiting
+b6edacfa5f80: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+e95a6c7ea7d4: Waiting
+b6edacfa5f80: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+b6edacfa5f80: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+e95a6c7ea7d4: Waiting
+b6edacfa5f80: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+e95a6c7ea7d4: Waiting
+e95a6c7ea7d4: Waiting
+b6edacfa5f80: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+e95a6c7ea7d4: Waiting
+b6edacfa5f80: Waiting
+67b321c74aad: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+e95a6c7ea7d4: Layer already exists
+b6edacfa5f80: Already exists
+67b321c74aad: Layer already exists
+aff2d9f8dc87: Layer already exists
+b32430367bf0: Layer already exists
+b51bf7ad4fe9: Layer already exists
+df79d931cd67: Layer already exists
+1.0.0: digest: sha256:ed6bbbcfde5a9eddead7566add9d3ff3642ff0089b54e2a7af7afcd6bbfb9477 size: 856
+       Pushing flat-baseline container...
+The push refers to repository [localhost:8005/flat-cumulative]
+e95a6c7ea7d4: Waiting
+008db04a8dbe: Waiting
+f3a10925b321: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+df79d931cd67: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+b51bf7ad4fe9: Waiting
+e95a6c7ea7d4: Waiting
+008db04a8dbe: Waiting
+f3a10925b321: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+008db04a8dbe: Waiting
+f3a10925b321: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+df79d931cd67: Waiting
+b51bf7ad4fe9: Waiting
+e95a6c7ea7d4: Waiting
+e95a6c7ea7d4: Waiting
+008db04a8dbe: Waiting
+f3a10925b321: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+df79d931cd67: Waiting
+b51bf7ad4fe9: Waiting
+df79d931cd67: Waiting
+b51bf7ad4fe9: Waiting
+e95a6c7ea7d4: Waiting
+008db04a8dbe: Waiting
+f3a10925b321: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+aff2d9f8dc87: Waiting
+b32430367bf0: Waiting
+df79d931cd67: Waiting
+b51bf7ad4fe9: Waiting
+e95a6c7ea7d4: Waiting
+008db04a8dbe: Waiting
+f3a10925b321: Waiting
+b32430367bf0: Layer already exists
+df79d931cd67: Layer already exists
+b51bf7ad4fe9: Layer already exists
+e95a6c7ea7d4: Layer already exists
+008db04a8dbe: Already exists
+f3a10925b321: Layer already exists
+aff2d9f8dc87: Layer already exists
+1.0.0: digest: sha256:28a08994fc58c8d32f44621c41a8d90eb84e18ad76f57a10ee00e01b3b8763d6 size: 856
+[32m[OK][0m   Done pushing model containers to localhost:8005
+
+[1m[36m═══ Phase 5 — Wait for APIs ═══[0m
+       Waiting for management_api (http://localhost:18001/health)...
+[32m[OK][0m   management_api ready
+       Waiting for user_api (http://localhost:18000/health)...
+[32m[OK][0m   user_api ready
+
+[1m[36m═══ Phase 6 — Upload via API ═══[0m
+       Uploading foundation ontologies...
+[32m[OK][0m   ucum_ontology.json → /ontology/upload (200)
+[32m[OK][0m   qudt_ontology.json → /ontology/upload (200)
+[32m[OK][0m   saref_ontology.json → /ontology/upload (200)
+[32m[OK][0m   sosa_ontology.json → /ontology/upload (200)
+[32m[OK][0m   loinc_ontology.json → /ontology/upload (200)
+[32m[OK][0m   snomed_ontology.json → /ontology/upload (200)
+       Uploading model domain ontologies...
+[32m[OK][0m   edes_ontology.json → /ontology/upload (200)
+[32m[OK][0m   cardio_ontology.json → /ontology/upload (200)
+[32m[OK][0m   baseline_ontology.json → /ontology/upload (200)
+       Uploading test_models manifests...
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+       Uploading EDES model manifests...
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+       Uploading baseline model manifests...
+[32m[OK][0m   manifest.json → /executable/upload (200)
+[32m[OK][0m   manifest.json → /executable/upload (200)
+       Uploading flat-baseline model manifest...
+[32m[OK][0m   manifest.json → /executable/upload (200)
+       Waiting for model uploads to settle...
+       Uploading service manifests...
+[32m[OK][0m   service_manifest.json → /service/upload (200)
+[32m[OK][0m   service_manifest_cgm.json → /service/upload (200)
+[32m[OK][0m   service_manifest_ogtt3.json → /service/upload (200)
+[32m[OK][0m   service_manifest_ogtt4.json → /service/upload (200)
+[32m[OK][0m   service_manifest_cgm_prediction.json → /service/upload (200)
+[32m[OK][0m   service_manifest_ogtt3_prediction.json → /service/upload (200)
+[32m[OK][0m   service_manifest_ogtt4_prediction.json → /service/upload (200)
+[32m[OK][0m   service_manifest_baseline.json → /service/upload (200)
+[32m[OK][0m   service_manifest_flat.json → /service/upload (200)
+
+[1m[36m═══ Phase 7 — Enroll test user ═══[0m
+[32m[OK][0m   Enrolled user-001 → cardiorespiratory-assessment
+[32m[OK][0m   Enrolled user-001 → edes-cgm
+[32m[OK][0m   Enrolled user-001 → edes-ogtt3
+[32m[OK][0m   Enrolled user-001 → edes-ogtt4
+[32m[OK][0m   Enrolled user-001 → baseline
+[32m[OK][0m   Enrolled user-001 → flat-baseline
+[32m[OK][0m   Enrolled user-001 → edes-cgm-prediction
+[32m[OK][0m   Enrolled user-001 → edes-ogtt3-prediction
+[32m[OK][0m   Enrolled user-001 → edes-ogtt4-prediction
+
+[1m[36m═══ Phase 8 — Upload dashboards ═══[0m
+[32m[OK][0m   dashboard_cgm_calibration.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_cgm_cumulative.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_cgm_prediction.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt3_calibration.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt3_cumulative.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt3_prediction.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt4_calibration.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt4_cumulative.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard_ogtt4_prediction.json → /dashboard/upload (200)
+[32m[OK][0m   dashboard.json → /dashboard/upload (200)
+
+[1m[36m═══ Phase 9 — Trigger sample runs ═══[0m
+[32m[OK][0m   cardiorespiratory-assessment — queued ("run_id":"64164be1")
+[32m[OK][0m   group 113076002 submitted ("status":"COMPLETE")
+[32m[OK][0m   group HDT-LAB-CGM-PANEL submitted ("status":"COMPLETE")
+       Seeding user-001 tournament day (feed_cgm.py --stream-only)...
+▶ load: 1 profile(s) × 1 user(s) = 1 virtual users · concurrency 1 · http://localhost:18000
+  (--stream-only: skipping enroll/calibration — start_demo already did them; streaming the day's meals + CGM + insulin)
+  calibration barrier: ON — meals wait for params (→ predictions/VVUQ). Use --no-await-calibration for a pure throughput run.
+  ✓ [1/1] user-001
+
+── LOAD SUMMARY (send-side only — read latency/throughput from /system-performance) ──
+  virtual users : 1
+  requests sent : 51
+  http errors   : 0
+  wall time     : 26.6 s
+  send rate     : 1.9 req/s
+[32m[OK][0m   Tournament day seeded for user-001 (glucose + insulin tournaments)
+
+[1m[36m═══ Done ═══[0m
+[32m[OK][0m   Platform is ready!
+       
+         Management UI:  http://localhost:5174
+         User UI:        http://localhost:5173
+         Management API: http://localhost:18001
+         User API:       http://localhost:18000
+         RabbitMQ:       http://localhost:15672
+         Model registry: http://localhost:8005/v2/_catalog

@@ -1,0 +1,374 @@
+{
+  "label": "R6_O6_CL",
+  "collected_at": "2026-07-08T23:57:29.821836+00:00",
+  "wall_s": 45.2,
+  "load_mode": "closed-loop",
+  "target_inflight": 15,
+  "per_runner_cap": 2,
+  "overshoot": 1.25,
+  "saturated": true,
+  "time_to_saturation_s": 2.2,
+  "max_inflight_observed": 15,
+  "submitted_workflows": 50,
+  "workflows_fired_in_window": 50,
+  "offered_rps": 1.517,
+  "achieved_completed_per_s": 1.092,
+  "cap_throughput_per_s": 1.17,
+  "achieved_vs_offered": 0.72,
+  "error_rate": 0.0,
+  "replicas": {
+    "orchestrators_active": 6,
+    "runners_active": 6
+  },
+  "workflows": {
+    "completed": 79,
+    "failed": 0,
+    "in_flight": 0,
+    "latency_ms": {
+      "avg": 11025.26582278481,
+      "min": 996,
+      "max": 24870,
+      "n": 79,
+      "p50": 10165.0,
+      "p90": 15156.800000000001,
+      "p95": 19577.899999999994,
+      "p99": 21705.539999999994
+    }
+  },
+  "queue": {
+    "in_flight_runs": 0,
+    "executing": 0,
+    "queued": 0,
+    "queue_wait_ms": {
+      "avg": 5430.382716049383,
+      "min": 12,
+      "max": 14556,
+      "n": 81,
+      "p50": 4994.0,
+      "p90": 9576.0,
+      "p95": 13343.0,
+      "p99": 14447.2
+    }
+  },
+  "resources": {
+    "cpu_seconds": {
+      "executable_runners": 3.06,
+      "orchestrator": 3.0
+    },
+    "gb_seconds": {
+      "executable_runners": 10.25,
+      "orchestrator": 15.01
+    },
+    "cpu_seconds_total": 6.06,
+    "gb_seconds_total": 25.26,
+    "peak_container_count": {
+      "executable_runners": 6,
+      "orchestrator": 6
+    },
+    "n_samples": 6,
+    "interval_s": 5.0
+  },
+  "timeline": [
+    {
+      "t": 0.0,
+      "in_flight": 0,
+      "executing": 0,
+      "queued": 0,
+      "running_services": 0,
+      "runners_active": 6,
+      "completed": 29,
+      "submitted": 0
+    },
+    {
+      "t": 2.2,
+      "in_flight": 15,
+      "executing": 6,
+      "queued": 9,
+      "running_services": 15,
+      "runners_active": 6,
+      "completed": 29,
+      "submitted": 15
+    },
+    {
+      "t": 4.2,
+      "in_flight": 15,
+      "executing": 6,
+      "queued": 9,
+      "running_services": 15,
+      "runners_active": 6,
+      "completed": 29,
+      "submitted": 15
+    },
+    {
+      "t": 6.3,
+      "in_flight": 9,
+      "executing": 6,
+      "queued": 3,
+      "running_services": 9,
+      "runners_active": 6,
+      "completed": 35,
+      "submitted": 15
+    },
+    {
+      "t": 8.4,
+      "in_flight": 15,
+      "executing": 6,
+      "queued": 9,
+      "running_services": 15,
+      "runners_active": 6,
+      "completed": 35,
+      "submitted": 21
+    },
+    {
+      "t": 10.4,
+      "in_flight": 11,
+      "executing": 6,
+      "queued": 5,
+      "running_services": 11,
+      "runners_active": 6,
+      "completed": 39,
+      "submitted": 21
+    },
+    {
+      "t": 12.4,
+      "in_flight": 13,
+      "executing": 6,
+      "queued": 7,
+      "running_services": 13,
+      "runners_active": 6,
+      "completed": 41,
+      "submitted": 25
+    },
+    {
+      "t": 14.5,
+      "in_flight": 15,
+      "executing": 6,
+      "queued": 9,
+      "running_services": 15,
+      "runners_active": 6,
+      "completed": 41,
+      "submitted": 27
+    },
+    {
+      "t": 16.5,
+      "in_flight": 9,
+      "executing": 6,
+      "queued": 3,
+      "running_services": 9,
+      "runners_active": 6,
+      "completed": 47,
+      "submitted": 27
+    },
+    {
+      "t": 18.6,
+      "in_flight": 15,
+      "executing": 6,
+      "queued": 9,
+      "running_services": 15,
+      "runners_active": 6,
+      "completed": 47,
+      "submitted": 33
+    },
+    {
+      "t": 20.6,
+      "in_flight": 10,
+      "executing": 6,
+      "queued": 4,
+      "running_services": 10,
+      "runners_active": 6,
+      "completed": 52,
+      "submitted": 33
+    },
+    {
+      "t": 22.6,
+      "in_flight": 14,
+      "executing": 6,
+      "queued": 8,
+      "running_services": 14,
+      "runners_active": 6,
+      "completed": 53,
+      "submitted": 38
+    },
+    {
+      "t": 24.7,
+      "in_flight": 15,
+      "executing": 6,
+      "queued": 9,
+      "running_services": 15,
+      "runners_active": 6,
+      "completed": 53,
+      "submitted": 39
+    },
+    {
+      "t": 26.7,
+      "in_flight": 9,
+      "executing": 6,
+      "queued": 3,
+      "running_services": 9,
+      "runners_active": 6,
+      "completed": 59,
+      "submitted": 39
+    },
+    {
+      "t": 28.8,
+      "in_flight": 15,
+      "executing": 6,
+      "queued": 9,
+      "running_services": 15,
+      "runners_active": 6,
+      "completed": 59,
+      "submitted": 45
+    },
+    {
+      "t": 30.9,
+      "in_flight": 10,
+      "executing": 6,
+      "queued": 4,
+      "running_services": 10,
+      "runners_active": 6,
+      "completed": 64,
+      "submitted": 45
+    },
+    {
+      "t": 33.0,
+      "in_flight": 14,
+      "executing": 6,
+      "queued": 8,
+      "running_services": 14,
+      "runners_active": 6,
+      "completed": 65,
+      "submitted": 50
+    },
+    {
+      "t": 33.0,
+      "in_flight": 14,
+      "executing": 6,
+      "queued": 8,
+      "running_services": 14,
+      "runners_active": 6,
+      "completed": 65,
+      "submitted": 50
+    },
+    {
+      "t": 35.0,
+      "in_flight": 14,
+      "executing": 6,
+      "queued": 8,
+      "running_services": 14,
+      "runners_active": 6,
+      "completed": 65,
+      "submitted": 50
+    },
+    {
+      "t": 37.0,
+      "in_flight": 8,
+      "executing": 6,
+      "queued": 2,
+      "running_services": 8,
+      "runners_active": 6,
+      "completed": 71,
+      "submitted": 50
+    },
+    {
+      "t": 39.1,
+      "in_flight": 8,
+      "executing": 6,
+      "queued": 2,
+      "running_services": 8,
+      "runners_active": 6,
+      "completed": 71,
+      "submitted": 50
+    },
+    {
+      "t": 41.1,
+      "in_flight": 4,
+      "executing": 4,
+      "queued": 0,
+      "running_services": 4,
+      "runners_active": 6,
+      "completed": 75,
+      "submitted": 50
+    },
+    {
+      "t": 43.1,
+      "in_flight": 2,
+      "executing": 2,
+      "queued": 0,
+      "running_services": 2,
+      "runners_active": 6,
+      "completed": 77,
+      "submitted": 50
+    },
+    {
+      "t": 45.2,
+      "in_flight": 0,
+      "executing": 0,
+      "queued": 0,
+      "running_services": 0,
+      "runners_active": 6,
+      "completed": 79,
+      "submitted": 50
+    }
+  ],
+  "db": {
+    "per_operation": {
+      "predict": {
+        "execution_ms": {
+          "n": 50,
+          "avg": 5056.12,
+          "min": 4231.0,
+          "max": 5624.0,
+          "p50": 5042.5,
+          "p90": 5338.3,
+          "p95": 5452.4,
+          "p99": 5574.51
+        },
+        "queue_wait_ms": {
+          "n": 50,
+          "avg": 5756.24,
+          "min": 13.0,
+          "max": 9840.0,
+          "p50": 5048.0,
+          "p90": 9482.6,
+          "p95": 9578.2,
+          "p99": 9754.25
+        },
+        "stage_ms_avg": {
+          "exec_ms": 4331.9,
+          "start_ms": 268.3,
+          "create_ms": 165.6,
+          "io_get_ms": 22.3,
+          "io_put_ms": 39.1,
+          "image_pull_ms": 0.0,
+          "image_check_ms": 96.9
+        }
+      }
+    },
+    "end_to_end_ms": {
+      "n": 50,
+      "avg": 10817.11,
+      "min": 4680.029,
+      "max": 14963.569,
+      "p50": 10182.48,
+      "p90": 14473.89,
+      "p95": 14567.67,
+      "p99": 14866.48
+    },
+    "ingress_latency_ms": {
+      "n": 50,
+      "avg": 2.68,
+      "min": 1.0,
+      "max": 12.0,
+      "p50": 2.0,
+      "p90": 6.0,
+      "p95": 7.55,
+      "p99": 11.02
+    }
+  },
+  "cell": {
+    "runners": 6,
+    "orchestrators": 6,
+    "users": null,
+    "concurrency": null
+  }
+}

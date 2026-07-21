@@ -1,0 +1,64 @@
+/* Shared widget CSS — used by both apps (imported after base.css).
+   Classes consumed by the shared display widgets in this folder. */
+
+.edes-chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Scale-to-fit single-value widgets: the body becomes a query container and the
+   value font scales with the smaller container dimension, so a big number fills
+   the box yet never clips when the widget is made small. */
+.widget-body[data-fit="scale"] { container-type: size; }
+.widget-scale-value { font-size: clamp(1.1rem, 22cqmin, 2.4rem); }
+
+/* Playback scrubber — used by TimeSeriesPlayback / CoefficientControlPanel */
+.edes-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+  flex: 1;
+  background: var(--border);
+}
+.edes-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.edes-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  cursor: pointer;
+}
+
+/* SVG body overlay — forces injected SVG markup to fill its container */
+.edes-svg-inner {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+.edes-svg-overlay svg {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+}

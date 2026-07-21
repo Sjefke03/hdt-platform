@@ -1,0 +1,1097 @@
+{
+  "user_id": "user-003",
+  "display_name": "CGMacros-005 (T2D, A1c 6.6%)",
+  "source": {
+    "dataset": "CGMacros",
+    "subject": 5,
+    "a1c_pct": 6.6,
+    "calibration_meal": "breakfast",
+    "calibration_date": "2020-08-18"
+  },
+  "body_weight_kg": 78.0,
+  "fasting_insulin_mU_L": 12.9,
+  "calibration": {
+    "timestamps_min": [
+      0,
+      15,
+      30,
+      45,
+      60,
+      75,
+      90,
+      105,
+      120,
+      135,
+      150,
+      165,
+      180
+    ],
+    "glucose": [
+      4.38,
+      4.11,
+      5.17,
+      7.17,
+      7.22,
+      7.06,
+      8.56,
+      10.67,
+      12.33,
+      13.17,
+      11.61,
+      8.39,
+      7.0
+    ],
+    "dose_g": 66.0
+  },
+  "ogtt": null,
+  "stream_insulin": false,
+  "days": [
+    {
+      "date": "2020-08-17",
+      "cgm": [
+        {
+          "t_min": 660,
+          "value_mmolL": 6.06
+        },
+        {
+          "t_min": 675,
+          "value_mmolL": 6.11
+        },
+        {
+          "t_min": 690,
+          "value_mmolL": 6.98
+        },
+        {
+          "t_min": 705,
+          "value_mmolL": 8.31
+        },
+        {
+          "t_min": 720,
+          "value_mmolL": 8.77
+        },
+        {
+          "t_min": 735,
+          "value_mmolL": 7.84
+        },
+        {
+          "t_min": 750,
+          "value_mmolL": 6.39
+        },
+        {
+          "t_min": 765,
+          "value_mmolL": 5.53
+        },
+        {
+          "t_min": 780,
+          "value_mmolL": 5.09
+        },
+        {
+          "t_min": 795,
+          "value_mmolL": 4.71
+        },
+        {
+          "t_min": 810,
+          "value_mmolL": 4.47
+        },
+        {
+          "t_min": 825,
+          "value_mmolL": 3.99
+        },
+        {
+          "t_min": 840,
+          "value_mmolL": 3.77
+        },
+        {
+          "t_min": 855,
+          "value_mmolL": 3.6
+        },
+        {
+          "t_min": 870,
+          "value_mmolL": 3.54
+        },
+        {
+          "t_min": 885,
+          "value_mmolL": 4.09
+        },
+        {
+          "t_min": 900,
+          "value_mmolL": 4.52
+        },
+        {
+          "t_min": 915,
+          "value_mmolL": 4.85
+        },
+        {
+          "t_min": 930,
+          "value_mmolL": 5.86
+        },
+        {
+          "t_min": 945,
+          "value_mmolL": 6.19
+        },
+        {
+          "t_min": 960,
+          "value_mmolL": 5.65
+        },
+        {
+          "t_min": 975,
+          "value_mmolL": 5.38
+        },
+        {
+          "t_min": 990,
+          "value_mmolL": 5.21
+        },
+        {
+          "t_min": 1005,
+          "value_mmolL": 4.99
+        },
+        {
+          "t_min": 1020,
+          "value_mmolL": 4.84
+        },
+        {
+          "t_min": 1035,
+          "value_mmolL": 4.97
+        },
+        {
+          "t_min": 1050,
+          "value_mmolL": 5.31
+        },
+        {
+          "t_min": 1065,
+          "value_mmolL": 4.89
+        },
+        {
+          "t_min": 1080,
+          "value_mmolL": 4.12
+        },
+        {
+          "t_min": 1095,
+          "value_mmolL": 4.27
+        },
+        {
+          "t_min": 1110,
+          "value_mmolL": 4.88
+        },
+        {
+          "t_min": 1125,
+          "value_mmolL": 4.77
+        },
+        {
+          "t_min": 1140,
+          "value_mmolL": 4.73
+        },
+        {
+          "t_min": 1155,
+          "value_mmolL": 4.83
+        },
+        {
+          "t_min": 1170,
+          "value_mmolL": 4.71
+        },
+        {
+          "t_min": 1185,
+          "value_mmolL": 4.5
+        },
+        {
+          "t_min": 1200,
+          "value_mmolL": 4.5
+        },
+        {
+          "t_min": 1215,
+          "value_mmolL": 4.56
+        },
+        {
+          "t_min": 1230,
+          "value_mmolL": 4.55
+        },
+        {
+          "t_min": 1245,
+          "value_mmolL": 4.51
+        },
+        {
+          "t_min": 1260,
+          "value_mmolL": 4.77
+        },
+        {
+          "t_min": 1275,
+          "value_mmolL": 5.49
+        },
+        {
+          "t_min": 1290,
+          "value_mmolL": 6.05
+        },
+        {
+          "t_min": 1305,
+          "value_mmolL": 5.97
+        },
+        {
+          "t_min": 1320,
+          "value_mmolL": 5.56
+        },
+        {
+          "t_min": 1335,
+          "value_mmolL": 5.65
+        },
+        {
+          "t_min": 1350,
+          "value_mmolL": 6.24
+        },
+        {
+          "t_min": 1365,
+          "value_mmolL": 6.41
+        },
+        {
+          "t_min": 1380,
+          "value_mmolL": 5.83
+        },
+        {
+          "t_min": 1395,
+          "value_mmolL": 5.05
+        },
+        {
+          "t_min": 1410,
+          "value_mmolL": 5.05
+        },
+        {
+          "t_min": 1425,
+          "value_mmolL": 5.79
+        }
+      ],
+      "meals": [
+        {
+          "clock_min": 788,
+          "carbs_g": 81.0,
+          "label": "lunch"
+        },
+        {
+          "clock_min": 1182,
+          "carbs_g": 61.0,
+          "label": "dinner"
+        }
+      ]
+    },
+    {
+      "date": "2020-08-18",
+      "cgm": [
+        {
+          "t_min": 0,
+          "value_mmolL": 5.91
+        },
+        {
+          "t_min": 15,
+          "value_mmolL": 5.4
+        },
+        {
+          "t_min": 30,
+          "value_mmolL": 4.66
+        },
+        {
+          "t_min": 45,
+          "value_mmolL": 3.74
+        },
+        {
+          "t_min": 60,
+          "value_mmolL": 3.27
+        },
+        {
+          "t_min": 75,
+          "value_mmolL": 3.2
+        },
+        {
+          "t_min": 90,
+          "value_mmolL": 3.72
+        },
+        {
+          "t_min": 105,
+          "value_mmolL": 4.46
+        },
+        {
+          "t_min": 120,
+          "value_mmolL": 4.69
+        },
+        {
+          "t_min": 135,
+          "value_mmolL": 4.15
+        },
+        {
+          "t_min": 150,
+          "value_mmolL": 3.1
+        },
+        {
+          "t_min": 165,
+          "value_mmolL": 2.22
+        },
+        {
+          "t_min": 180,
+          "value_mmolL": 2.22
+        },
+        {
+          "t_min": 195,
+          "value_mmolL": 2.22
+        },
+        {
+          "t_min": 210,
+          "value_mmolL": 2.23
+        },
+        {
+          "t_min": 225,
+          "value_mmolL": 2.43
+        },
+        {
+          "t_min": 240,
+          "value_mmolL": 3.87
+        },
+        {
+          "t_min": 255,
+          "value_mmolL": 4.42
+        },
+        {
+          "t_min": 270,
+          "value_mmolL": 4.07
+        },
+        {
+          "t_min": 285,
+          "value_mmolL": 3.44
+        },
+        {
+          "t_min": 300,
+          "value_mmolL": 3.42
+        },
+        {
+          "t_min": 315,
+          "value_mmolL": 3.94
+        },
+        {
+          "t_min": 330,
+          "value_mmolL": 4.7
+        },
+        {
+          "t_min": 345,
+          "value_mmolL": 5.22
+        },
+        {
+          "t_min": 360,
+          "value_mmolL": 5.23
+        },
+        {
+          "t_min": 375,
+          "value_mmolL": 5.34
+        },
+        {
+          "t_min": 390,
+          "value_mmolL": 5.49
+        },
+        {
+          "t_min": 405,
+          "value_mmolL": 5.39
+        },
+        {
+          "t_min": 420,
+          "value_mmolL": 5.34
+        },
+        {
+          "t_min": 435,
+          "value_mmolL": 5.47
+        },
+        {
+          "t_min": 450,
+          "value_mmolL": 4.95
+        },
+        {
+          "t_min": 465,
+          "value_mmolL": 4.25
+        },
+        {
+          "t_min": 480,
+          "value_mmolL": 4.7
+        },
+        {
+          "t_min": 495,
+          "value_mmolL": 5.9
+        },
+        {
+          "t_min": 510,
+          "value_mmolL": 6.0
+        },
+        {
+          "t_min": 525,
+          "value_mmolL": 6.06
+        },
+        {
+          "t_min": 540,
+          "value_mmolL": 6.85
+        },
+        {
+          "t_min": 555,
+          "value_mmolL": 7.04
+        },
+        {
+          "t_min": 570,
+          "value_mmolL": 5.91
+        },
+        {
+          "t_min": 585,
+          "value_mmolL": 4.58
+        },
+        {
+          "t_min": 600,
+          "value_mmolL": 4.18
+        },
+        {
+          "t_min": 615,
+          "value_mmolL": 5.3
+        },
+        {
+          "t_min": 630,
+          "value_mmolL": 7.17
+        },
+        {
+          "t_min": 645,
+          "value_mmolL": 7.21
+        },
+        {
+          "t_min": 660,
+          "value_mmolL": 7.16
+        },
+        {
+          "t_min": 675,
+          "value_mmolL": 8.7
+        },
+        {
+          "t_min": 690,
+          "value_mmolL": 10.78
+        },
+        {
+          "t_min": 705,
+          "value_mmolL": 12.39
+        },
+        {
+          "t_min": 720,
+          "value_mmolL": 13.06
+        },
+        {
+          "t_min": 735,
+          "value_mmolL": 11.4
+        },
+        {
+          "t_min": 750,
+          "value_mmolL": 8.3
+        },
+        {
+          "t_min": 765,
+          "value_mmolL": 7.08
+        },
+        {
+          "t_min": 780,
+          "value_mmolL": 8.14
+        },
+        {
+          "t_min": 795,
+          "value_mmolL": 6.82
+        },
+        {
+          "t_min": 810,
+          "value_mmolL": 5.06
+        },
+        {
+          "t_min": 825,
+          "value_mmolL": 5.17
+        },
+        {
+          "t_min": 840,
+          "value_mmolL": 5.17
+        },
+        {
+          "t_min": 855,
+          "value_mmolL": 4.38
+        },
+        {
+          "t_min": 870,
+          "value_mmolL": 4.26
+        },
+        {
+          "t_min": 885,
+          "value_mmolL": 4.86
+        },
+        {
+          "t_min": 900,
+          "value_mmolL": 5.3
+        },
+        {
+          "t_min": 915,
+          "value_mmolL": 5.64
+        },
+        {
+          "t_min": 930,
+          "value_mmolL": 6.89
+        },
+        {
+          "t_min": 945,
+          "value_mmolL": 7.62
+        },
+        {
+          "t_min": 960,
+          "value_mmolL": 6.94
+        },
+        {
+          "t_min": 975,
+          "value_mmolL": 6.12
+        },
+        {
+          "t_min": 990,
+          "value_mmolL": 5.48
+        },
+        {
+          "t_min": 1005,
+          "value_mmolL": 5.21
+        },
+        {
+          "t_min": 1020,
+          "value_mmolL": 5.06
+        },
+        {
+          "t_min": 1035,
+          "value_mmolL": 5.05
+        },
+        {
+          "t_min": 1050,
+          "value_mmolL": 4.96
+        },
+        {
+          "t_min": 1065,
+          "value_mmolL": 4.46
+        },
+        {
+          "t_min": 1080,
+          "value_mmolL": 4.73
+        },
+        {
+          "t_min": 1095,
+          "value_mmolL": 5.61
+        },
+        {
+          "t_min": 1110,
+          "value_mmolL": 5.63
+        },
+        {
+          "t_min": 1125,
+          "value_mmolL": 5.09
+        },
+        {
+          "t_min": 1140,
+          "value_mmolL": 4.71
+        },
+        {
+          "t_min": 1155,
+          "value_mmolL": 4.56
+        },
+        {
+          "t_min": 1170,
+          "value_mmolL": 4.57
+        },
+        {
+          "t_min": 1185,
+          "value_mmolL": 4.8
+        },
+        {
+          "t_min": 1200,
+          "value_mmolL": 5.14
+        },
+        {
+          "t_min": 1215,
+          "value_mmolL": 5.51
+        },
+        {
+          "t_min": 1230,
+          "value_mmolL": 5.72
+        },
+        {
+          "t_min": 1245,
+          "value_mmolL": 5.73
+        },
+        {
+          "t_min": 1260,
+          "value_mmolL": 5.83
+        },
+        {
+          "t_min": 1275,
+          "value_mmolL": 6.69
+        },
+        {
+          "t_min": 1290,
+          "value_mmolL": 7.85
+        },
+        {
+          "t_min": 1305,
+          "value_mmolL": 8.04
+        },
+        {
+          "t_min": 1320,
+          "value_mmolL": 7.9
+        },
+        {
+          "t_min": 1335,
+          "value_mmolL": 7.99
+        },
+        {
+          "t_min": 1350,
+          "value_mmolL": 7.87
+        },
+        {
+          "t_min": 1365,
+          "value_mmolL": 7.65
+        },
+        {
+          "t_min": 1380,
+          "value_mmolL": 7.44
+        },
+        {
+          "t_min": 1395,
+          "value_mmolL": 7.3
+        },
+        {
+          "t_min": 1410,
+          "value_mmolL": 6.86
+        },
+        {
+          "t_min": 1425,
+          "value_mmolL": 6.43
+        }
+      ],
+      "meals": [
+        {
+          "clock_min": 591,
+          "carbs_g": 66.0,
+          "label": "breakfast"
+        },
+        {
+          "clock_min": 808,
+          "carbs_g": 92.0,
+          "label": "lunch"
+        },
+        {
+          "clock_min": 1195,
+          "carbs_g": 16.0,
+          "label": "dinner"
+        },
+        {
+          "clock_min": 1295,
+          "carbs_g": 25.0,
+          "label": "snack"
+        }
+      ]
+    },
+    {
+      "date": "2020-08-19",
+      "cgm": [
+        {
+          "t_min": 0,
+          "value_mmolL": 6.26
+        },
+        {
+          "t_min": 15,
+          "value_mmolL": 5.91
+        },
+        {
+          "t_min": 30,
+          "value_mmolL": 5.5
+        },
+        {
+          "t_min": 45,
+          "value_mmolL": 5.46
+        },
+        {
+          "t_min": 60,
+          "value_mmolL": 5.76
+        },
+        {
+          "t_min": 75,
+          "value_mmolL": 6.37
+        },
+        {
+          "t_min": 90,
+          "value_mmolL": 6.84
+        },
+        {
+          "t_min": 105,
+          "value_mmolL": 6.93
+        },
+        {
+          "t_min": 120,
+          "value_mmolL": 6.74
+        },
+        {
+          "t_min": 135,
+          "value_mmolL": 6.19
+        },
+        {
+          "t_min": 150,
+          "value_mmolL": 5.64
+        },
+        {
+          "t_min": 165,
+          "value_mmolL": 5.26
+        },
+        {
+          "t_min": 180,
+          "value_mmolL": 5.05
+        },
+        {
+          "t_min": 195,
+          "value_mmolL": 4.95
+        },
+        {
+          "t_min": 210,
+          "value_mmolL": 5.08
+        },
+        {
+          "t_min": 225,
+          "value_mmolL": 5.47
+        },
+        {
+          "t_min": 240,
+          "value_mmolL": 5.83
+        },
+        {
+          "t_min": 255,
+          "value_mmolL": 5.73
+        },
+        {
+          "t_min": 270,
+          "value_mmolL": 4.92
+        },
+        {
+          "t_min": 285,
+          "value_mmolL": 3.76
+        },
+        {
+          "t_min": 300,
+          "value_mmolL": 3.67
+        },
+        {
+          "t_min": 315,
+          "value_mmolL": 5.26
+        },
+        {
+          "t_min": 330,
+          "value_mmolL": 5.7
+        },
+        {
+          "t_min": 345,
+          "value_mmolL": 5.39
+        },
+        {
+          "t_min": 360,
+          "value_mmolL": 5.34
+        },
+        {
+          "t_min": 375,
+          "value_mmolL": 5.47
+        },
+        {
+          "t_min": 390,
+          "value_mmolL": 5.83
+        },
+        {
+          "t_min": 405,
+          "value_mmolL": 5.76
+        },
+        {
+          "t_min": 420,
+          "value_mmolL": 5.53
+        },
+        {
+          "t_min": 435,
+          "value_mmolL": 5.9
+        },
+        {
+          "t_min": 450,
+          "value_mmolL": 6.11
+        },
+        {
+          "t_min": 465,
+          "value_mmolL": 6.11
+        },
+        {
+          "t_min": 480,
+          "value_mmolL": 6.12
+        },
+        {
+          "t_min": 495,
+          "value_mmolL": 6.28
+        },
+        {
+          "t_min": 510,
+          "value_mmolL": 6.34
+        },
+        {
+          "t_min": 525,
+          "value_mmolL": 6.46
+        },
+        {
+          "t_min": 540,
+          "value_mmolL": 6.7
+        },
+        {
+          "t_min": 555,
+          "value_mmolL": 6.41
+        },
+        {
+          "t_min": 570,
+          "value_mmolL": 6.0
+        },
+        {
+          "t_min": 585,
+          "value_mmolL": 6.07
+        },
+        {
+          "t_min": 600,
+          "value_mmolL": 6.28
+        },
+        {
+          "t_min": 615,
+          "value_mmolL": 6.33
+        },
+        {
+          "t_min": 630,
+          "value_mmolL": 6.34
+        },
+        {
+          "t_min": 645,
+          "value_mmolL": 6.45
+        },
+        {
+          "t_min": 660,
+          "value_mmolL": 7.47
+        },
+        {
+          "t_min": 675,
+          "value_mmolL": 9.52
+        },
+        {
+          "t_min": 690,
+          "value_mmolL": 10.49
+        },
+        {
+          "t_min": 705,
+          "value_mmolL": 9.43
+        },
+        {
+          "t_min": 720,
+          "value_mmolL": 8.44
+        },
+        {
+          "t_min": 735,
+          "value_mmolL": 8.31
+        },
+        {
+          "t_min": 750,
+          "value_mmolL": 8.05
+        },
+        {
+          "t_min": 765,
+          "value_mmolL": 7.95
+        },
+        {
+          "t_min": 780,
+          "value_mmolL": 8.07
+        },
+        {
+          "t_min": 795,
+          "value_mmolL": 8.34
+        },
+        {
+          "t_min": 810,
+          "value_mmolL": 8.32
+        },
+        {
+          "t_min": 825,
+          "value_mmolL": 7.29
+        },
+        {
+          "t_min": 840,
+          "value_mmolL": 5.83
+        },
+        {
+          "t_min": 855,
+          "value_mmolL": 4.93
+        },
+        {
+          "t_min": 870,
+          "value_mmolL": 4.67
+        },
+        {
+          "t_min": 885,
+          "value_mmolL": 4.72
+        },
+        {
+          "t_min": 900,
+          "value_mmolL": 4.65
+        },
+        {
+          "t_min": 915,
+          "value_mmolL": 4.39
+        },
+        {
+          "t_min": 930,
+          "value_mmolL": 4.34
+        },
+        {
+          "t_min": 945,
+          "value_mmolL": 4.51
+        },
+        {
+          "t_min": 960,
+          "value_mmolL": 4.73
+        },
+        {
+          "t_min": 975,
+          "value_mmolL": 4.83
+        },
+        {
+          "t_min": 990,
+          "value_mmolL": 4.77
+        },
+        {
+          "t_min": 1005,
+          "value_mmolL": 4.73
+        },
+        {
+          "t_min": 1020,
+          "value_mmolL": 4.9
+        },
+        {
+          "t_min": 1035,
+          "value_mmolL": 5.06
+        },
+        {
+          "t_min": 1050,
+          "value_mmolL": 5.17
+        },
+        {
+          "t_min": 1065,
+          "value_mmolL": 5.21
+        },
+        {
+          "t_min": 1080,
+          "value_mmolL": 5.11
+        },
+        {
+          "t_min": 1095,
+          "value_mmolL": 5.13
+        },
+        {
+          "t_min": 1110,
+          "value_mmolL": 5.37
+        },
+        {
+          "t_min": 1125,
+          "value_mmolL": 5.91
+        },
+        {
+          "t_min": 1140,
+          "value_mmolL": 6.2
+        },
+        {
+          "t_min": 1155,
+          "value_mmolL": 5.91
+        },
+        {
+          "t_min": 1170,
+          "value_mmolL": 5.51
+        },
+        {
+          "t_min": 1185,
+          "value_mmolL": 5.78
+        },
+        {
+          "t_min": 1200,
+          "value_mmolL": 6.59
+        },
+        {
+          "t_min": 1215,
+          "value_mmolL": 7.11
+        },
+        {
+          "t_min": 1230,
+          "value_mmolL": 7.09
+        },
+        {
+          "t_min": 1245,
+          "value_mmolL": 6.76
+        },
+        {
+          "t_min": 1260,
+          "value_mmolL": 6.42
+        },
+        {
+          "t_min": 1275,
+          "value_mmolL": 6.02
+        },
+        {
+          "t_min": 1290,
+          "value_mmolL": 5.53
+        },
+        {
+          "t_min": 1305,
+          "value_mmolL": 5.23
+        },
+        {
+          "t_min": 1320,
+          "value_mmolL": 5.27
+        },
+        {
+          "t_min": 1335,
+          "value_mmolL": 5.23
+        },
+        {
+          "t_min": 1350,
+          "value_mmolL": 5.35
+        },
+        {
+          "t_min": 1365,
+          "value_mmolL": 5.61
+        },
+        {
+          "t_min": 1380,
+          "value_mmolL": 6.48
+        },
+        {
+          "t_min": 1395,
+          "value_mmolL": 7.83
+        },
+        {
+          "t_min": 1410,
+          "value_mmolL": 8.44
+        },
+        {
+          "t_min": 1425,
+          "value_mmolL": 7.59
+        }
+      ],
+      "meals": [
+        {
+          "clock_min": 590,
+          "carbs_g": 66.0,
+          "label": "breakfast"
+        },
+        {
+          "clock_min": 802,
+          "carbs_g": 16.0,
+          "label": "lunch"
+        },
+        {
+          "clock_min": 1099,
+          "carbs_g": 33.0,
+          "label": "dinner"
+        },
+        {
+          "clock_min": 1295,
+          "carbs_g": 36.0,
+          "label": "snack"
+        }
+      ]
+    }
+  ]
+}

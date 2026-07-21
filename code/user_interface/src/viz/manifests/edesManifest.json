@@ -1,0 +1,138 @@
+{
+  "version": "1",
+  "outputs": [
+    {
+      "termCode": "HDT-EDES-PLASMA-GLUCOSE",
+      "displayName": "Plasma Glucose",
+      "displayType": "timeseries",
+      "unit": "mmol/L",
+      "color": "#22c55e",
+      "priority": 1,
+      "normalizeMax": 12,
+      "thresholdWarn": 7.8,
+      "thresholdDanger": 11.1,
+      "loincCode": "14749-6",
+      "yDomain": [3, "auto"],
+      "referenceAreas": [
+        { "y1": 3.9, "y2": 7.8,  "label": "Normal", "fill": "rgba(34,197,94,0.05)" },
+        { "y1": 7.8, "y2": 11.1, "label": "IGT",    "fill": "rgba(251,191,36,0.06)" }
+      ],
+      "referenceLines": [
+        { "y": 7.8,  "color": "#fbbf24", "label": "IGT" },
+        { "y": 11.1, "color": "#f87171", "label": "T2D" }
+      ]
+    },
+    {
+      "termCode": "HDT-EDES-PLASMA-INSULIN",
+      "displayName": "Plasma Insulin",
+      "displayType": "timeseries",
+      "unit": "mU/L",
+      "color": "#818cf8",
+      "priority": 2,
+      "normalizeMax": 100,
+      "loincCode": "20448-7",
+      "yDomain": ["auto", "auto"],
+      "referenceAreas": [],
+      "referenceLines": []
+    },
+    {
+      "termCode": "HDT-EDES-GUT-GLUCOSE",
+      "displayName": "Gut Glucose Absorption",
+      "displayType": "timeseries",
+      "unit": "mg",
+      "color": "#f97316",
+      "priority": 3,
+      "normalizeMax": 3000,
+      "yDomain": [0, "auto"],
+      "referenceAreas": [],
+      "referenceLines": []
+    },
+    {
+      "termCode": "HDT-EDES-INTERSTITIUM-INSULIN",
+      "displayName": "Interstitial Insulin",
+      "displayType": "timeseries",
+      "unit": "mU/L",
+      "color": "#2dd4bf",
+      "priority": 4,
+      "normalizeMax": 12,
+      "yDomain": [0, "auto"],
+      "referenceAreas": [],
+      "referenceLines": []
+    },
+    {
+      "termCode": "HDT-EDES-FIT-PARAMS",
+      "displayName": "Model Fit Parameters",
+      "displayType": "metric_set",
+      "unit": "",
+      "priority": 9,
+      "metrics": [
+        { "key": "k1",      "label": "k1 (gut absorption)",    "unit": "min⁻¹", "decimals": 4 },
+        { "key": "k5",      "label": "k5 (insulin secretion)", "unit": "min⁻¹", "decimals": 4 },
+        { "key": "k6",      "label": "k6 (insulin clearance)", "unit": "min⁻¹", "decimals": 4 },
+        { "key": "k8",      "label": "k8 (insulin action)",    "unit": "min⁻¹", "decimals": 4 },
+        { "key": "sigma_g", "label": "σ_g (glucose noise)",    "unit": "",      "decimals": 4 },
+        { "key": "sigma_i", "label": "σ_i (insulin noise)",    "unit": "",      "decimals": 4 }
+      ]
+    }
+  ],
+  "organMarkers": [
+    {
+      "termCode": "HDT-EDES-GUT-GLUCOSE",
+      "svgKey": "digestive",
+      "organGroupId": "Small Intestine",
+      "labelPos": { "x": 80, "y": 48 },
+      "labelSide": "right",
+      "snomedOrganCode": "30848002",
+      "description": "Gastric emptying & intestinal absorption"
+    },
+    {
+      "termCode": "HDT-EDES-PLASMA-GLUCOSE",
+      "svgKey": "digestive",
+      "organGroupId": "Liver & Gallbladder",
+      "labelPos": { "x": 20, "y": 28 },
+      "labelSide": "left",
+      "snomedOrganCode": "10200004",
+      "description": "Systemic glucose regulation via liver & kidneys"
+    },
+    {
+      "termCode": "HDT-EDES-PLASMA-INSULIN",
+      "svgKey": "endocrine",
+      "organGroupId": "Pancreas",
+      "labelPos": { "x": 80, "y": 32 },
+      "labelSide": "right",
+      "snomedOrganCode": "51185008",
+      "description": "Insulin secretion & hepatic clearance from pancreas"
+    },
+    {
+      "termCode": "HDT-EDES-INTERSTITIUM-INSULIN",
+      "svgKey": "endocrine",
+      "organGroupId": "Kidneys",
+      "labelPos": { "x": 20, "y": 44 },
+      "labelSide": "left",
+      "snomedOrganCode": "64033007",
+      "description": "Peripheral insulin distribution to muscle & adipose"
+    },
+    {
+      "termCode": "HDT-EDES-FIT-PARAMS",
+      "svgKey": "digestive",
+      "organGroupId": "Small Intestine",
+      "labelPos": { "x": 80, "y": 60 },
+      "labelSide": "right",
+      "snomedOrganCode": "30848002",
+      "description": "Gut absorption rate (k1)",
+      "valueKey": "k1",
+      "normalizeMax": 0.1
+    },
+    {
+      "termCode": "HDT-EDES-FIT-PARAMS",
+      "svgKey": "endocrine",
+      "organGroupId": "Pancreas",
+      "labelPos": { "x": 80, "y": 45 },
+      "labelSide": "right",
+      "snomedOrganCode": "51185008",
+      "description": "Insulin secretion rate (k5)",
+      "valueKey": "k5",
+      "normalizeMax": 0.15
+    }
+  ]
+}

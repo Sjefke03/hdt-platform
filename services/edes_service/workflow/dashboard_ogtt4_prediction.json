@@ -1,0 +1,58 @@
+{
+  "service_id": "edes-ogtt4-prediction",
+  "name": "EDES OGTT4 — Meal Prediction",
+  "description": "OGTT4 prediction: one input panel combining the meal scenario and coefficient exploration drives a single forecast on the latest fitted OGTT4 parameters; replay the post-meal glucose/insulin response across charts and body maps.",
+  "widgets": [
+    { "title": "Run a Meal Scenario", "component_key": "ScenarioRunnerPanel", "layout_config": {"x":0,"y":0,"w":5,"h":9}, "display_config": {"defaults":{"HDT-EDES-MEAL-DOSE":75,"29463-7":75}}, "bindings": [] },
+    { "title": "Cases", "component_key": "RunBrowserPanel", "layout_config": {"x":5,"y":0,"w":3,"h":9}, "display_config": {}, "bindings": [] },
+    {
+      "title": "Predicted Plasma Glucose", "component_key": "TimeSeriesPanel", "layout_config": {"x":8,"y":0,"w":4,"h":5},
+      "display_config": { "color":"#22c55e","yDomain":[3,"auto"],"normalizeMax":12,"thresholdWarn":7.8,"thresholdDanger":11.1,"referenceLines":[{"y":7.8,"color":"#fbbf24","label":"IGT"},{"y":11.1,"color":"#f87171","label":"T2D"}] },
+      "bindings": [{"term_code":"HDT-EDES-PLASMA-GLUCOSE","term_system":"HDT-EDES"}]
+    },
+    {
+      "title": "Predicted Plasma Insulin", "component_key": "TimeSeriesPanel", "layout_config": {"x":8,"y":5,"w":4,"h":4},
+      "display_config": { "color":"#818cf8","normalizeMax":100 },
+      "bindings": [{"term_code":"HDT-EDES-PLASMA-INSULIN","term_system":"HDT-EDES"}]
+    },
+    { "title": "Replay", "component_key": "PlaybackPanel", "layout_config": {"x":0,"y":9,"w":12,"h":2}, "display_config": {}, "bindings": [] },
+    {
+      "title": "Body Map: Digestive",
+      "component_key": "BodyMapLayer",
+      "layout_config": {"x":0,"y":11,"w":4,"h":6},
+      "display_config": { "svgKey": "digestive", "organMarkers": [
+        {"termCode":"HDT-EDES-GUT-GLUCOSE","organGroupId":"small-intestine","labelPos":{"x":80,"y":48},"labelSide":"right","normalizeMax":3000,"color":"#f97316","label":"Gut Glucose"},
+        {"termCode":"HDT-EDES-PLASMA-GLUCOSE","organGroupId":"liver","labelPos":{"x":20,"y":28},"labelSide":"left","normalizeMax":12,"color":"#22c55e","label":"Plasma Glucose"}
+      ] },
+      "bindings": [{"term_code":"HDT-EDES-GUT-GLUCOSE","term_system":"HDT-EDES"},{"term_code":"HDT-EDES-PLASMA-GLUCOSE","term_system":"HDT-EDES"}],
+      "rules": [
+        {"source_term_code":"HDT-EDES-PLASMA-GLUCOSE","source_term_system":"HDT-EDES","target_term_code":"HDT-ANATOMY-LIVER","condition":{"op":">=","value":11.1},"visual_state":{"glow":"red"},"priority":0},
+        {"source_term_code":"HDT-EDES-PLASMA-GLUCOSE","source_term_system":"HDT-EDES","target_term_code":"HDT-ANATOMY-LIVER","condition":{"op":">=","value":7.8},"visual_state":{"glow":"amber"},"priority":1}
+      ]
+    },
+    {
+      "title": "Body Map: Endocrine",
+      "component_key": "BodyMapLayer",
+      "layout_config": {"x":4,"y":11,"w":4,"h":6},
+      "display_config": { "svgKey": "endocrine", "organMarkers": [
+        {"termCode":"HDT-EDES-PLASMA-INSULIN","organGroupId":"pancreas","labelPos":{"x":80,"y":32},"labelSide":"right","normalizeMax":100,"color":"#818cf8","label":"Plasma Insulin"},
+        {"termCode":"HDT-EDES-INTERSTITIUM-INSULIN","organGroupId":"kidneys","labelPos":{"x":20,"y":44},"labelSide":"left","normalizeMax":12,"color":"#2dd4bf","label":"ISF Insulin"}
+      ] },
+      "bindings": [{"term_code":"HDT-EDES-PLASMA-INSULIN","term_system":"HDT-EDES"},{"term_code":"HDT-EDES-INTERSTITIUM-INSULIN","term_system":"HDT-EDES"}],
+      "rules": [
+        {"source_term_code":"HDT-EDES-PLASMA-GLUCOSE","source_term_system":"HDT-EDES","target_term_code":"HDT-ANATOMY-PANCREAS","condition":{"op":">=","value":11.1},"visual_state":{"glow":"red"},"priority":0},
+        {"source_term_code":"HDT-EDES-PLASMA-GLUCOSE","source_term_system":"HDT-EDES","target_term_code":"HDT-ANATOMY-PANCREAS","condition":{"op":">=","value":7.8},"visual_state":{"glow":"amber"},"priority":1}
+      ]
+    },
+    {
+      "title": "Gut Glucose Absorption", "component_key": "TimeSeriesPanel", "layout_config": {"x":8,"y":11,"w":4,"h":3},
+      "display_config": { "color":"#f97316","yDomain":[0,"auto"],"normalizeMax":3000 },
+      "bindings": [{"term_code":"HDT-EDES-GUT-GLUCOSE","term_system":"HDT-EDES"}]
+    },
+    {
+      "title": "Interstitial Insulin", "component_key": "TimeSeriesPanel", "layout_config": {"x":8,"y":14,"w":4,"h":3},
+      "display_config": { "color":"#2dd4bf","yDomain":[0,"auto"],"normalizeMax":12 },
+      "bindings": [{"term_code":"HDT-EDES-INTERSTITIUM-INSULIN","term_system":"HDT-EDES"}]
+    }
+  ]
+}

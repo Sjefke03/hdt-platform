@@ -1,0 +1,47 @@
+[
+  {
+    "user_id": "user-002",
+    "dataset": "CGMacros",
+    "subject": 3,
+    "a1c_pct": 6.5,
+    "calibration_meal": "breakfast",
+    "calibration_date": "2020-03-19",
+    "weight_kg": 71.2
+  },
+  {
+    "user_id": "user-003",
+    "dataset": "CGMacros",
+    "subject": 5,
+    "a1c_pct": 6.6,
+    "calibration_meal": "breakfast",
+    "calibration_date": "2020-08-18",
+    "weight_kg": 78.0
+  },
+  {
+    "user_id": "user-004",
+    "dataset": "CGMacros",
+    "subject": 12,
+    "a1c_pct": 7.1,
+    "calibration_meal": "lunch",
+    "calibration_date": "2023-03-01",
+    "weight_kg": 93.0
+  },
+  {
+    "user_id": "user-005",
+    "dataset": "CGMacros",
+    "subject": 14,
+    "a1c_pct": 7.1,
+    "calibration_meal": "dinner",
+    "calibration_date": "2023-05-17",
+    "weight_kg": 82.5
+  },
+  {
+    "user_id": "user-006",
+    "dataset": "CGMacros",
+    "subject": 28,
+    "a1c_pct": 7.0,
+    "calibration_meal": "breakfast",
+    "calibration_date": "2023-12-04",
+    "weight_kg": 92.9
+  }
+]

@@ -1,0 +1,581 @@
+% Column setup
+% \documentclass[twocolumn]{article}
+\documentclass[]{article}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{pagecolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage{mathtools}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{soul}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{eso-pic}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}   % For professional looking tables
+\usepackage{tabularx}   % For flexible column widths
+\usepackage{ragged2e}   % For text alignment
+\usepackage{xltabular}  % <--- REPLACES tabularx for multi-page tables
+
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+
+\hypersetup{
+    colorlinks=false,
+    pdfborderstyle={/S/U/W 1},
+    urlbordercolor=blue
+}
+
+\lstset{
+    language=,
+    basicstyle=\ttfamily\small,      % Typewriter font for code
+    stringstyle=\color{purple!80!black}, % Style for strings
+    breaklines=true,                  % Auto-wrap lines
+    frame=single,                     % Frame around code
+    numberstyle=\tiny\color{gray},    % Style for line numbers
+    xleftmargin=15pt,                 % Left margin
+    showstringspaces=false            
+}
+
+\title{Human Digital Twins - Preparation Phase}
+\author{
+\quad Stef Spooren (1658743)
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+% Digital twins and self \cite{schwartz_digital_2020}
+% Implementation and efficiency of diabetes ML models in healthcare \cite{bai_federated_2026}.
+% Another study on increasing landscape in metabolic digital twins \cite{caceres-gutierrez_architecture_2025}
+
+\section{Introduction}
+\label{sec:introduction}
+This report covers the research necessary to find the final research question for a digital twin for the human body master thesis. It will go over the various aspects of digital twins and existing research. Given the background knowledge some field research was done to identify current struggles of digital twin systems and where a research contribution has the most impact. \\
+
+The final project goal is to create or facilitate a human digital twin. A digital twin is a virtual representation of a physical object or system that spans its life-cycle, is updated from real-time data, and uses simulation, machine learning and reasoning to help decision-making. A human digital twin is a digital twin of a human being. High-fidelity human digital twins could be used in healthcare to simulate and predict patient outcomes, personalize treatment plans, and improve overall patient care. \\
+
+Especially in the world of metabolic dysfunction there is a big issue. According to The Diabetes Atlas \cite{Home}, diabetes alone accounts for 3.4 million deaths in 2024 and their trends suggest that this number will keep growing. Given that for the large part, adverse effects of diabetes type 1 can be prevented and that diabetes type 2 itself can be completely prevented, it is a very interesting topic. Current standards in care for metabolic disease rely on population averages, which fail to account for the drastic variability in individuals \cite{shamannaOneyearOutcomesDigital2024, joshiDigitalTwinEnabledPersonalized2023}. Research demonstrates that Post-Prandial Glycemic Responses (PPGRs) vary significantly between humans consuming identical meals \cite{jeongEnhancedPostPrandialGlycemic2026}. In the work by Jeong et al. \cite{jeongEnhancedPostPrandialGlycemic2026} there was a significantly improved performance in predicting PPGRs using highly personalized deep learning models. Also using an elaborate and personalized model such as the 'mixed meal model' \cite{odonovanQuantifyingContributionTriglycerides2022} you can make much stronger predictions on the current and future state of your metabolic system. \\
+
+This defines a suitable bridge for personalized digital twins to cover, as it could provide a much faster feedback loop from data to advice. Checking up with a doctor is something you want to prevent, so getting a single measurement and getting advice is often not sufficient. Your doctor only has access to his own or shared measurements, whereas the span between measurements is uncertain. Doctors rely on your words and bundle it with fairly generic advice where they see fit. However, in the modern age, your electronic devices have a plethora of ways to collect lifestyle data: workout, sleep, food, heart rate, oxygen and sugar trackers, you name it. These are often non-intrusive and can gather significant amounts of data. Using this data you can establish a health baseline, which may tell you just as much as a visit to a doctor, but with the guarantee that it is entirely specific to your person and it can be gathered on demand, given that you have a digital twin model and system. \\
+
+The above is why human digital twins are a likely next step in innovation, and why this report uses the metabolic dysfunction perspective as a main view.  \\
+
+Also, whereas the above mentions a very specific digital twin use case, it is also the case that digital twin models are required, before you can actually build a digital twin. What is the model worth if it cannot handle the data that is provided, and is a model accurate enough if it can take only a small amount of data features? Since the body is a vast interconnected system, any data feature is likely correlated with many others. As an example, we can see that old insulin resistance tests were only able to capture whether you have a problem at this point in time, but in the case of the mixed meal model \cite{odonovanQuantifyingContributionTriglycerides2022}, by also looking at triglycerides, you can make a much stronger prediction into the future of your metabolic system. This is also why expanding models with new data features is such an important part of digital twins, because the digital twin use cases are bottle-necked by the amount of data features we can fuel it with.
+
+\subsection{Digital twin definitions}
+Firstly there are many definitions of digital twins, it is important to clear up the usage of these terms in the report. The definition will be given as defined by EDITH \cite{edithEdithRoadmap2025} and National Academies \cite{committeeonfoundationalresearchgapsandfuturedirectionsfordigitaltwinsFoundationalResearchGaps2024}. \textbf{A digital twin} is a virtual representation of a physical system, where the virtual representation can control the physical system. \textbf{A digital shadow }is a virtual representation of a physical system without the ability to control the physical system. Therefore, 'digital twins' that provide only advice by visualization are digital shadows. However, in the healthcare setting it is not possible or not wishful to have a digital system control the physical (human) system, in this case a digital shadow is rather called a \textbf{human-in-the-loop digital twin}. An important characteristic is that this human-in-the-loop digital twin becomes autonomous with human decision as a final control mechanism. A digital twin system is comprised of a virtual representation, this is the model or program that represents the physical counterpart. A \textbf{virtual human twin} (VHT), also referred to as digital human twin, is referred to as a virtual representation of the human body. This only includes the component that acts as the model of a human system. Therefore, this does not refer to the entirety of the system, that is the human digital twin or the human-in-the-loop digital twin. The virtual human twin itself will also be referred to as a model of (part of) the human body. \\
+
+Then there are also various types of digital twin classifications according to EDITH \cite{edithEdithRoadmap2025}. 
+Generic DTs are for model accuracy to the reference population. Population specific DTs are for model accuracy in groups with some central property (means or medians) in the reference population. Subject specific DTs are for model accuracy sufficiently close to each individual for the reference population. Here accuracy is defined as to how close the model represents the entity it is trying to model and/or how accurately it predicts outcomes.
+
+\subsection{Digital twin problems}
+\label{sec:dtproblems}
+In order to define a good problem statement it is important to understand the steps needed, in order to actually build (and deploy) a digital twin. According to the EDITH VHT roadmap \cite{edithEdithRoadmap2025}, the following steps describe the life-cycle of creating a digital twin:
+\begin{itemize}
+    \item Identification of clinical needs: Quantifying limits of current care, finding use cases for the technology.
+    \item Determining causal relationships: Defining inputs (parameters) and outputs (Quantities of Interest).
+    \item Model implementation: The software development process that results in a usable model.
+    \item Pre- and Post-processing tool development: Extracting inputs from data and formatting outputs.
+    \item Model credibility assessment: Verification, Validation, and Uncertainty Quantification (VVUQ).
+    \item Provision of (clinical) access: Make the model available to stakeholders.
+\end{itemize}
+
+When creating a virtual human twin you will then come across many issues. These issues span over all fields related to computer science: information security, data science, development operations and software engineering, but also issues in legal fields and domain specific fields. Below is a summary of all issues found related to the computer science field:
+\begin{enumerate}
+    \item Data gathering and Integration: Collecting comprehensive and high-quality and -intensity data from various sources (e.g. wearables, electronic health records, genomics) and integrating them into a cohesive model is challenging \cite{mosquera-lopezDigitalTwinsArtificial2024}, but also finding biomarker proxies that can explain other biomarkers in various timescales is a challenge \cite{herrgardhMultiscaleDigitalTwin2023}.
+    
+    \item Model Accuracy and Validation: Ensuring that the digital twin accurately represents the physical counterpart and validating its predictions against real-world outcomes is crucial for reliability, model assumptions are often simplified, or parameter estimation methods are not optimal and thus might not be accurate (enough) \cite{herrgardhMultiscaleDigitalTwin2023}. Also keeping models up to date with the latest advancements is a challenge while keeping them available \cite{sharmaIntegrationAIDigital2023}. Even though a model might explain a group of people well, it might not personalize enough to be accurate for everyone on their own \cite{saratkarDigitalTwinPersonalized2025}.
+    
+    \item Computational scaling: Simulating complex biological processes and interactions in real-time requires significant computational resources and advanced algorithms or models, also the data storage required for all measurements of all people is significant \cite{ghattiDigitalTwinsHealthcare2023, sharmaIntegrationAIDigital2023}.
+    
+    \item Field testing: Many digital twin models have been back tested on fixed datasets as proof-of-concept, yet the translation to real world settings has been limited \cite{silvaDigitalTwinsPersonalized2025}.
+    
+    \item Standardization in validation: There is still a gap in standardized testing and validation frameworks \cite{silvaDigitalTwinsPersonalized2025}, however there are initiatives such as EDITH that are trying to move to a standard in Europe \cite{edithEdithRoadmap2025}.
+    
+    \item Interoperability, data fragmentation and standards: Ensuring that the digital twin can seamlessly interact with other healthcare systems and technologies (EHR) is essential for effective integration into existing workflows \cite{silvaDigitalTwinsPersonalized2025, ghattiDigitalTwinsHealthcare2023}. 
+    % Though the future of the european health dataspace EHDS
+    % Many standards exist with some prevalent ones  (e.g. FHIR, LOINC, VHT).
+    
+    \item Communicating results: To create a model or simulation is one thing, but to actually convey its results is another. Digital twin results and choices need to be understandable and intuitive to stakeholders, especially since choices are very sensitive \cite{silvaDigitalTwinsPersonalized2025, ghattiDigitalTwinsHealthcare2023}.
+    
+    \item Ethical considerations: The use of human digital twins raises ethical questions regarding consent, data ownership, and the potential for misuse of sensitive health information. Handling sensitive health data requires strict adherence to privacy regulations and robust security measures to prevent unauthorized access and data breaches \cite{silvaDigitalTwinsPersonalized2025,ghattiDigitalTwinsHealthcare2023, sharmaIntegrationAIDigital2023}.
+    % (e.g. GDPR, HIPAA, EHDS) 
+    
+    \item Health system inequities: Digital twins require data and computing power. These then become prone to inequity since low income nations might not have the means to represent themselves in the new digital twin space, leading to possible model biases \cite{silvaDigitalTwinsPersonalized2025}.
+\end{enumerate}
+
+Using previous research on 'A future proof architecture for human digital twins' \cite{spoorenFutureProofArchitectureHuman2025}, which includes use case analysis for a metabolic digital twin and a proposed software architecture for a digital twin system, and using the above mentioned set of issues, this report will look into various aspects of digital twin development and see where research contribution is best applied.
+
+
+% \section{Research methods}
+% The following research has been achieved using a variety of methods. Among which is searching research databases: Nature.com, PubMed, IEEEXplore and arXiv.
+
+
+% Using AI tools such as ChatGPT \cite{} deep research and Gemini \cite{} deep research a multitude of question reports have been generated as more personalized research questions. Using these generated reports all sources have been analyzed and added to the  stack of potentially useful resources.
+
+
+% \section{Problems}
+
+
+% The issue to cover here is building an accurate model on the basis of the scarce data that is available.
+% There are many models currently made for small parts of the human body and small populations.
+
+
+\section{Research direction: Data}
+\label{sec:datadirection}
+
+Data ingress is a major problem in creating good models for humans. Data is of high importance since we need the data to match our models and for high personalization we need the data to fit a model at all. There are many problems:
+\begin{enumerate}
+    \item Data is sparse in frequency: people don't measure everything all the time. E.g. take a blood test once per year or a CT-scan once per lifetime.
+    \item Data is sparse in features: people don't measure data features because it is difficult or unnecessary. E.g. take a heartbeat or take a genetic analysis.
+    \item Data is highly biased: difficult measurements are almost always done in lab settings which bias toward certain behavior and environment. E.g. people doing lab measurements are mostly seated in controlled environments, often it is not known if the distinction can be made.
+    \item Data is highly personal: The body dynamics of one person are very different from someone else. E.g. the blood circulation of a person missing an artery could be vastly different from another which in turn causes different dynamics for systems dependent on blood flow.
+    \item Data can be noisy: constant measurements are done by more accessible devices but not all of them have same measurement strengths.
+    \item Data is hard to measure or quantify: Some discrete measurements are hard to place on a continuous time scale like other data. E.g. People eat food and it is classified as discrete items instead of precise nutrient measures. 
+    \item Data has many different dimensions: Our bodies are inherently continuous systems, but data measurements are in many different contexts. E.g. sometimes you have 3D-scans, food classifications, exercise classifications, and sometimes continuous measurements.
+    \item Data might not be standardized: some data might not have standardized formats. Many systems provide many names for the same measurement or they might store them in the same way.
+    \item Data needs to be secure and private: sometimes data is not allowed to be shared. 
+\end{enumerate}
+
+The combination of all these different problems makes modeling using data an inherently difficult problem. That is also why we are looking for a model that is able to give cross-sectional information using only simple data or a limited amount of difficult data. This raises a couple of research questions:
+Can we aggregate multi-human data to an average human?    
+Can we put all forms of data in a single continuous timeline?    
+Can we make a system that translates everything to a personalized continuous data timeline?    
+If we only have limited data we can make a limited model, with more data we get higher resolution. Can we make various model settings based on resolution of this data?    
+
+\subsection{Available data}
+\label{sec:data}
+Whereas data ingress is a more continuous process, the available data is also an important factor. There are many datasets with varying depth and precision that currently exist. Using these we can build a strong foundation of a model. Therefore, using existing open datasets and sources it is easy to back test the model that was created. However, this does not account for field testing as the environment from these datasets may vary. 
+\small
+\renewcommand{\arraystretch}{1.5} % Good spacing
+
+% Define the table structure
+% The syntax is \begin{xltabular}{width}{columns}
+\begin{xltabular}{\textwidth}{@{} l l l >{\RaggedRight\arraybackslash}X @{}}
+
+% ---------------------------------------------------------
+% 1. HEADER FOR THE FIRST PAGE
+% ---------------------------------------------------------
+\caption{Comparison of Common, Aggregated, and Crowdsourced Diabetes Datasets} \label{tab:diabetes_datasets} \\
+\toprule
+\textbf{Dataset} & \textbf{Subjects} & \textbf{Duration} & \textbf{Data \& Modalities Included} \\ 
+\midrule
+\endfirsthead
+
+% ---------------------------------------------------------
+% 2. HEADER FOR SUBSEQUENT PAGES (if it breaks)
+% ---------------------------------------------------------
+\multicolumn{4}{c}{\footnotesize\textit{Table \thetable\ continued from previous page}} \\
+\toprule
+\textbf{Dataset} & \textbf{Subjects} & \textbf{Duration} & \textbf{Data \& Modalities Included} \\ 
+\midrule
+\endhead
+
+% ---------------------------------------------------------
+% 3. FOOTER FOR PAGES (except the last one)
+% ---------------------------------------------------------
+\midrule
+\multicolumn{4}{r}{\footnotesize\textit{Continued on next page}} \\
+\endfoot
+
+% ---------------------------------------------------------
+% 4. FOOTER FOR THE FINAL PAGE
+% ---------------------------------------------------------
+\bottomrule
+\multicolumn{4}{l}{\footnotesize\textit{Note: T1D/T2D = Type 1/2 Diabetes; CGM = Continuous Glucose Monitor. Table was generated using Google Gemini}}
+\endlastfoot
+
+% =========================================================
+% BODY CONTENT START
+% =========================================================
+
+% --- CLINICAL TRIALS ---
+\multicolumn{4}{c}{\textbf{\textit{Standard Clinical Research Datasets}}} \\ 
+\midrule
+
+\textbf{OhioT1DM} \cite{marlingOhioT1DMDatasetBlood2020} & 
+12 (T1D) & 
+8 weeks & 
+\textbf{CGM:} 5-min intervals. \newline
+\textbf{Insulin:} Basal \& bolus doses. \newline
+\textbf{Physiological:} HR, GSR, Skin Temp (Empatica E4). \newline
+\textbf{Events:} Self-reported meals, work, stress, exercise. \\ 
+
+\textbf{ShanghaiT1DM} \cite{zhaoChineseDiabetesDatasets2023} & 
+12 (T1D) & 
+14 days & 
+\textbf{CGM:} 15-min intervals (Abbott FreeStyle Libre). \newline
+\textbf{Insulin:} Pump data (Basal/Bolus). \newline
+\textbf{Diet:} Carb intake logs. \newline
+\textbf{Note:} Vital for testing algorithm generalization across devices (Medtronic vs. Abbott). \\
+
+\textbf{ShanghaiT2DM} \cite{zhaoChineseDiabetesDatasets2023} & 
+100 (T2D) & 
+\textasciitilde2 days & 
+\textbf{CGM:} 15-min intervals (Abbott FreeStyle Libre). \newline
+\textbf{Insulin:} Pump data (if applicable) or oral meds. \newline
+\textbf{Diet:} Hospital standard meals. \newline
+\textbf{Note:} One of the few open datasets specifically for Type 2 Diabetes dynamics. \\
+
+\textbf{Hall (Glucotypes)} \cite{hallGlucotypesRevealNew2018} & 
+57 (Mixed) & 
+2--4 weeks & 
+\textbf{Population:} Healthy, Pre-diabetic, \& T2D. \newline
+\textbf{Focus:} Nutrition \& "Glucotypes" (variability). \newline
+\textbf{Diet:} Standardized meals to measure glycemic response. \\ 
+
+\midrule
+
+% --- WEARABLE / MULTIMODAL ---
+\multicolumn{4}{c}{\textbf{\textit{Multimodal \& Wearable Focused}}} \\ 
+\midrule
+
+\textbf{D1NAMO} \cite{abhijeetdeshmukhD1NAMOECGGlucose2023} & 
+\begin{tabular}[t]{@{}l@{}}20 Healthy\\9 T1D\end{tabular} & 
+4 days & 
+\textbf{CGM:} iPro2 Professional. \newline
+\textbf{High-Res Wearables:} Zephyr BioHarness 3 (ECG 250Hz, Breathing Rate, Accelerometer). \newline
+\textbf{Nutrition:} Annotated food photos. \\ 
+
+\midrule
+
+% --- AGGREGATED ---
+\multicolumn{4}{c}{\textbf{\textit{Aggregated Benchmarks \& Big Data}}} \\ 
+\midrule
+
+\textbf{GlucoBench} \cite{sergazinovGlucoBenchCuratedList2024} & 
+Aggregated & 
+Varies & 
+\textbf{Standardized Benchmark:} Aggregates multiple studies into a unified Python-ready format. \newline
+\textbf{Features:} Glucose, Insulin, Carbs, Exercise, Sleep, Stress, HR. \newline
+\textbf{Focus:} SOTA algorithm comparison. \\ 
+
+\textbf{Glucose-ML} \cite{prioleauGlucoseMLCollectionLongitudinal2025} & 
+2,500+ & 
+Years & 
+\textbf{Collection:} Massive aggregation of 10+ datasets (including T1D Exchange). \newline
+\textbf{Scale:} \textasciitilde38 million samples. \newline
+\textbf{Utility:} Foundation Model training. \\
+
+\textbf{DiaData} \cite{beyzacinarDiaDataIntegratedLarge2025} & 
+2,510 & 
+Varies & 
+\textbf{Aggregation:} Combines 15 different diabetes datasets. \newline
+\textbf{Primary Data:} Mostly CGM traces. \newline
+\textbf{Utility:} Large-scale pre-training. \\ 
+
+\midrule
+
+% --- CROWDSOURCED (NEW) ---
+\multicolumn{4}{c}{\textbf{\textit{Crowdsourced \& Real-World Platforms}}} \\ 
+\midrule
+
+\textbf{Open Humans} \cite{OpenHumansExplore} & 
+Thousands & 
+Years & 
+\textbf{Type:} Data donation platform (e.g., "OpenAPS" project). \newline
+\textbf{Data:} Highly heterogeneous. Users upload exports from Dexcom, Fitbit, Apple Watch, and Runkeeper. \newline
+\textbf{Pros/Cons:} Massive longitudinal data (some users have 5+ years) but requires heavy filtering to find users with overlapping sensor types. \\
+
+\textbf{Nightscout} \cite{WelcomeNightscoutNightscout} & 
+Community & 
+Real-time & 
+\textbf{Type:} DIY Cloud Platform (Data Commons). \newline
+\textbf{Data:} Raw API access to CGM (Dexcom/Libre) and Pump treatments (Loop/AndroidAPS). \newline
+\textbf{Utility:} Best source for "in-the-wild" closed-loop system data, often donated by biohackers. \\
+
+\midrule
+
+% --- SIMULATION ---
+\multicolumn{4}{c}{\textbf{\textit{Simulation \& Synthetic}}} \\ 
+\midrule
+
+\textbf{UVA/Padova} \cite{visentinUVAPadovaType2018} & 
+300 (Simulated) & 
+Unlimited & 
+\textbf{Type:} FDA-accepted Metabolic Simulator. \newline
+\textbf{Usage:} Standard for "In-Silico" control trials. \newline
+\textbf{Value:} Safe environment for Reinforcement Learning. \\ 
+
+\end{xltabular}
+\normalsize
+
+\newpage
+
+
+
+\subsection{Generated data}
+As seen in \autoref{tab:diabetes_datasets} under UVA/Padova \cite{visentinUVAPadovaType2018}, it is not uncommon to generate data. In fact generated data is often used as an alternative to real data, as it does not require approval of clinical trials. This is also referred to as in-silico trials. Generating data using generative AI as mentioned by Thangaraj et al. \cite{thangarajCardiovascularCareDigital2024} is also a very promising technique. By using available datasets or embedded AI knowledge as reference point, it is possible to completely generate new datasets, as generative AI models seem to have some understanding of how the body interacts. It is also possible to give generative AI a personality and make it reason on how or why data moves in a certain direction. It will likely not provide completely accurate real life data for edge cases, but it could find more variable measurements than what is available.
+
+
+\section{Research direction: Models}
+Before moving to questions about the models themselves, we need to understand what a 'human model' looks like. Historically the goal was to obtain clearly defined functions that are easily interpretable by us in order to understand something. However, due to increasing amounts of data collection, we are able to construct new types of models based on the data. Often referred to as AI or machine learning models. Particularly in science and physics there is an intersection between statistical learning and differential equations, it is referred to as SciML (scientific machine learning).\\
+
+A recurrent philosophy that appears in existing models is that every target value is a sum of complex functions. This will also be later referred to as the theory of GAMs (generalized additive models)\cite{GAMPredictiveModeling2015}. The additive philosophy also recurs in hybrid models (a combination of physics and data driven models) such as UDEs (universal differential equations)\cite{rackauckasUniversalDifferentialEquations2021}, which use an additive decomposition with the modeled differential equation systems as a ground truth and the addition of a neural network to represent the 'unknown' or unaccounted dynamics.\\
+
+Another additive data-driven model is NAMs (neural additive models)\cite{agarwalNeuralAdditiveModels2021}, which try to fix the black box property of DNNs (deep neural networks) \cite{SUBASI202091} and instead NAMs learn a linear combination of neural networks that each attend to a single input feature. This way any arbitrarily complex function can be learnt, but the contribution to the final feature becomes more apparent. \\
+
+\subsection{Existing models}
+\label{sec:existingmodels}
+After thorough searches in existing digital twin implementations, a considerably vast amount of different models has been identified. As seen in \autoref{fig:cardiovascular models}, in \autoref{fig:dt ml models} and various sources, this section distills all these different models, they are categorized in three major groups: White-box models are used when mechanics are well understood; black-box models are used when we want to use data as ground truth and do not exactly understand the underlying mechanics; hybrid or gray-box models are used when the basis of the mechanics are understood, but we want to use data-driven methods to further increase accuracy. The list can be found below:
+\begin{enumerate}
+    \item Simulation or equation models (white box), these assume all dynamics are known and thus can be inferred from known equations:
+    \begin{enumerate}
+        \item ABMs: Agent based models I.e. discrete event simulations \cite{fachadaAgentBasedModelling}
+        \item PDEs: partial differential equations \cite{blanco3D1D0DComputationalModel, pfallerAutomatedGeneration0D2022, hunterVPHPhysiomeProjectStandards2009}
+        \item ODE: Ordinary Differential Equations \cite{hesterHumModModelingEnvironment2011, odonovanQuantifyingContributionTriglycerides2022}
+        \item 0D: Lumped parameter models \cite{brayPulsePhysiologyEngine2019, blanco3D1D0DComputationalModel}
+        \item EM: Electromechanical simulations \cite{thangarajCardiovascularCareDigital2024}
+        \item CFD: Computational fluid dynamics \cite{thangarajCardiovascularCareDigital2024}
+        \item EP/EPM: Electrophysiology models \cite{thangarajCardiovascularCareDigital2024}
+        \item FEM: Finite element methods (also finite element analysis) \cite{thangarajCardiovascularCareDigital2024, brayPulsePhysiologyEngine2019, alawnehFiniteElementMethods2022}
+        \item EA: electro-anatomical mapping based simulation \cite{thangarajCardiovascularCareDigital2024}
+    \end{enumerate}
+    \item Data-driven models (black box), these assume no dynamics and instead use data to learn the system's dynamics:
+    \begin{enumerate}
+        \item DNN/CNN/RNN/LSTM/Tansformers/GNN: Deep Neural models \cite{asciakDigitalTwinAssisted2025,rudnickaCardiacHealthcareDigital2024, nirupkumarreddypothireddyGenAIpoweredDigitalTwin2024, sharmaPatientSpecificDigitalTwins2025}
+        \item NAM: Neural Additive Models
+        \item VAE/diffusion: Variational autoencoder or diffusion models \cite{thangarajCardiovascularCareDigital2024}
+        \item GAN: Generative adversarial network \cite{thangarajCardiovascularCareDigital2024}
+        \item SSM: Statistical shape model \cite{thangarajCardiovascularCareDigital2024}
+        \item Regression and classification models: Algorithms like random Forest, support vector machines, XGBoost, etc. \cite{erdosQuantifyingPostprandialGlucose2023, rietdijkSurveyMachineLearning2025}
+    \end{enumerate}
+    \item Hybrid models (gray box), these assume most underlying dynamics are known but use data driven models to explain for what is missing:
+    \begin{enumerate}
+        \item PINN / TTN: Physics Informed Neural Networks or Theory Trained Neural Networks \cite{thangarajCardiovascularCareDigital2024}
+        \item UDE: Universal Differential Equations \cite{derooijConditionalUniversalDifferential2025}
+        \item NODE: Neural ordinary differential equations \cite{tacDatadrivenContinuumDamage2024}
+        \item GP/FEM: Gaussian process with finite Element Method \cite{thangarajCardiovascularCareDigital2024}
+        \item EP/VAE: Electrophysiology solver with variational autoencoder \cite{thangarajCardiovascularCareDigital2024}
+        \item FEM/EP/CNN: Finite element/electrophysiology with convolutional neural network \cite{thangarajCardiovascularCareDigital2024}
+    \end{enumerate}
+\end{enumerate}
+
+\begin{figure}[h!]
+    \centering
+    % \linewidth is safer than \textwidth if you are inside lists or indentations
+    \includegraphics[width=0.5\linewidth]{images/tableMLmodels.png} 
+    \caption{Existing digital twin ML models as identified by \cite{rietdijkSurveyMachineLearning2025}.}
+    \label{fig:dt ml models}
+\end{figure}
+
+
+\newpage
+
+\begin{figure}[h!]
+    \centering
+    % \linewidth is safer than \textwidth if you are inside lists or indentations
+    \includegraphics[width=\linewidth]{images/tablemodels.png} 
+    \caption{Existing cardiovascular models as identified by \cite{thangarajCardiovascularCareDigital2024}.}
+    \label{fig:cardiovascular models}
+\end{figure}
+
+\newpage
+
+\subsection{Unifying models}
+\label{sec:unifymodels}
+
+The end goal for digital twins is to have a generalized human body model to help us understand ourselves.
+However, we do not yet have a strong incentive for the complete body model, or we do not have the resources yet to create it.
+We should therefore, start small with the most important parts. Models like for cardiovascular systems enable us to understand blood flow and/or predict heart issues. Metabolic system models allow us to predict insulin responses. However, in many cases one model assumes the other, while in the real world they are highly dependent. For example when drinking lots of fluid, your stomach takes in the molecules and your blood waters down. This directly influences blood flow rates and might impact how oxygen is carried through the body. Conversely if some vein clogs a part of the metabolic system might have trouble functioning due to oxygen deficiency. There is no model to cover all these dynamics in a generalized setting and that is what makes models lacking. The question then becomes: \textbf{How do we uncover the relations between two different models assuming we have a unified form?}\\
+
+For the large part it should be okay to abstract some mechanics or variables, high complexity models are not always justified for a non-complex problem. The goal is then to determine how accurate we need the model to be and for every use-case it might be different, this suggests that a model should be scalable in fidelity. We make the distinction of fidelity scaling with three degrees of freedom:
+\begin{enumerate}
+    \item Horizontal: The interaction between a system and connected systems, e.g. model a system and assume its environment or connect the two together. This requires data gathering of many different systems.
+    \item Vertical: The granular depth of the system, e.g. atom simulation or simulation of highly abstracted objects. This requires data gathering of high precision instruments.
+    \item Time: The time frame of each simulated component. This requires data sampling at high intervals. 
+\end{enumerate}
+Trivially, when increasing the fidelity computational complexity increases and thus a problem might become intractable when requiring too much. It also becomes a problem that models can exist anywhere in this 3D space and thus they might have highly heterogeneous fidelity. Luckily, when combining models we are essentially using the horizontality as a fixed point (e.g. combine model A with model B), then it is up to us to further figure out when or how the time- and vertical complexity can be combined. Especially when looking into varied time-scale modeling, there is theory of fast-slow manifolds \cite{serinoFastSlowNeuralNetworks2025, patsatzisSlowInvariantManifolds2024}. Also data heterogeneity is a big issue since some models cannot handle different data types. The question then becomes: \textbf{Which models have capacity to combine categorical and continuous data? Which models have capacity to account for fast-slow manifolds in simulation? How do we figure out how to tie these different-fidelity models into one generalized system?}
+
+There are systems and machine learning methods that are capable of handling these interactions, as for mechanistic ODEs \cite{patsatzisSlowInvariantManifolds2024} and for fast-slow neural networks \cite{serinoFastSlowNeuralNetworks2025}.
+A big problem is that we do not have a unified model form yet. Looking at \autoref{sec:existingmodels} it becomes apparent that there is a vast amount of different models, there are no clear winners on model types at this point. Yet the vision of universal differential equations \cite{rackauckasUniversalDifferentialEquations2021, derooijConditionalUniversalDifferential2025} is very promising. 
+Firstly, this technique can handle both categorical and continuous data by accounting for all components as an additive system of equations. Secondly, it also can solve varied time-scale problems since the underlying system is composed of continuous differential equations. Finally, it provides a weighted sum of a mechanical model and a data driven model, this allows for flexibility to any appropriate degree: if the mechanics are known, it does not need data, if the mechanics are unknown, it attributes for the data. Yet it still leaves a gap for explainability of the data driven models when they are used (\autoref{sec:dtproblems}).
+
+\subsection{Explainable AI methods}
+This ties back to what was mentioned in \autoref{sec:existingmodels}. Many models use black box or hard to interpret AI systems, using new explainable AI methods, it should be a lot easier to uncover new dynamics. One method is GAMs \cite{GAMPredictiveModeling2015} this decomposes a target feature as the sum of smooth splines of the input features. This makes it a very intuitive method to actually "see" how the features behave under each other's influence. Though, it does have some pitfalls: In mechanical systems, variables are often physically linked especially in the human body. This leads to concurvity (non-linear multicollinearity). If ignored, the GAM might attribute the effect of correlated features to the wrong feature. It requires that you calculate concurvity indices to ensure the identified contributions are unique and valid. A possible solution is grouping feature dependence with a tensor on the related group and feature engineering. \\
+
+After talking with Shauna O'Donovan and Max de Rooij it is concluded that physiology models for human metabolism are made using ODE models \cite{odonovanQuantifyingContributionTriglycerides2022} and with UDE models \cite{derooijConditionalUniversalDifferential2025}. It also became apparent that trying to figure out how to expand a UDE model with new equations is a very difficult process. It takes a lot of careful tuning and testing before it becomes apparent how to best expand a model.\\
+
+De Rooij explained the workings of a UDE model as follows: First run the series of differential equations, then using a neural net like MLP (multi layer perceptron), the UDE refines the answer. Then using this neural network he runs an adversarial model to get a curve and uses symbolic regression \cite{angelisArtificialIntelligencePhysical2023} to extract a meaningful function from the learnt hidden dynamics. Note that symbolic regression only works well if you have low dimensional data and penalize the system for complex functions. Generally symbolic regression is computationally very complex and it has trouble with high dimensional data. This is also where something like GAMs could come in to help "see" the contributions of each feature to the learnt result, as seen in a visualization from a built prototype (\autoref{fig:gamprototype}), it decomposes the target features into separate curves. A decomposition like this can be used to derive interactions by hand or by using regression fits on each decomposition. \\
+
+\begin{figure}[h!]
+    \centering
+    % \linewidth is safer than \textwidth if you are inside lists or indentations
+    \includegraphics[width=0.7\linewidth]{images/gamsPrototype.png} 
+    \caption{An example of a GAM decomposition outliers on an artificial dataset}
+    \label{fig:gamprototype}
+\end{figure}
+
+\section{Research direction: Building digital twins}
+\label{sec:buildingdts}
+
+Building digital twin systems in itself is a vast task, yet a very important one, especially with the new European VHT Initiative \cite{EuropeanVirtualHuman} there is a movement toward a common European digital twin system, EDITH \cite{edithEdithRoadmap2025} provides a roadmap to this eventual VHT system. Yet there is much to be done before this point is reached. \\
+
+In the current academic space many models exist, but models are often optimized for academic performance and are not field tested. According to Drummond and Gonsard \cite{drummondDefinitionsCharacteristicsPatient2024} (research cut-off date at August 2023), they identified 80 unique digital twins with only 24\% emphasizing patient specificity and 15\% allowing 2-way communication (patient feedback). This suggests that many digital twins are not ready to be used by patients themselves, or that they might not receive feedback from a system that does exist. Admittedly, it has been almost three years since 2023, the amount of digital twin systems is vastly increasing, but in the Netherlands there still seems to be a very low amount of available systems. The landscape for Dutch initiatives consist of an available system for a cardiovascular DT called MyDigiTwin (Erasmus MC, UMC Utrecht, UMC Amsterdam) \cite{MyDigiTwinMirroringCardiovascular} and newly announced metabolic DT called MetaboTwin (TU/e and WUR) \cite{NieuwOnderzoeksprojectMetaboTwin2025}. Therefore a good question might be: \textbf{How can we make digital twins more accessible to (Dutch) society?} \\
+
+Building a personalized system covers a lot of aspects as also covered in the introduction. Previous research during the SET seminar \cite{spoorenFutureProofArchitectureHuman2025} does explain a good foundation of an architecture for a future proof digital twin. Also the roadmap for EDITH \cite{edithEdithRoadmap2025} describes a very feature rich architecture for digital twins, the only problem is that EDITH itself is not finished yet and many of the features are wishes instead of a minimal viable product. Therefore, a subset of the features would be sufficient to build a personalizable system, yet keeping in mind the identified future use cases is always a good plan.\\
+
+\subsection{More recent digital twin landscape}
+While the paper by Drummond and Gonsard \cite{drummondDefinitionsCharacteristicsPatient2024} suggests that digital twins (so not digital shadows) are limited, there are more initiatives since the release of that paper. One of which is from Sweden: The physiologically based twins used for predicting real-life responses to diet, alcohol consumption, and long-term fasting were developed and validated by researchers at Linköping University. It is integrated into an eHealth application \cite{podeusPhysiologicallybasedDigitalTwin2024}. Sadly it does not provide test results at this point, so whether it is efficient is undetermined. \\ 
+
+Another system is the Living Heart digital twin (rather digital shadow) implemented by Dassault \cite{levineDassaultSystemesLiving2022}. The system allows a 2D image to be translated into a 3D model with complete heart simulations. The product itself is commercial and thus not publicly available. Though this system is primarily used as a means to test medical device safety, this shows that there are many use cases for virtual human twins. \\
+
+A very prominent study from India by Shamanna et al. \cite{shamannaOneyearOutcomesDigital2024} performed an in-vivo field test of $N=1853$ on diabetes type 2 patients. They used a PPGR digital twin in order to give advice on optimal food choices and other health 'nudges' in the span of an entire year. This makes it a complete and implemented human-in-the-loop digital twin, with significant proven efficiency. A system such as this one is very promising, yet it is only commercially available and comes from India. A question then is: \textbf{Can we make a similar DT system and reproduce these results?}
+
+
+
+\section{Research direction: The human digital twin loop}
+As mentioned before, a digital twin is not a digital twin without its direct ability to control the physical counter-part. In healthcare it is often not preferred to have an electronic system control the body, with exception to things like pacemakers. However, in the case of pacemakers the entire system is embedded, it does not have a digital twin system that is prone to change or to long distance communication. Also by keeping a human in-the-loop, a digital twin can be used to educate the human. Any knowledge or decision making can be explained properly, which results in a better understanding of the body. As proposed by Correia et al. \cite{correiaTherapeuticPatientEducation2025} research on therapeutic patient education (TPE) using digital health technologies (DHT), is promising for improved chronic disease management. However, it also suggests that there are difficulties in how to get the message across. The goal of TPE methods is behavioral change, but the best way to get there is disputable. A nice digital twin analogy is: in a physical system (the human), we have to teach the actuation controller (human mind) how to actuate (act on information).
+
+\subsection{Achieving behavioral change}
+The steps to achieving behavioral change are very well explained by Eiselt et al. \cite{eiseltAchievingClinicallyMeaningful2026}. They give a six-step, cyclical precision engagement framework (ENGAGE), which will be used to fit a digital twin use case. Another study by Zhu et al. \cite{zhuDigitalBehaviorChange2024} reinforces that most of these techniques are used among other behavior change applications with (HITL) digital twins.
+
+\begin{figure}[h!]
+    \centering
+    % \linewidth is safer than \textwidth if you are inside lists or indentations
+    \includegraphics[width=0.9\linewidth]{images/engage.png} 
+    \caption{The ENGAGE framework \cite{eiseltAchievingClinicallyMeaningful2026}}
+    \label{fig:engage}
+\end{figure}
+
+\paragraph{1 Enroll and segment}
+This step is more of a recruitment phase, before a user decides to use a digital twin for health intervention it is important that they feel the need to use it. If they do not want to use it, it is difficult to change their behavior. This step can be regarded as a sort of pre-processing step in order to get a user into the system, but it is also a step that specifies the needs of each user.
+
+\paragraph{2 Nudge and hook}
+In order to achieve a user that is 'hooked', it is important to get them to respond to micro-engagements or nudges. A user should feel part of the system, the ENGAGE framework refers to this as a digital therapeutic alliance. In order to then build this alliance, a user should be able to trust the system they are using. For AI driven systems there is a strong correlation to how well choices are explained and how well a user trusts a system \cite{rosenbackeHowExplainableArtificial2024}, by means of explainable AI methods it is the goal to actually improve trust \cite{vaniPersonalizedHealthMonitoring2025}. \\
+
+It is also important that any interactions or nudges are as relevant as possible. For example when trying to explain what is best to eat for dinner, it is important that you tell them before they make their choice. This is also referred to as 'just in time adaptive interventions' (JITAI)  \cite{nahum-shaniJustinTimeAdaptiveInterventions2017}. 
+
+\paragraph{3 Guide real world behaviors}
+The next step is to guide a user in the real world, this is done by using micro-engagement from digital apps and nudges and turn it into macro-engagement. The user should set goals and is able to self-monitor their health. By being able to monitor progression and by being able to share progression, a user establishes real-world behavior. 
+
+\paragraph{4 Anchor habits}
+Establish routines and embed behavior for long term impact. By turning interaction and monitoring into a habit, a user is more likely to adhere to changes in the long term. Techniques like 'what-if' analysis allow users to better understand how choices impact their health, also contextual cues help strengthen the habit. If this 'what-if' analysis is interactive, like through some gamification it can help reinforce the understanding. Another promising technique is by using the Proteus effect \cite{yeeProteusEffectImplications2009, horneUsingPersonalizedAvatars2022}, it states that when users have an avatar, they start to behave like that avatar in their decisions. So when they can follow their healthy alternative, they are more inclined to pick up the habits of their healthy version.
+
+\paragraph{5 Generate evidence}
+This means measuring outcomes and showing the results to the user. Outcomes and trends should be well visualized to a user so that they can understand them, but they should also show a clear impact of the system that they are using e.g. trends of their health. These results can be for a general population, but to ensure effect it should be tailored to the user.
+
+\paragraph{6 Expand and evolve with AI}
+Finally it is important to keep tailoring the system to the end user. By using AI systems it is possible to tailor the needs of each individual and to improve the relevance of nudges (such as the JITAI), visualizations and avatars. This final step iterates on the previous cycle and restarts the loop. \\
+
+\textbf{This leaves some research questions: how is this ENGAGE framework best implemented in the digital twin context? What does the user experience look like for such a system?}
+
+\newpage
+\section{Final choice}
+\label{sec:final choice}
+
+This section covers the two main research directions. This will provide an in depth feasibility analysis and implementation blueprint. The two left-over research questions then are:
+\begin{enumerate}
+    \item Can we empower researchers with explainable AI tools to find novel underlying system dynamics of the human body?
+    \item Can we empower patients with their own personalized digital twin systems to help them improve decision making?
+\end{enumerate}
+
+\subsection{Finding novel dynamics}
+This system would act as a tool that can help researchers. It requires inputs of two models and their corresponding data, using this the GAM methods help as an explainable AI to figure out unknown interactions between both models.\\
+
+While this research topic seems very novel and interesting (there is not much like it), it is also a topic that is high risk of being infeasible. In order to test efficiency, it requires a model. The models can be simple as a proof of concept, but the actual difficulty of finding new dynamics comes from complex models, not simple ones. Even if we have a complex model and a good high fidelity data set, the results might be insignificant:\\
+
+Another interview was conducted with Serdar Özsezen, a researcher in the department of Health and work at TNO. Serdar has a good understanding of modeling human systems also in a metabolic setting. During the interview, a lot of information was provided. Some of his research is attributed to finding biomarkers with strong predictive performance for target features \cite{hogenelstSevenRobustEasy2024}, this makes him well known with using both mechanistic and data driven model development. However, when addressing explainable AI methods to help uncover body dynamics, he expressed concern on the strength of data driven or hybrid methods. In his experience, neural networks often minimally improved performance, therefore it likely would be difficult to uncover dynamics from them. \\
+
+Given that Max de Rooij already has an existing method for trying to uncover dynamics in the UDE using symbolic regression, I believe that research in this area might have diminishing returns. Instead as Serdar also mentioned, he barely sees any publicly available digital twin systems. Models tend to have strong results in academic and lab tested settings, but have difficulty in practice. That is why the research question will be about empowering patients with twins.
+
+\subsection{Empowering patients with digital twins for improved decision making}
+Given the clear potential for metabolic digital twins \cite{shamannaOneyearOutcomesDigital2024} and the lack of connection to patients as mentioned by Drummond et al. \cite{drummondDefinitionsCharacteristicsPatient2024}, it is one of the research questions that could provide the most immediate gain, which is giving field tested data, and human feedback.\\
+
+As a previous study from India using a commercial product, it resulted in significantly better adherence to lifestyle improvements \cite{shamannaOneyearOutcomesDigital2024}. As defined in their report the digital twin consisted of the following components:
+\begin{enumerate}
+    \item User (phone) application: For handing in data, DT feedback and lifestyle reminders
+    \item Data ingress system: system to obtain data for fitness and diabetes
+    \item Food screening AI system: To estimate nutrients from an image
+    \item DT system: Used to predict PPGR (Post-Prandial Glycemic Response)
+\end{enumerate}
+The system works as follows: Users are required to wear their lifestyle trackers in order to maintain a baseline model state. It then reminds people of activities like meditation and exercise. When it is time for meals the users can scan their foods, the system scans this food and plugs it into the PPGR DT. Using the model state it then simulates influence of foods on the PPGR and classifies foods as good/bad/worst by their effect on an ideal PPGR. This feedback is shown in the app to help inform users on the ideal food to choose.
+
+\subsubsection{Software blueprint}
+The general parts of the infrastructure (data stores, DT orchestrators, etc) should be built according to the seminar architecture \cite{spoorenFutureProofArchitectureHuman2025} and the EDITH roadmap architecture \cite{edithEdithRoadmap2025}.
+In the implementation it is important to consider security by design: DTs and their data are separated completely and secured. Only a federation engine could aggregate data over a population of DTs. Also where possible the system should follow medical data standards like MDR \cite{RegulationEU20252025} in order to comply with the future of EHDS (European health data space) \cite{VerordeningBetreffendeEuropese2025}. The EHDS states that data ownership should always be for the patient and a centralized electronic health record is the logical future step. This means that the ground truth data entity itself is separated from the system. Then using a distributed or privatized database like that of a SOLID pod \cite{SolidYourData}, which is basically a private data store, will maintain this sense of data ownership. Besides this, the data model itself should follow format standards like FHIR \cite{EnablingHealthInteroperability}, Snomed \cite{SNOMEDTerminologiestelselNictiz} and LOINC \cite{InternationalStandardIdentifying}. \\ 
+
+In the sense of a human-in-the-loop digital twin, the cyber-physical interface is represented by the phone application interface and the data collection/integration entity. The user (phone) application can be created using common web stacks and a possibly strong API. There is also some groundwork done in how UX should look like for digital twin application, as researched by M. Karlström \cite{karlstromDesigningDigitalTwin2023}. They defined a relatively high fidelity prototype for digital twin intervention phone applications. This can be used as existing research for any design choices. \\ 
+
+While the exact inputs and outputs of the used model are unknown at this time, it is plausible to derive that it requires data measurements for glucose levels, vitals, sleep moments, relaxation moments, food moments and exercise moments. Therefore, it requires continuous measurement of all vitals and glucose level, but it also needs to facilitate logging of food, exercise and sleep. The measurement of glucose levels is supported by FreeStyle Abbott \cite{FreeStyleNederlandLeef} using open-source software like pylibrelinkup \cite{berwickRobberwickPylibrelinkup2025}, open The Nightscout Bridge \cite{WelcomeNightscoutNightscout}. An alternative commonly used device for glucose measurement is Dexcom \cite{DexcomContinuousGlucose}. Other data ingress like Fitbits can also be implemented using the Google API \cite{FitMigrationGuide} or MQTT \cite{MQTTStandardIoT}. One very prominent open-source system that allows wearable integration and possibly EHR integration for future EHDS compatibility is Metriport \cite{MetriportOpenSourceAPI}, here standards like LOINC and FHIR are prerequisites.\\
+
+Similarly models are publicly available on Hugging Face which are able to estimate nutrition by classification and portion estimates. In particular one is provided by user BinhQuocNguyen called food-recognition-model \cite{binhquocnguyenFoodrecognitionmodelHuggingFace}. This could serve as an easy way to check food nutrition and can provide fast feedback to users.\\
+
+What is left then is to pick a digital twin model that suits the metabolic prediction use case. However, the system should not be tailored around a single model, as it is unsure what will become available and what will remain best. Therefore, there are a couple of plans that include:
+
+\paragraph{Model plan A: metabolic Sugarvita model}
+Using a model like that of Sugarvita \cite{SugarvitaHetEducatieve}, which is made in a joint operation of the TU/e and Maxima Medisch Centrum, it could function as the DT for PPGR. While it is likely that this is the main choice, it might not be available as it could be proprietary.
+
+\paragraph{Model plan B: Other metabolic models}
+In case the model above cannot be used, there are also other open-source projects.
+One project is on GitHub called CGM by NoahGillespie \cite{gillespieNoahGillespieCGM2024}, which combines CGM, smartwatch data (heart rate, accelerometer, temp), and food logs. And another project is a python package called Glucose360 \cite{Glucose360PythonPackage}, it is mainly used to process event based data and could provide trend estimation. A completely different approach is by using generative AI as a 'model' and let it reason about future metabolic states.
+
+\paragraph{Model plan C: Make a metabolic model}
+In case nothing works or fits it is always possible to train a model based on available datasets as provided by \autoref{sec:data}.
+
+\subsubsection{Feasibility}
+The software itself is feasible. Using new generative AI developments, implementation of systems is much faster. A rough estimation is that the implementation of such a system is two months of full time engineering using new techniques, refinement will take some extra work. The scope of the final project is roughly twenty weeks, which means there is plenty of time left to test the product in any way shape or form. \\
+
+If actual trials are an option then hardware is another important consideration, if we have a field test it will need computing resources, which are accessible to the participants at all times. If the system works as intended it will require for each person a digital twin, database and data ingress. Separately a food AI server needs to handle food picture nutrient estimation, this is an AI model and thus requires GPU compute.\\ 
+
+The above mentioned study by Shamanna et al. \cite{shamannaOneyearOutcomesDigital2024}, performed a major study on a large user group over a long time, which is not feasible in the relatively short time provided for this master project. Therefore, the research question will be scoped down to the facilitation of a personalized digital twin system (DTS). The final and most obvious issue is that the research question at this point is difficult to measure. Empowering patients needs to be redefined based on the feasibility. 
+
+\paragraph{Plan A: quantitative measurement}
+Since clinical trials are difficult and likely not available for this project, it might be an option to back-test the system and measure its effectiveness on available datasets like in \autoref{sec:data}. Though, it is unclear what to test since you can only really test model efficiency against data. Another option would be to have a virtual agent (like generative AI), that simulates behavior of a patient through data as described by Thangaraj et al. \cite{thangarajCardiovascularCareDigital2024}. Using this type of approach it is possible to simulate many patients in a short time without clinical trials. 
+
+\paragraph{Plan B: qualitative measurement}
+To answer the research question, maybe a small group of people can be asked to evaluate the system in a qualitative setting. Using this information refinements can be made and the success criteria of the research can be met. Maybe in collaboration with Maxima Medisch Centrum (the owner of Sugarvita \cite{SugarvitaHetEducatieve}) we can find a target group to test the software.
+
+\paragraph{Plan C: Non-empirical methods}
+A final way to answer the research question is based purely on theory and literature. In this case all design choices are justified audited and explained. The theoretical cost and gain of such a system can be argued and discussed as a future project.
+
+\section{Conclusion and road map}
+\label{sec:conclusion}
+
+Using this report a baseline of background knowledge on digital twins for the human body has been established. It gave insight into digital twin building, the data that is available for metabolic models, models that currently exist for digital twins, the landscape of currently existing digital twins and how the HITL digital twin loop can be closed. This will facilitate the execution of the research question as provided in \autoref{sec:final choice}. \\
+
+In the report we also established that the effectiveness and necessity of a metabolic digital twin is high. As it can significantly help people with metabolic dysfunction to improve their decision making. Given that a high amount of people die from diabetes each year, the research gains are very clear. \\
+
+The final research question is: \textbf{Can we use a metabolic digital twin to improve human decision making?} This is divided into a couple sub-questions:
+\begin{enumerate} 
+    \item What does the digital twin implementation look like given the future of EHDS and EDITH?
+    \item What models are available for metabolic decision making?
+    \item What is the best way to close the feedback loop for a human digital twin?
+    \item How can the system be best tested?
+\end{enumerate}
+
+The general architecture and functionality are clear. Therefore, below there is a rough road map of the execution of the research. The project aims to last from Feb 9th (week 7) to July 3rd (week 27) so about 20 weeks to complete the project. The guidelines are estimated and may be flexible as seen fit. It is important to note that any results and findings will be reported intermediately to make sure a proper report exists at the end.
+
+\paragraph{Phase 1: Blueprint (weeks 1-3)}
+The goal is to define a system architecture with core data structures. This includes designing a future proof system and integrating EHDS/EDITH standards. The data models are secure by design and follow standards like FHIR and LOINC. The user stories are made to follow as an implementation guideline.
+
+\paragraph{Phase 2: Foundation and working communication (weeks 4-5)}
+The goal is to build the internal system architecture foundation. This means building the data stores and allowing data communication between stores through the orchestration entity. 
+
+\paragraph{Phase 3: Integration and model implementation (weeks 6-9)}
+The goal is to connect physical devices with the existing orchestration entity. From here it should be able to start a model runner and run any required model using the received data. The model should be swappable and one needs to be available for the end goal.
+
+\paragraph{Phase 4: the human in the loop interface (weeks 10-13)}
+The goal is to build the actuation layer to finish the HITL digital twin. The goal is to build a proper application with mobile/web interface. This will likely use the ENGAGE framework to help improve decision making. This phase will also do some audits on system efficiency and design flaws.
+
+\paragraph{Phase 5: Verification and quality control (weeks 14-17)}
+The goal is to do an evaluation of system effectiveness. Likely using generative AI as a replacement for in-vivo tests, it will require a discrete event simulation using generative AI to give long term results. Alternatively a smaller qualitative check can be done. Also the thesis will be formalized and pushed toward an official report.
+
+\paragraph{Phase 6: Finalization and presentation (weeks 18-20)}
+The goal is to completely finalize the report and product. Then using this the presentation will be made to defend the research question.
+
+
+\newpage
+\bibliographystyle{abbrvurl}
+\bibliography{references}
+
+\end{document}

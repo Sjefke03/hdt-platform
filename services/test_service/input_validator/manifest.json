@@ -1,0 +1,54 @@
+{
+  "executable_id": "input-validator",
+  "name": "Input Validator",
+  "version": "1.0.0",
+  "description": "Validates and clamps physiological inputs before pipeline execution. Pass-through for values within physiological range; clamps outliers to safe bounds.",
+  "image_uri": "executable_registry:5000/input-validator:1.0.0",
+  "ontology_version_tag": "HDT-CARDIO-1.0.0",
+  "execution_command": [],
+  "env_vars": null,
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "29463-7",
+      "name": "Body Weight",
+      "description": "Patient body weight in kg",
+      "required": true
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "9279-1",
+      "name": "Respiratory Rate",
+      "description": "Breathing rate in breaths per minute",
+      "required": true
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "8867-4",
+      "name": "Heart Rate",
+      "description": "Heart rate in beats per minute",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "29463-7",
+      "name": "Body Weight",
+      "description": "Validated body weight in kg",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "9279-1",
+      "name": "Respiratory Rate",
+      "description": "Validated respiratory rate in breaths per minute",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "8867-4",
+      "name": "Heart Rate",
+      "description": "Validated heart rate in beats per minute",
+      "required": true
+    }
+  ]
+}

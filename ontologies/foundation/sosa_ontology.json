@@ -1,0 +1,23 @@
+{
+  "ontology_id": "SOSA",
+  "version_tag": "SOSA-1.0",
+  "description": "W3C/OGC Sensor, Observation, Sample, and Actuator (SOSA/SSN) core. The hub of the model: an Observation observes an ObservableProperty, is made by a Sensor, used a Procedure, and has a Result. Domain measurements (LOINC) are instances of sosa:ObservableProperty; results carry QUDT/UCUM units.",
+  "terms": [
+    { "type": "CLASS", "ontology_term_code": "sosa:Observation", "name": "Observation", "description": "Act of carrying out a Procedure to estimate or calculate a value of an ObservableProperty. Covers both sensor readings and model-calculated values.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://www.w3.org/ns/sosa/Observation" } },
+    { "type": "CLASS", "ontology_term_code": "sosa:ObservableProperty", "name": "Observable Property", "description": "An observable quality of a feature of interest. LOINC/SNOMED codes are instances.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://www.w3.org/ns/sosa/ObservableProperty" } },
+    { "type": "CLASS", "ontology_term_code": "sosa:Sensor", "name": "Sensor", "description": "A device or agent (incl. a computational model) that carries out an observation. Aligns with saref:Sensor.", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://www.w3.org/ns/sosa/Sensor" } },
+    { "type": "CLASS", "ontology_term_code": "sosa:Result", "name": "Result", "description": "The value produced by an observation. Aligns with qudt:QuantityValue (numeric value + unit).", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://www.w3.org/ns/sosa/Result" } },
+    { "type": "CLASS", "ontology_term_code": "sosa:Procedure", "name": "Procedure", "description": "A reusable workflow/algorithm used to make an observation (e.g. a spirometry protocol or the EDES model).", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "iri": "http://www.w3.org/ns/sosa/Procedure" } },
+    { "type": "CLASS", "ontology_term_code": "sosa:FeatureOfInterest", "name": "Feature of Interest", "description": "The real-world entity whose property is being observed (e.g. the patient).", "data_type": "CONCEPT", "term_class": "STRUCTURAL", "attributes": { "iri": "http://www.w3.org/ns/sosa/FeatureOfInterest" } }
+  ],
+  "relations": [
+    { "source_code": "sosa:Observation", "target_code": "sosa:ObservableProperty", "type": "OBSERVES_PROPERTY" },
+    { "source_code": "sosa:Observation", "target_code": "sosa:Sensor", "type": "MADE_BY_SENSOR" },
+    { "source_code": "sosa:Observation", "target_code": "sosa:Result", "type": "HAS_RESULT" },
+    { "source_code": "sosa:Observation", "target_code": "sosa:Procedure", "type": "USED_PROCEDURE" },
+    { "source_code": "sosa:Observation", "target_code": "sosa:FeatureOfInterest", "type": "HAS_FEATURE_OF_INTEREST" },
+    { "source_code": "sosa:Sensor", "target_code": "saref:Sensor", "target_system": "SAREF", "type": "ALIGNS_WITH" },
+    { "source_code": "sosa:ObservableProperty", "target_code": "saref:Property", "target_system": "SAREF", "type": "ALIGNS_WITH" },
+    { "source_code": "sosa:Result", "target_code": "qudt:QuantityValue", "target_system": "QUDT", "type": "ALIGNS_WITH" }
+  ]
+}

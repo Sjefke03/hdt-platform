@@ -1,0 +1,14 @@
+{
+  "model_config": 4,
+  "model_validator": 3,
+  "model_dump": 5,
+  "protected_namespaces": 3,
+  "BaseModel": 72,
+  "MODEL_BUNDLE": 12,
+  "model-agnostic": 3,
+  "lung-function-model": 39,
+  "blood-analysis-model": 25,
+  "heavy-respiratory-model": 18,
+  "params_model": 6,
+  "--params-model": 1
+}

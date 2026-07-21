@@ -1,0 +1,177 @@
+{
+  "service_id": "edes-cgm",
+  "name": "EDES CGM (calibrate + accumulate)",
+  "version": "1.0.0",
+  "description": "Consolidated cgm service. ONE workflow, two triggers: calibrate fires when the HDT-LAB-CGM-PANEL panel completes (only when no fitted params exist yet) and persists HDT-EDES-CGM-PARAMS; accumulate fires per verified meal and re-simulates the day's meals into one continuous carry-over series (cgm method) scored against the patient's CGM. The day-scoped meal sequence + basal are platform-derived from food logs (never user-uploaded).",
+  "ontology_version_tag": "HDT-EDES-1.0.0",
+  "workflow_definition": {
+    "cwlVersion": "HDT-CWL-1.1",
+    "class": "Workflow",
+    "label": "EDES CGM (calibrate + accumulate)",
+    "inputs": {
+      "ogtt_panel": {
+        "type": "object",
+        "ontologyTermCode": "14749-6",
+        "trigger": {
+          "type": "group_complete",
+          "panel": "HDT-LAB-CGM-PANEL"
+        }
+      },
+      "pretrained_params": {
+        "type": "object",
+        "ontologyTermCode": "HDT-EDES-CGM-PARAMS"
+      },
+      "meal_sequence": {
+        "type": "object",
+        "ontologyTermCode": "HDT-EDES-MEAL-SEQUENCE"
+      },
+      "body_weight": {
+        "type": "float?",
+        "ontologyTermCode": "29463-7"
+      }
+    },
+    "outputs": {
+      "fitted_parameters": {
+        "type": "object",
+        "outputSource": "calibrate/fitted_parameters",
+        "ontologyTermCode": "HDT-EDES-CGM-PARAMS"
+      },
+      "plasma_glucose_sim": {
+        "type": "object",
+        "outputSource": "calibrate/plasma_glucose_sim",
+        "ontologyTermCode": "HDT-EDES-PLASMA-GLUCOSE"
+      },
+      "plasma_insulin_sim": {
+        "type": "object",
+        "outputSource": "calibrate/plasma_insulin_sim",
+        "ontologyTermCode": "HDT-EDES-PLASMA-INSULIN"
+      },
+      "gut_glucose_sim": {
+        "type": "object",
+        "outputSource": "calibrate/gut_glucose_sim",
+        "ontologyTermCode": "HDT-EDES-GUT-GLUCOSE"
+      },
+      "interstitium_insulin_sim": {
+        "type": "object",
+        "outputSource": "calibrate/interstitium_insulin_sim",
+        "ontologyTermCode": "HDT-EDES-INTERSTITIUM-INSULIN"
+      },
+      "dx_igt": {
+        "type": "object",
+        "outputSource": "calibrate/dx_igt",
+        "ontologyTermCode": "9414007"
+      },
+      "dx_t2d": {
+        "type": "object",
+        "outputSource": "calibrate/dx_t2d",
+        "ontologyTermCode": "44054006"
+      },
+      "dx_normal_glucose": {
+        "type": "object",
+        "outputSource": "calibrate/dx_normal_glucose",
+        "ontologyTermCode": "HDT-DIAG-NORMAL-GLUCOSE"
+      },
+      "dx_elevated_fasting": {
+        "type": "object",
+        "outputSource": "calibrate/dx_elevated_fasting",
+        "ontologyTermCode": "HDT-DIAG-ELEVATED-FASTING-GLUCOSE",
+        "notification": {
+          "condition_type": "PRESENT",
+          "message": "Consider checking your glucose more often - your last result is worth keeping an eye on. A bit more daily movement could help your glucose response - even a short walk after meals.",
+          "display_name": "Elevated glucose",
+          "enabled_by_default": true
+        }
+      },
+      "dx_insulin_resistance": {
+        "type": "object",
+        "outputSource": "calibrate/dx_insulin_resistance",
+        "ontologyTermCode": "HDT-DIAG-INSULIN-RESISTANCE",
+        "notification": {
+          "condition_type": "PRESENT",
+          "message": "Signs of insulin resistance - Mediterranean-style eating and regular activity are the first lever. Cutting back on fast carbs (bread, potatoes, sugar) at meals helps too, and the result is worth discussing with your healthcare provider.",
+          "display_name": "Insulin resistance",
+          "enabled_by_default": true
+        }
+      },
+      "dx_borderline_ir": {
+        "type": "object",
+        "outputSource": "calibrate/dx_borderline_ir",
+        "ontologyTermCode": "HDT-DIAG-BORDERLINE-IR"
+      },
+      "dx_normal_ir": {
+        "type": "object",
+        "outputSource": "calibrate/dx_normal_ir",
+        "ontologyTermCode": "HDT-DIAG-NORMAL-IR"
+      },
+      "cumulative_glucose_sim": {
+        "type": "object",
+        "outputSource": "accumulate/cumulative_glucose_sim",
+        "ontologyTermCode": "14749-6"
+      },
+      "cumulative_insulin_sim": {
+        "type": "object",
+        "outputSource": "accumulate/cumulative_insulin_sim",
+        "ontologyTermCode": "20448-7"
+      },
+      "cumulative_gut_sim": {
+        "type": "object",
+        "outputSource": "accumulate/cumulative_gut_sim",
+        "ontologyTermCode": "HDT-EDES-CUMULATIVE-GUT"
+      },
+      "cumulative_irem_sim": {
+        "type": "object",
+        "outputSource": "accumulate/cumulative_irem_sim",
+        "ontologyTermCode": "HDT-EDES-CUMULATIVE-IREM"
+      }
+    },
+    "steps": {
+      "calibrate": {
+        "run": "edes-cgm-estimator:1.0.0",
+        "when": "inputs.ogtt_panel != null and 'timestamps_min' in inputs.ogtt_panel",
+        "in": {
+          "14749-6": "ogtt_panel",
+          "29463-7": "body_weight"
+        },
+        "out": [
+          "fitted_parameters",
+          "plasma_glucose_sim",
+          "plasma_insulin_sim",
+          "gut_glucose_sim",
+          "interstitium_insulin_sim",
+          "dx_igt",
+          "dx_t2d",
+          "dx_normal_glucose",
+          "dx_elevated_fasting",
+          "dx_insulin_resistance",
+          "dx_borderline_ir",
+          "dx_normal_ir",
+          "adv_monitor_glucose",
+          "adv_reduce_carbs",
+          "adv_increase_activity",
+          "adv_consult_hcp",
+          "adv_lifestyle_ir"
+        ]
+      },
+      "accumulate": {
+        "run": "edes-cgm-cumulative:1.0.0",
+        "when": "inputs.meal_sequence != null and (inputs.pretrained_params != null or steps.calibrate.fitted_parameters != null)",
+        "in": {
+          "HDT-EDES-PARAMS": {
+            "coalesce": [
+              "calibrate/fitted_parameters",
+              "pretrained_params"
+            ]
+          },
+          "HDT-EDES-MEAL-SEQUENCE": "meal_sequence",
+          "29463-7": "body_weight"
+        },
+        "out": [
+          "cumulative_glucose_sim",
+          "cumulative_insulin_sim",
+          "cumulative_gut_sim",
+          "cumulative_irem_sim"
+        ]
+      }
+    }
+  }
+}

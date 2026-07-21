@@ -1,0 +1,51 @@
+{
+  "service_id": "demo-caffeine-service",
+  "name": "Caffeine Tracker (demo)",
+  "version": "1.0.0",
+  "description": "Demo service showing the full low-code loop on a brand-new measurement type. One step: when a caffeine dose is logged (SINGLE_TERM auto-run trigger on HDT-DEMO-CAFFEINE-DOSE) it runs the demo-caffeine model, which emits the concentration decay curve (line graph) and the residual level (threshold nudge). No platform code touched.",
+  "ontology_version_tag": "HDT-DEMO-1.0.0",
+  "workflow_definition": {
+    "cwlVersion": "HDT-CWL-1.1",
+    "class": "Workflow",
+    "label": "Caffeine Tracker (demo)",
+    "inputs": {
+      "dose": {
+        "type": "float",
+        "ontologyTermCode": "HDT-DEMO-CAFFEINE-DOSE",
+        "trigger": true
+      }
+    },
+    "outputs": {
+      "caffeine_conc": {
+        "type": "object",
+        "outputSource": "generate/caffeine_conc",
+        "ontologyTermCode": "HDT-DEMO-CAFFEINE-CONC"
+      },
+      "caffeine_level": {
+        "type": "float",
+        "outputSource": "generate/caffeine_level",
+        "ontologyTermCode": "HDT-DEMO-CAFFEINE-LEVEL",
+        "notification": {
+          "condition_type": "THRESHOLD_LT",
+          "threshold": 1.0,
+          "message": "Your caffeine has worn off (below 1.0 mg/L) — time for another coffee! Informational only, not medical advice.",
+          "display_name": "Low caffeine",
+          "enabled_by_default": true
+        }
+      }
+    },
+    "steps": {
+      "generate": {
+        "run": "demo-caffeine:1.0.0",
+        "when": "inputs.dose != null",
+        "in": {
+          "HDT-DEMO-CAFFEINE-DOSE": "dose"
+        },
+        "out": [
+          "caffeine_conc",
+          "caffeine_level"
+        ]
+      }
+    }
+  }
+}

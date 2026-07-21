@@ -1,0 +1,11 @@
+{
+  "ontology_id": "HDT-BASELINE",
+  "version_tag": "HDT-BASELINE-1.0.0",
+  "description": "Domain extension for the 'baseline' cheap impulse-response glucose model — a deliberately simple, non-mechanistic comparator registered through the same ontology-as-runtime-contract as EDES, to evidence model-agnosticism (a non-EDES, non-Julia model on one unchanged contract) and serve as the VVUQ tournament's independent baseline. Defines ONLY the baseline's fitted-parameter bundle; it reuses the shared observable terms (14749-6 the measured glucose term its forecast is written on, HDT-EDES-MEAL-SEQUENCE, 113076002) by reference — they live in the EDES/foundation systems, not here.",
+  "terms": [
+    { "type": "OUTPUT", "ontology_term_code": "HDT-BASELINE-PARAMS", "name": "Baseline Fitted Parameters", "description": "Fitted impulse-response parameter bundle (G0 fasting glucose, A excursion per gram of carbohydrate, tau_r rise constant, tau_d decay constant). Produced by the baseline calibration step from an OGTT and consumed by its cumulative step as the required input — one term, no SAME_AS indirection (mirrors HDT-EDES-OGTT3-PARAMS).", "data_type": "CONCEPT", "term_class": "CONCEPT", "attributes": { "io_type": "OUTPUT", "fields": [ { "key": "G0", "label": "G0 — fasting glucose", "min": 3.0, "max": 10.0, "step": 0.1, "decimals": 1 }, { "key": "A", "label": "A — excursion per gram", "min": 0.0, "max": 0.2, "step": 0.001, "decimals": 3 }, { "key": "tau_r", "label": "tau_r — rise constant (min)", "min": 1.0, "max": 120.0, "step": 1.0, "decimals": 0 }, { "key": "tau_d", "label": "tau_d — decay constant (min)", "min": 20.0, "max": 180.0, "step": 1.0, "decimals": 0 } ] } }
+  ],
+  "relations": [
+    { "source_code": "HDT-BASELINE-PARAMS", "target_code": "113076002", "target_system": "SNOMED-CT", "type": "DERIVED_FROM" }
+  ]
+}

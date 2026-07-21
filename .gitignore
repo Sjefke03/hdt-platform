@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+
+# Node / frontend build output
+node_modules/
+dist/
+
+# CGMacros dataset (627 MB, open CC-BY-NC-SA — download via datasets/build_cgmacros_profiles.py / README)
+datasets/cgmacros/

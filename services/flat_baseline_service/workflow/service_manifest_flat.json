@@ -1,0 +1,37 @@
+{
+  "service_id": "flat-baseline",
+  "name": "Flat Baseline (constant-basal floor)",
+  "version": "1.0.0",
+  "description": "The VVUQ glucose tournament's no-skill floor, registered through the SAME ontology contract as EDES and the impulse-response baseline. ONE step (accumulate) fired per verified meal via cumulative-predictor discovery (declared HDT-EDES-MEAL-SEQUENCE input, no trigger block needed); it emits a constant glucose series at the patient's p10 resting-floor basal, competing as method 'flat'. No calibration and no OGTT required, so it competes on both synthetic and real CGM-only patients. Glucose-only.",
+  "ontology_version_tag": "HDT-EDES-1.0.0",
+  "workflow_definition": {
+    "cwlVersion": "HDT-CWL-1.1",
+    "class": "Workflow",
+    "label": "Flat Baseline (constant basal)",
+    "inputs": {
+      "meal_sequence": {
+        "type": "object",
+        "ontologyTermCode": "HDT-EDES-MEAL-SEQUENCE"
+      }
+    },
+    "outputs": {
+      "cumulative_glucose_sim": {
+        "type": "object",
+        "outputSource": "accumulate/cumulative_glucose_sim",
+        "ontologyTermCode": "14749-6"
+      }
+    },
+    "steps": {
+      "accumulate": {
+        "run": "flat-cumulative:1.0.0",
+        "when": "inputs.meal_sequence != null",
+        "in": {
+          "HDT-EDES-MEAL-SEQUENCE": "meal_sequence"
+        },
+        "out": [
+          "cumulative_glucose_sim"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+/* management_interface — design system entry.
+   Tokens + shared base + widgets come from the synced design-system (see shared-ui/).
+   The shared app-shell handles the responsive/off-canvas sidebar (base.css). */
+@import "./design-system/tokens.css";
+@import "./design-system/compat.css";
+@import "./design-system/base.css";
+@import "./design-system/widgets/widgets.css";
+@import "./theme.css";
+
+/* ========================= management_interface local styles ============== */
+
+/* Upload dropzone (shared upload modal — UploadModal.jsx) */
+.upload-dropzone {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-2); text-align: center;
+  padding: var(--space-8) var(--space-6);
+  border: 1.5px dashed var(--border-strong); border-radius: var(--radius-lg);
+  background: var(--surface-2); color: var(--fg-muted); cursor: pointer;
+  transition: border-color var(--dur), background var(--dur), color var(--dur);
+}
+.upload-dropzone:hover,
+.upload-dropzone.is-dragover {
+  border-color: var(--accent); background: var(--accent-bg); color: var(--fg);
+}
+.upload-dropzone .upload-dropzone-text { font-size: 0.88rem; }
+.upload-dropzone .upload-dropzone-text code {
+  font-family: var(--font-mono); font-size: 0.82rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0.1rem 0.35rem;
+}
+.upload-dropzone-link { color: var(--accent); font-weight: 600; text-decoration: underline; }
+
+/* Ontology explorer — graph (4/5) on the left, systems + relations stacked (1/5) on the right */
+.ontology-explorer-layout { display: grid; grid-template-columns: 1fr; gap: var(--space-6); align-items: start; }
+.ontology-side { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+@media (min-width: 1100px) {
+  .ontology-explorer-layout { grid-template-columns: 4fr 1fr; }
+  /* Bound the side column to the graph's height and split it 50/50; each card
+     scrolls internally so the systems and relations lists never overflow the page. */
+  .ontology-side { height: calc(100vh - 130px); min-height: 600px; }
+  .ontology-side > .section-card { flex: 1 1 0; min-height: 0; }
+  .ontology-side > .section-card > .section-card-body { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+}
+
+.ontology-system-head {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+}
+.ontology-system-toggle {
+  display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 0;
+  padding: 0.25rem 0; cursor: pointer;
+  background: transparent; border: none; color: var(--fg); text-align: left;
+  font-family: inherit; font-size: 0.92rem;
+}
+.ontology-system-toggle:hover { color: var(--accent); }
+.ontology-relations { padding: 0.85rem 1rem; }
+.ontology-relation-grid { display: grid; grid-template-columns: 1fr; gap: 0.4rem; }
+.ontology-relation-row { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.ontology-relation-dir { font-size: 1rem; color: var(--accent); width: 1rem; text-align: center; }
+
+/* Term-graph native fullscreen — the wrapper is the requestFullscreen target.
+   Override the UA's black/letterboxed fullscreen box and let the card + body +
+   graph SVG flex-fill the whole viewport vertically (see OntologyGraphBrowser). */
+.og-fs-container:fullscreen,
+.og-fs-container:-webkit-full-screen {
+  width: 100vw; height: 100vh; background: var(--surface-light);
+  padding: 1rem; box-sizing: border-box;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.og-fullscreen-card { flex: 1; min-height: 0; }

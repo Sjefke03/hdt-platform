@@ -1,0 +1,203 @@
+queues:
+  management.api.request:
+    schema: ManagementApiRequest
+    description: 'management.api.request message'
+
+  management.api.response:
+    schema: ManagementApiResponse
+    description: 'management.api.response message'
+
+  management.executable.request:
+    schema: ManagementExecutableRequest
+    description: 'management.executable.request message'
+
+  management.executable.response:
+    schema: ManagementExecutableResponse
+    description: 'management.executable.response message'
+
+  management.executable.upload:
+    schema: ManagementExecutableUpload
+    description: 'management.executable.upload message'
+
+  management.orchestrator.request:
+    schema: ManagementOrchestratorRequest
+    description: 'management.orchestrator.request message'
+
+  management.orchestrator.response:
+    schema: ManagementOrchestratorResponse
+    description: 'management.orchestrator.response message'
+
+  executable.manager.request:
+    schema: ExecutableManagerRequest
+    description: 'executable.manager.request message'
+
+  executable.manager.response:
+    schema: ExecutableManagerResponse
+    description: 'executable.manager.response message'
+
+  executable.orchestrator.pickup:
+    schema: ExecutableOrchestratorPickup
+    description: 'executable.orchestrator.pickup message'
+
+  executable.runner.request:
+    schema: ExecutableRunnerRequest
+    description: 'executable.runner.request message'
+
+  executable.runner.results:
+    schema: ExecutableRunnerResults
+    description: 'executable.runner.results message'
+
+  executable.runner.status:
+    schema: ExecutableRunnerStatus
+    description: 'executable.runner.status message'
+
+  user.api.request:
+    schema: UserApiRequest
+    description: 'user.api.request message'
+
+  user.api.response:
+    schema: UserApiResponse
+    description: 'user.api.response message'
+
+  user.ingress.stream:
+    schema: UserIngressStream
+    description: 'user.ingress.stream message'
+
+  user.executable.request:
+    schema: UserExecutableRequest
+    description: 'user.executable.request message'
+
+  user.executable.response:
+    schema: UserExecutableResponse
+    description: 'user.executable.response message'
+
+  user.nudger.request:
+    schema: UserNudgerRequest
+    description: 'user.nudger.request message'
+
+  user.nudger.response:
+    schema: UserNudgerResponse
+    description: 'user.nudger.response message'
+
+  user.nudger.update:
+    schema: UserNudgerUpdate
+    description: 'user.nudger.update message'
+
+  management.ontology.request:
+    schema: ManagementOntologyRequest
+    description: 'ontology CRUD request from management_api'
+
+  management.ontology.response:
+    schema: ManagementOntologyResponse
+    description: 'ontology CRUD response from ontology_manager'
+
+  executable.orchestrator.step.complete:
+    schema: ExecutableOrchestratorStepComplete
+    description: 'orchestrator notifies user_data_manager that one CWL step completed'
+
+  executable.orchestrator.workflow.complete:
+    schema: ExecutableOrchestratorWorkflowComplete
+    description: 'orchestrator notifies user_data_manager that all CWL steps completed (or failed)'
+
+  management.service.upload:
+    schema: ManagementServiceUpload
+    description: 'management_api requests executable_manager to store a CWL service manifest'
+
+  management.service.response:
+    schema: ManagementServiceResponse
+    description: 'executable_manager confirms service registered or returns service list'
+
+services:
+  management_api:
+    produces:
+      - management.api.request
+      - management.executable.request
+      - management.executable.upload
+      - management.orchestrator.request
+      - management.ontology.request
+      - management.service.upload
+    consumes:
+      - management.api.response
+      - management.executable.response
+      - management.orchestrator.response
+      - management.ontology.response
+      - management.service.response
+
+  management_data_manager:
+    produces:
+      - management.api.response
+    consumes:
+      - management.api.request
+      - executable.runner.status
+
+  user_api:
+    produces:
+      - user.api.request
+      - user.executable.request
+    consumes:
+      - user.api.response
+      - user.executable.response
+
+  user_data_ingress:
+    produces:
+      - user.ingress.stream
+    consumes:
+
+  user_data_manager:
+    produces:
+      - user.api.response
+      - user.nudger.response
+      - executable.orchestrator.pickup
+      - user.nudger.update
+    consumes:
+      - user.api.request
+      - user.ingress.stream
+      - user.nudger.request
+      - executable.orchestrator.step.complete
+      - executable.orchestrator.workflow.complete
+
+  nudger:
+    produces:
+      - user.nudger.request
+    consumes:
+      - user.nudger.response
+      - user.nudger.update
+
+  orchestrator:
+    produces:
+      - executable.runner.request
+      - management.orchestrator.response
+      - executable.orchestrator.step.complete
+      - executable.orchestrator.workflow.complete
+    consumes:
+      - executable.orchestrator.pickup
+      - management.orchestrator.request
+      - executable.runner.results
+
+  executable_runners:
+    produces:
+      - executable.runner.results
+      - executable.runner.status
+      - executable.manager.request
+    consumes:
+      - executable.runner.request
+
+  executable_manager:
+    produces:
+      - executable.manager.response
+      - management.executable.response
+      - management.service.response
+      - user.executable.response
+    consumes:
+      - executable.manager.request
+      - user.executable.request
+      - management.executable.request
+      - management.executable.upload
+      - management.service.upload
+
+  ontology_manager:
+    produces:
+      - management.ontology.response
+    consumes:
+      - management.ontology.request
+

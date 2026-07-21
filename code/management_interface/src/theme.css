@@ -1,0 +1,11 @@
+/* management_interface theme — signature accent: TECH BLUE.
+   This is the one file to edit to re-theme this app. */
+:root {
+  --primary-hue: 215;
+  --secondary-hue: 200;
+
+  --accent:       var(--tech);
+  --accent-hover: var(--tech-hover);
+  --accent-bg:    var(--tech-bg);
+  --accent-line:  var(--tech-line);
+}

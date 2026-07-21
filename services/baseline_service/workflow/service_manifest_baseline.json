@@ -1,0 +1,76 @@
+{
+  "service_id": "baseline",
+  "name": "Baseline (calibrate + accumulate)",
+  "version": "1.0.0",
+  "description": "Consolidated baseline service — a cheap, non-mechanistic impulse-response glucose model registered through the SAME ontology contract as EDES. ONE workflow, two triggers: calibrate fires when the 113076002 OGTT panel completes (only when no fitted params exist yet) and persists HDT-BASELINE-PARAMS; accumulate fires per verified meal and superimposes one impulse response per meal into a continuous cumulative-glucose series (method 'baseline') scored against the patient's CGM alongside the EDES methods. Glucose-only.",
+  "ontology_version_tag": "HDT-BASELINE-1.0.0",
+  "workflow_definition": {
+    "cwlVersion": "HDT-CWL-1.1",
+    "class": "Workflow",
+    "label": "Baseline (calibrate + accumulate)",
+    "inputs": {
+      "ogtt_panel": {
+        "type": "object",
+        "ontologyTermCode": "113076002",
+        "trigger": {
+          "type": "group_complete",
+          "panel": "113076002"
+        }
+      },
+      "pretrained_params": {
+        "type": "object",
+        "ontologyTermCode": "HDT-BASELINE-PARAMS"
+      },
+      "meal_sequence": {
+        "type": "object",
+        "ontologyTermCode": "HDT-EDES-MEAL-SEQUENCE"
+      }
+    },
+    "outputs": {
+      "fitted_parameters": {
+        "type": "object",
+        "outputSource": "calibrate/fitted_parameters",
+        "ontologyTermCode": "HDT-BASELINE-PARAMS"
+      },
+      "plasma_glucose_sim": {
+        "type": "object",
+        "outputSource": "calibrate/plasma_glucose_sim",
+        "ontologyTermCode": "HDT-EDES-PLASMA-GLUCOSE"
+      },
+      "cumulative_glucose_sim": {
+        "type": "object",
+        "outputSource": "accumulate/cumulative_glucose_sim",
+        "ontologyTermCode": "14749-6"
+      }
+    },
+    "steps": {
+      "calibrate": {
+        "run": "baseline-estimator:1.0.0",
+        "when": "inputs.pretrained_params == null",
+        "in": {
+          "113076002": "ogtt_panel"
+        },
+        "out": [
+          "fitted_parameters",
+          "plasma_glucose_sim"
+        ]
+      },
+      "accumulate": {
+        "run": "baseline-cumulative:1.0.0",
+        "when": "inputs.meal_sequence != null",
+        "in": {
+          "HDT-BASELINE-PARAMS": {
+            "coalesce": [
+              "calibrate/fitted_parameters",
+              "pretrained_params"
+            ]
+          },
+          "HDT-EDES-MEAL-SEQUENCE": "meal_sequence"
+        },
+        "out": [
+          "cumulative_glucose_sim"
+        ]
+      }
+    }
+  }
+}
