@@ -11,10 +11,13 @@ not platform code (see [`demo/WALKTHROUGH.md`](demo/WALKTHROUGH.md)).
 Everything is orchestrated by one script, [`start_demo.sh`](#start_demosh--platform-bootstrap),
 which builds the images, brings the stack up, seeds a demo user, and fires the tournaments.
 
+**▶ [Video walkthrough of the system](https://youtu.be/JdgsxKATvrw)** — start here.
+
 ---
 
 ## Contents
 
+- [Video walkthrough](#video-walkthrough)
 - [Prerequisites](#prerequisites)
 - [Quickstart](#quickstart)
 - [Repository layout](#repository-layout)
@@ -29,6 +32,18 @@ which builds the images, brings the stack up, seeds a demo user, and fires the t
 - [Platform services](#platform-services)
 - [Configuration (`code/.env`)](#configuration-codeenv)
 - [Verifying it works](#verifying-it-works)
+
+---
+
+## Video walkthrough
+
+A recorded tour of the platform — what the Human Digital Twin is, how the ontology-driven
+architecture hangs together, and what the running system looks like end to end:
+
+**https://youtu.be/JdgsxKATvrw**
+
+Watch this first if you are new to the project; the sections below are the reference you need
+once you start running it yourself.
 
 ---
 
