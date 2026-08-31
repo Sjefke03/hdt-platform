@@ -11,7 +11,7 @@ not platform code (see [`demo/WALKTHROUGH.md`](demo/WALKTHROUGH.md)).
 Everything is orchestrated by one script, [`start_demo.sh`](#start_demosh--platform-bootstrap),
 which builds the images, brings the stack up, seeds a demo user, and fires the tournaments.
 
-**▶ [Video walkthrough of the system](https://youtu.be/JdgsxKATvrw)** — start here.
+**▶ [Video walkthrough of the system](#video-walkthrough)** — start here.
 
 ---
 
@@ -38,9 +38,12 @@ which builds the images, brings the stack up, seeds a demo user, and fires the t
 ## Video walkthrough
 
 A recorded tour of the platform — what the Human Digital Twin is, how the ontology-driven
-architecture hangs together, and what the running system looks like end to end:
+architecture hangs together, and what the running system looks like end to end.
 
-**https://youtu.be/JdgsxKATvrw**
+<a href="https://youtu.be/JdgsxKATvrw">
+  <img src="https://img.youtube.com/vi/JdgsxKATvrw/maxresdefault.jpg"
+       alt="Watch the HDT Platform walkthrough on YouTube" width="640">
+</a>
 
 Watch this first if you are new to the project; the sections below are the reference you need
 once you start running it yourself.
