@@ -173,6 +173,85 @@ def test_handle_model_runner_request_container_error(mocker, runner_svc):
     assert "Container exited 1" in results_payloads[0]["payload"]["error"]
 
 
+def test_handle_model_runner_request_tags_docker_stage_timings_with_the_format(mocker, runner_svc):
+    """Both formats report the same de-lumping of execution_ms, so the breakdown
+    has to say which format produced it."""
+    mocker.patch.object(
+        runner_svc, "_fetch_executable_info",
+        return_value={"executable": {"format": "docker", "image_uri": "img:1.0",
+                                     "execution_command": [], "env_vars": {}}},
+    )
+    mocker.patch("executable_runners.service._run_container",
+                 return_value=({"result": 1.0}, {"exec_ms": 5}))
+
+    runner_svc.handle_model_runner_request(
+        {"message": "run", "payload": {"run_id": "r", "executable_id": "edes-cgm", "inputs": {}}})
+
+    payload = _published_payloads(runner_svc, "executable.runner.results")[0]["payload"]
+    assert payload["stage_timings"] == {"exec_ms": 5, "format": "docker"}
+
+
+# ── Format dispatch (documentation/v4/executable-formats.md §5) ───────────────
+
+def test_handle_model_runner_request_dispatches_to_the_sbml_runner(mocker, runner_svc):
+    mocker.patch.object(
+        runner_svc, "_fetch_executable_info",
+        return_value={
+            "executable_id": "mini-decay",
+            "executable": {"format": "sbml", "image_uri": None,
+                           "sbml": {"document": "<sbml/>", "checksum": "sha256:abc"}},
+        },
+    )
+    run_sbml = mocker.patch("executable_runners.service.run_sbml",
+                            return_value=({"a": 1.0}, {"format": "sbml", "cache_hit": 1}))
+    container = mocker.patch("executable_runners.service._run_container")
+
+    runner_svc.handle_model_runner_request(
+        {"message": "run", "payload": {"run_id": "r1", "executable_id": "mini-decay",
+                                       "inputs": {"decay_rate": 0.1}}})
+
+    container.assert_not_called()
+    spec, inputs = run_sbml.call_args[0]
+    assert spec["checksum"] == "sha256:abc"
+    assert inputs == {"decay_rate": 0.1}
+    assert run_sbml.call_args[1]["executable_id"] == "mini-decay"
+    # The RPC that carried the document is this format's deployment cost.
+    assert run_sbml.call_args[1]["artifact_fetch_ms"] >= 0
+
+    payload = _published_payloads(runner_svc, "executable.runner.results")[0]["payload"]
+    assert payload["status"] == "ok"
+    assert payload["outputs"] == {"a": 1.0}
+    assert payload["stage_timings"]["format"] == "sbml"
+
+
+def test_handle_model_runner_request_rejects_an_unknown_format(mocker, runner_svc):
+    mocker.patch.object(
+        runner_svc, "_fetch_executable_info",
+        return_value={"executable": {"format": "wasm"}},
+    )
+    runner_svc.handle_model_runner_request(
+        {"message": "run", "payload": {"run_id": "r2", "executable_id": "x", "inputs": {}}})
+
+    payload = _published_payloads(runner_svc, "executable.runner.results")[0]["payload"]
+    assert payload["status"] == "error"
+    assert "unknown format 'wasm'" in payload["error"]
+
+
+def test_sbml_run_without_libroadrunner_fails_with_a_clear_message(monkeypatch):
+    """The sbml import is lazy on purpose: a runner built without libroadrunner
+    still serves docker executables, and an sbml run says exactly what is missing."""
+    import sys
+    from executable_runners import sbml_utils
+
+    monkeypatch.setitem(sys.modules, "roadrunner", None)
+    sbml_utils.clear_cache()
+    with pytest.raises(RuntimeError, match="libroadrunner is not installed"):
+        sbml_utils.run_sbml(
+            {"document": "<sbml/>", "outputs": [{"name": "a", "selection": "[A]"}]},
+            {}, executable_id="mini",
+        )
+
+
 # ── _fetch_executable_info: executable_id guard (never run a foreign model's image) ─────
 
 def test_fetch_executable_info_rejects_mismatched_model_id(mocker, runner_svc):
