@@ -6,9 +6,10 @@ Running one therefore costs an integration instead of a container lifecycle —
 provided the compiled model is kept. libroadrunner compiles SBML through an LLVM
 JIT pass, which is 80 ms – 1 s; the integration that follows is 1–5 ms. So the
 compiled instance is cached per process, keyed by the document's checksum, and a
-warm run is set parameters → reset → integrate → read selections.
+warm run is reset → set the initial-value parameters → re-initialise → set the
+current-value parameters → integrate → read selections.
 
-Two things in here are load-bearing for correctness rather than speed:
+Three things in here are load-bearing for correctness rather than speed:
 
 * **The cache key is the document's sha256**, never the executable id alone. A
   re-uploaded model is a different document and must never be answered from a
@@ -18,6 +19,14 @@ Two things in here are load-bearing for correctness rather than speed:
   AST walk that admits arithmetic, literals, and calls to a fixed helper table,
   and rejects every other node kind outright. The helper set is the spec in
   documentation/v4/executable-formats.md §3.4.
+
+* **The binding order honours `apply`.** A target the document's
+  `InitialAssignment`s read (body weight, a Child-Pugh severity, a renal
+  function factor) must be written as an *initial* value before the model
+  re-initialises; written as a current value it changes nothing at all and the
+  run answers for the model's default patient while reporting success. See
+  `_bind`, and `audit_parameter_application` for the check that catches a
+  manifest which declares the wrong one.
 
 roadrunner is imported lazily so a runner image built without it still serves
 docker executables; only an sbml run fails, and with a message that says why.
@@ -41,7 +50,28 @@ from typing import Any, Dict, List, Tuple
 # heartbeat thread, a test, or a future concurrent consumer cannot interleave two
 # runs inside one model and silently mix their parameter sets.
 
-_CACHE: "OrderedDict[Tuple[str, str], Any]" = OrderedDict()
+class _Instance:
+    """A cached compiled model plus the bookkeeping a warm run needs.
+
+    `init_baseline` remembers the document's own initial value of every target
+    this process has ever written through `init(...)`. It is needed because
+    `resetAll()` resets the current state to the *stored initial* state, and
+    writing `init(target)` changes that stored initial state permanently: a
+    target written on one run and not on the next would otherwise keep the first
+    run's value forever. Every `apply: "initial"` entry of a spec is written on
+    every run (a parameter always resolves to a value or raises), so the baseline
+    only has to cover the case where the *spec* changed under an unchanged
+    document — a re-declared manifest, same checksum, same cache entry.
+    """
+
+    __slots__ = ("model", "init_baseline")
+
+    def __init__(self, model: Any):
+        self.model = model
+        self.init_baseline: Dict[str, float] = {}
+
+
+_CACHE: "OrderedDict[Tuple[str, str], _Instance]" = OrderedDict()
 _CACHE_LOCK = threading.Lock()
 _RUN_LOCK = threading.RLock()
 
@@ -94,26 +124,27 @@ def _compile(document: str):
     return rr.RoadRunner(document)
 
 
-def _acquire_model(executable_id: str, document: str, checksum: str) -> Tuple[Any, int, bool]:
-    """Return (model, compile_ms, cache_hit) for this (executable, document)."""
+def _acquire_model(executable_id: str, document: str,
+                   checksum: str) -> Tuple[_Instance, int, bool]:
+    """Return (instance, compile_ms, cache_hit) for this (executable, document)."""
     key = (executable_id, checksum)
     with _CACHE_LOCK:
-        model = _CACHE.get(key)
-        if model is not None:
+        instance = _CACHE.get(key)
+        if instance is not None:
             _CACHE.move_to_end(key)
-    if model is not None:
-        return model, 0, True
+    if instance is not None:
+        return instance, 0, True
 
     t0 = time.perf_counter()
-    model = _compile(document)
+    instance = _Instance(_compile(document))
     compile_ms = int((time.perf_counter() - t0) * 1000)
 
     with _CACHE_LOCK:
-        _CACHE[key] = model
+        _CACHE[key] = instance
         _CACHE.move_to_end(key)
         while len(_CACHE) > _cache_size():
             _CACHE.popitem(last=False)   # evict least-recently-used
-    return model, compile_ms, False
+    return instance, compile_ms, False
 
 
 # ── Input → parameter resolution ──────────────────────────────────────────────
@@ -198,6 +229,29 @@ def resolve_parameters(parameters: List[dict], inputs: dict) -> Dict[str, float]
     return resolved
 
 
+def partition_parameters(parameters: List[dict]) -> Tuple[List[dict], List[dict]]:
+    """Split the declared parameters into (`apply: "initial"`, `apply: "direct"`),
+    each in declaration order.
+
+    The two groups are written at different moments of the binding sequence, for
+    the reason in `_bind`: an `initial` target is read by the document's
+    `InitialAssignment`s and has to be in place *before* the model initialises.
+    """
+    initial, direct = [], []
+    for entry in parameters:
+        mode = entry.get("apply") or "direct"
+        if mode == "initial":
+            initial.append(entry)
+        elif mode == "direct":
+            direct.append(entry)
+        else:
+            raise ValueError(
+                f"sbml parameter '{entry.get('target', '?')}': unknown apply {mode!r} "
+                "(expected 'direct' or 'initial')"
+            )
+    return initial, direct
+
+
 def _numeric_inputs(inputs: dict) -> Dict[str, float]:
     """The plainly-numeric top-level inputs, usable as names in a `derived`
     formula. Non-numeric and nested inputs are left out rather than coerced."""
@@ -212,22 +266,51 @@ def _numeric_inputs(inputs: dict) -> Dict[str, float]:
     return names
 
 
+def defaulted_input_values(parameters: List[dict], inputs: dict) -> Dict[str, float]:
+    """The values an absent input took from a parameter's `default`, keyed by the
+    *input* name.
+
+    A `derived` formula names request inputs (`0.5 * body_weight`). When the
+    request omits an optional input, the manifest has already said what to assume
+    — the `default` of the parameter that binds it — and a formula must see that
+    same number rather than fail the run over an input the manifest declared a
+    default for. Only identifier-like input names are exposed, like
+    `_numeric_inputs`; a dotted path or a term code with dots is not a formula
+    name in the first place.
+    """
+    names: Dict[str, float] = {}
+    for entry in parameters:
+        key = entry.get("input")
+        if not key or not isinstance(key, str) or not key.isidentifier():
+            continue
+        if _lookup_input(inputs, key) is not None:
+            continue                    # the request carries it; it wins
+        if entry.get("default") is None:
+            continue
+        names[key] = _as_number(entry["default"], f"sbml parameter default for '{key}'")
+    return names
+
+
 def resolve_derived(derived: List[dict], inputs: dict,
-                    parameters: Dict[str, float]) -> Dict[str, float]:
+                    parameters: Dict[str, float],
+                    parameter_entries: List[dict] = ()) -> Dict[str, float]:
     """Evaluate the covariate → parameter formulas.
 
-    A formula sees the numeric request inputs and the already-resolved parameter
-    targets, and nothing else; it is evaluated in the same sandbox as an output
-    `expr`, minus the time-course helpers (there is no course yet).
+    A formula sees the numeric request inputs, the values absent inputs took from
+    a parameter `default`, and the already-resolved parameter targets — and
+    nothing else. It is evaluated in the same sandbox as an output `expr`, minus
+    the time-course helpers (there is no course yet) and plus the scalar ones
+    (`log`, `log10`), which need no course.
     """
-    names = {**_numeric_inputs(inputs), **parameters}
+    names = {**defaulted_input_values(list(parameter_entries), inputs),
+             **_numeric_inputs(inputs), **parameters}
     out: Dict[str, float] = {}
     for entry in derived:
         target = entry.get("target")
         formula = entry.get("formula")
         if not target or not formula:
             raise ValueError("sbml derived entry needs both `target` and `formula`")
-        out[target] = evaluate_expression(formula, names, {})
+        out[target] = evaluate_expression(formula, names, dict(SCALAR_HELPERS))
         names[target] = out[target]     # a later formula may build on an earlier one
     return out
 
@@ -408,6 +491,56 @@ class TimeCourse:
         col = self.column(selection)
         return self.times[col.index(max(col))]
 
+    def _loglinear_fit(self, selection: str, t0: float, t1: float) -> Tuple[float, float]:
+        """Least-squares fit of ln(value) against time over the sampled points in
+        [t0, t1]; returns (slope, intercept).
+
+        The fit is over the points the integrator actually produced — no
+        resampling, no interpolation — so the window has to contain at least two
+        of them, and a looser `steps` gives a coarser fit rather than a wrong one.
+        A terminal log-linear phase is the whole point of this helper (PDR, a
+        half-life), and a non-positive value in the window means the window is not
+        in that phase: that is reported, never quietly dropped or floored.
+        """
+        col = self.column(selection)
+        lo, hi = float(t0), float(t1)
+        if hi < lo:
+            raise ExpressionError(
+                f"log-linear window [{lo}, {hi}] on {selection!r} ends before it starts"
+            )
+        points = [(t, v) for t, v in zip(self.times, col) if lo <= t <= hi]
+        if len(points) < 2:
+            raise ExpressionError(
+                f"log-linear fit of {selection!r} over [{lo}, {hi}] needs at least two "
+                f"sampled points, found {len(points)} — widen the window or raise "
+                "`simulation.steps`"
+            )
+        bad = [(t, v) for t, v in points if v <= 0.0]
+        if bad:
+            raise ExpressionError(
+                f"log-linear fit of {selection!r} over [{lo}, {hi}] met a non-positive "
+                f"value ({bad[0][1]} at t = {bad[0][0]}): ln is undefined there, so this "
+                "window is not a log-linear phase of the course"
+            )
+        n = float(len(points))
+        ts = [t for t, _ in points]
+        ys = [math.log(v) for _, v in points]
+        mean_t = sum(ts) / n
+        mean_y = sum(ys) / n
+        sxx = sum((t - mean_t) ** 2 for t in ts)
+        if sxx == 0.0:
+            raise ExpressionError(
+                f"log-linear fit of {selection!r} over [{lo}, {hi}] has no spread in time"
+            )
+        slope = sum((t - mean_t) * (y - mean_y) for t, y in zip(ts, ys)) / sxx
+        return slope, mean_y - slope * mean_t
+
+    def loglinear_slope(self, selection: str, t0: float, t1: float) -> float:
+        return self._loglinear_fit(selection, t0, t1)[0]
+
+    def loglinear_intercept(self, selection: str, t0: float, t1: float) -> float:
+        return self._loglinear_fit(selection, t0, t1)[1]
+
     def helpers(self) -> Dict[str, Any]:
         """Exactly the helper set of §3.4 — no more, and no builtins."""
         return {
@@ -418,18 +551,47 @@ class TimeCourse:
             "final": lambda sel: self.column(sel)[-1],
             "initial": lambda sel: self.column(sel)[0],
             "auc": self.auc,
+            "loglinear_slope": self.loglinear_slope,
+            "loglinear_intercept": self.loglinear_intercept,
             "abs": abs,
             "min": min,
             "max": max,
             "round": round,
             "len": len,
+            **SCALAR_HELPERS,
         }
+
+
+def _log(value: float, base: str = "e") -> float:
+    """`log(x)` / `log10(x)` with the domain error named.
+
+    A PK readout reaches for a logarithm on a concentration, and a concentration
+    is zero at t = 0 and can be driven to zero by a long window. Returning -inf
+    there would travel into an output as a number; this says what happened.
+    """
+    x = float(value)
+    if x <= 0.0:
+        raise ExpressionError(
+            f"log{'' if base == 'e' else base}({x}) is undefined — the argument of a "
+            "logarithm must be strictly positive (a concentration is zero at t = 0 and "
+            "may be zero at the end of a long window)"
+        )
+    return math.log(x) if base == "e" else math.log10(x)
+
+
+# Helpers that need no time course: usable in an output `expr` and in a `derived`
+# formula alike.
+SCALAR_HELPERS: Dict[str, Any] = {
+    "log": lambda x: _log(x, "e"),
+    "log10": lambda x: _log(x, "10"),
+}
 
 
 # Helpers whose first argument is a selection string. Their literal arguments are
 # what tells the runner which columns to ask the integrator for, so they must be
 # string literals — a computed selection could not be known before the run.
-_SELECTION_HELPERS = ("value", "maximum", "minimum", "t_of_max", "final", "initial", "auc")
+_SELECTION_HELPERS = ("value", "maximum", "minimum", "t_of_max", "final", "initial", "auc",
+                      "loglinear_slope", "loglinear_intercept")
 
 
 def selections_in_expression(expr: str) -> List[str]:
@@ -477,24 +639,67 @@ def declared_selections(outputs: List[dict]) -> List[str]:
 
 # ── The run ───────────────────────────────────────────────────────────────────
 
-def _bind(model, parameters: Dict[str, float], derived: Dict[str, float]) -> None:
-    """resetAll(), then write every resolved target.
+def _set_value(model, target: str, value: float) -> None:
+    """Write one target, naming it if roadrunner refuses.
 
-    resetAll() comes first and resets *everything* — species and parameters — to
-    the document's initial state, so a warm instance behaves exactly like a freshly
-    compiled one. Writing a target that the document computes from an assignment
-    rule is an error in the manifest, not a warning: roadrunner refuses it, and
-    that refusal is surfaced with the target named rather than swallowed, because
-    a silently-ignored parameter is a wrong result that looks right.
+    Writing a target the document computes from an *assignment rule* is an error
+    in the manifest, not a warning: roadrunner refuses it, and that refusal is
+    surfaced with the target named rather than swallowed, because a
+    silently-ignored parameter is a wrong result that looks right.
     """
+    try:
+        model.setValue(target, value)
+    except Exception as exc:   # noqa: BLE001 — roadrunner raises bare RuntimeError
+        raise RuntimeError(f"cannot set '{target}' = {value} on this model: {exc}") from exc
+
+
+def _bind(instance: _Instance, initial: Dict[str, float],
+          direct: Dict[str, float], derived: Dict[str, float]) -> None:
+    """Put the model in this run's state. The order is load-bearing:
+
+    1. `resetAll()` — species, parameters and compartments back to the stored
+       initial state, so a warm instance behaves like a freshly compiled one.
+    2. every `apply: "initial"` target, written as `init(<target>)`. roadrunner
+       2.12 recomputes the document's `InitialAssignment`s against the new initial
+       value on that write, so body weight reaches body surface area, the organ
+       volumes and the blood flows that are computed from it. Written as a plain
+       current value (step 4) such a target changes *nothing*: the assignments
+       already ran, and the run would answer for the model's default patient
+       while reporting success.
+    3. `reset()` — re-initialise the species from the (now recomputed) initial
+       concentrations and compartment sizes. Writing `init(...)` fixes the
+       initial values; this is what makes the integrator start from them.
+    4. the `direct` targets and the `derived` formulas, as current values. They
+       come *after* the reset, which would otherwise discard them.
+
+    Steps 2 and 3 also restore any target a previous run of a *different* spec
+    wrote through `init(...)` and this one does not, since `resetAll()` resets to
+    the stored initial state rather than to the document (see `_Instance`).
+    """
+    model = instance.model
     model.resetAll()
-    for target, value in list(parameters.items()) + list(derived.items()):
-        try:
-            model.setValue(target, value)
-        except Exception as exc:   # noqa: BLE001 — roadrunner raises bare RuntimeError
-            raise RuntimeError(
-                f"cannot set '{target}' = {value} on this model: {exc}"
-            ) from exc
+
+    stale = [t for t in instance.init_baseline if t not in initial]
+    for target in stale:
+        _set_value(model, f"init({target})", instance.init_baseline.pop(target))
+
+    for target, value in initial.items():
+        if target not in instance.init_baseline:
+            try:
+                instance.init_baseline[target] = float(model.getValue(f"init({target})"))
+            except Exception as exc:   # noqa: BLE001 — roadrunner raises bare RuntimeError
+                raise RuntimeError(
+                    f"cannot read the initial value of '{target}' on this model "
+                    f"({exc}) — a parameter declared `apply: \"initial\"` must name a "
+                    "target with an initial value (a parameter, species or compartment)"
+                ) from exc
+        _set_value(model, f"init({target})", value)
+
+    if initial or stale:
+        model.reset()
+
+    for target, value in list(direct.items()) + list(derived.items()):
+        _set_value(model, target, value)
 
 
 def _configure_integrator(model, simulation: dict) -> None:
@@ -589,15 +794,20 @@ def run_sbml(spec: dict, inputs: dict, executable_id: str = "",
         "format": "sbml",
     }
 
-    model, compile_ms, cache_hit = _acquire_model(executable_id, document, checksum)
+    instance, compile_ms, cache_hit = _acquire_model(executable_id, document, checksum)
+    model = instance.model
     stages["compile_ms"] = compile_ms
     stages["cache_hit"] = 1 if cache_hit else 0
 
+    initial_entries, direct_entries = partition_parameters(spec.get("parameters") or [])
+
     with _RUN_LOCK:
         t0 = time.perf_counter()
-        parameters = resolve_parameters(spec.get("parameters") or [], inputs)
-        derived = resolve_derived(spec.get("derived") or [], inputs, parameters)
-        _bind(model, parameters, derived)
+        initial = resolve_parameters(initial_entries, inputs)
+        direct = resolve_parameters(direct_entries, inputs)
+        derived = resolve_derived(spec.get("derived") or [], inputs,
+                                  {**initial, **direct}, spec.get("parameters") or [])
+        _bind(instance, initial, direct, derived)
         _configure_integrator(model, simulation)
         stages["io_put_ms"] = int((time.perf_counter() - t0) * 1000)
 
@@ -621,3 +831,145 @@ def run_sbml(spec: dict, inputs: dict, executable_id: str = "",
         )
 
     return emitted, stages
+
+
+# ── Packaging-time audit of `apply` ───────────────────────────────────────────
+#
+# A parameter declared `apply: "direct"` that the document only reads in its
+# `InitialAssignment`s is the format's one silent failure mode: the run succeeds,
+# the manifest looks right, and the answer is the model's default patient. The
+# run path cannot afford to probe for it — that would double the integrations of
+# every single run — so the probe lives here, for the packaging harness, the
+# uploader and the tests to call once per manifest.
+
+def _probe_value(resolved: float, entry: dict, perturbation: float):
+    """A value inside the entry's declared domain that differs from `resolved`.
+
+    Scaling the resolved value is the first choice — it keeps the probe in the
+    physiological neighbourhood — but it does nothing to a zero and may leave the
+    declared [min, max], so the fallbacks walk outwards and finally to the middle
+    of the declared domain. `None` means the entry admits no other value.
+    """
+    low = float(entry["min"]) if entry.get("min") is not None else -math.inf
+    high = float(entry["max"]) if entry.get("max") is not None else math.inf
+    candidates = [resolved * perturbation, resolved / perturbation,
+                  resolved + 1.0, resolved - 1.0]
+    if math.isfinite(low) and math.isfinite(high):
+        candidates.append((low + high) / 2.0)
+        candidates += [high, low]
+    for candidate in candidates:
+        if candidate != resolved and low <= candidate <= high:
+            return candidate
+    return None
+
+
+def audit_parameter_application(spec: dict, inputs: dict = None,
+                                perturbation: float = 1.1) -> List[Dict[str, Any]]:
+    """Report, per declared parameter, whether its declared `apply` actually bites.
+
+    For each entry the model is run three times — at the resolved value, with the
+    value perturbed and written the declared way, and with it perturbed and
+    written the *other* way — and the finished courses are compared. The verdict
+    is one of:
+
+    * `"effective"` — the declared `apply` changes the result. Nothing to do.
+    * `"initial_assignment_only"` — a `direct` target that changes nothing
+      written directly and something written as an initial value. **The manifest
+      is wrong**: it must declare `apply: "initial"`.
+    * `"not_initial_assignment_only"` — the mirror case: an `initial` target that
+      only bites as a current value.
+    * `"no_effect"` — neither way changes anything the declared outputs read. The
+      parameter is either irrelevant to these outputs or not reached at all;
+      worth a look, but it may be legitimate (an output-independent covariate).
+    * `"not_probed"` — the declared domain admits no value other than the resolved
+      one (a pinned `const`), so there is nothing to compare.
+
+    Costs 3 integrations and one compile per parameter, so it is a packaging-time
+    check, never part of a run. Returns the report; raising is left to the caller.
+    """
+    document = spec.get("document")
+    if not document:
+        raise RuntimeError("sbml executable carries no document")
+    simulation = spec.get("simulation") or {}
+    selections = declared_selections(spec.get("outputs") or [])
+    entries = spec.get("parameters") or []
+    inputs = inputs or {}
+
+    model = _compile(document)
+    instance = _Instance(model)
+
+    def digest(entry_overrides: Dict[str, dict]) -> Tuple[float, ...]:
+        """Integrate with some parameter entries replaced, and summarise."""
+        patched = [dict(e, **entry_overrides.get(e.get("target", ""), {})) for e in entries]
+        initial_entries, direct_entries = partition_parameters(patched)
+        initial = resolve_parameters(initial_entries, inputs)
+        direct = resolve_parameters(direct_entries, inputs)
+        derived = resolve_derived(spec.get("derived") or [], inputs,
+                                  {**initial, **direct}, patched)
+        _bind(instance, initial, direct, derived)
+        _configure_integrator(model, simulation)
+        course = _integrate(model, simulation, selections)
+        return tuple(math.fsum(course.column(sel)) for sel in selections)
+
+    def differs(a: Tuple[float, ...], b: Tuple[float, ...]) -> bool:
+        """Did the probe move the course *beyond integrator noise*?
+
+        Two integrations of the same system are not bit-identical (CVODE restarts
+        from a different internal state), so an exact comparison would call every
+        parameter effective. A relative difference of 1e-6 is four orders of
+        magnitude above the noise seen on these models and far below any effect
+        worth declaring a parameter for.
+        """
+        return any(abs(x - y) > 1e-6 * max(abs(x), abs(y), 1e-30) for x, y in zip(a, b))
+
+    baseline = digest({})
+    report: List[Dict[str, Any]] = []
+    for entry in entries:
+        target = entry.get("target")
+        declared = entry.get("apply") or "direct"
+        resolved = resolve_parameters([entry], inputs)[target]
+        probe = _probe_value(resolved, entry, float(perturbation))
+        if probe is None:
+            # Nothing inside the declared domain differs from the resolved value:
+            # the parameter is pinned, and there is nothing to probe.
+            report.append({
+                "target": target, "input": entry.get("input"),
+                "declared_apply": declared, "probe_value": None,
+                "baseline_value": resolved, "verdict": "not_probed",
+                "recommended_apply": declared,
+            })
+            continue
+
+        override = {"const": probe, "input": None, "default": None}
+        as_declared = digest({target: dict(override, apply=declared)})
+        other = "initial" if declared == "direct" else "direct"
+        try:
+            as_other = digest({target: dict(override, apply=other)})
+        except RuntimeError:
+            # roadrunner refuses init(<target>) for a target with no initial value
+            # (a target driven by an assignment rule, say). That is an answer too.
+            as_other = as_declared
+
+        declared_bites = differs(as_declared, baseline)
+        other_bites = differs(as_other, baseline)
+        if declared_bites:
+            verdict = "effective"
+        elif other_bites:
+            verdict = ("initial_assignment_only" if declared == "direct"
+                       else "not_initial_assignment_only")
+        else:
+            verdict = "no_effect"
+        report.append({
+            "target": target,
+            "input": entry.get("input"),
+            "declared_apply": declared,
+            "probe_value": probe,
+            "baseline_value": resolved,
+            "effective_as_declared": declared_bites,
+            "effective_as_" + other: other_bites,
+            "verdict": verdict,
+            "recommended_apply": (other if verdict in ("initial_assignment_only",
+                                                       "not_initial_assignment_only")
+                                  else declared),
+        })
+    return report

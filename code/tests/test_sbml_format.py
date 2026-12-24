@@ -148,6 +148,25 @@ def test_sbml_parameter_needs_a_source():
                  outputs=[{"name": "a", "selection": "[A]"}])
 
 
+def test_sbml_parameter_apply_defaults_to_direct_and_admits_initial():
+    spec = SbmlSpec(
+        document=MINI_SBML_DOCUMENT,
+        parameters=[{"target": "k", "const": 0.1},
+                    {"target": "BW", "input": "body_weight", "default": 70,
+                     "apply": "initial"}],
+        outputs=[{"name": "a", "selection": "[A]"}],
+    )
+    assert spec.parameters[0].apply == "direct"
+    assert spec.parameters[1].apply == "initial"
+
+
+def test_sbml_parameter_rejects_an_unknown_apply():
+    with pytest.raises(ValidationError, match="apply must be 'direct' or 'initial'"):
+        SbmlSpec(document=MINI_SBML_DOCUMENT,
+                 parameters=[{"target": "BW", "const": 70, "apply": "reset"}],
+                 outputs=[{"name": "a", "selection": "[A]"}])
+
+
 # ── Repository: storage round-trip ────────────────────────────────────────────
 
 def test_upsert_sbml_executable_stores_document_and_checksum(executable_repo, db_session_factory):

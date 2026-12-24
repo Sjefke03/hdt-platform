@@ -12,11 +12,13 @@ import pytest
 
 from executable_runners import sbml_utils
 from executable_runners.sbml_utils import (
-    ExpressionError, TimeCourse, clear_cache, declared_selections, document_checksum,
-    evaluate_expression, resolve_derived, resolve_parameters, run_sbml,
-    selections_in_expression,
+    ExpressionError, TimeCourse, audit_parameter_application, clear_cache,
+    declared_selections, document_checksum, evaluate_expression, partition_parameters,
+    resolve_derived, resolve_parameters, run_sbml, selections_in_expression,
 )
-from tests.sbml_fixtures import MINI_SBML_DOCUMENT, VARIANT_SBML_DOCUMENT, mini_sbml_spec
+from tests.sbml_fixtures import (
+    MINI_SBML_DOCUMENT, VARIANT_SBML_DOCUMENT, initial_assignment_spec, mini_sbml_spec,
+)
 
 roadrunner = pytest.importorskip("roadrunner", reason="libroadrunner not installed")
 
@@ -123,6 +125,35 @@ def test_resolve_derived_can_build_on_an_earlier_formula():
         {},
     )
     assert derived["f_scaled"] == pytest.approx(2.4)
+
+
+def test_resolve_derived_sees_a_parameter_default_for_an_absent_input():
+    """An optional input the request omits: the manifest has already said what to
+    assume (the `default` of the parameter that binds it), and a formula over that
+    input must see the same number instead of failing the run. This is the ICG
+    model's `0.5 * body_weight` bolus with body weight left out of the request."""
+    derived = resolve_derived(
+        [{"target": "IVDOSE_icg", "formula": "0.5 * body_weight"}],
+        {"sex": 0.0},
+        {"BW": 75.0},
+        [{"input": "body_weight", "target": "BW", "default": 75.0}],
+    )
+    assert derived["IVDOSE_icg"] == pytest.approx(37.5)
+
+
+def test_resolve_derived_prefers_the_request_input_over_the_default():
+    derived = resolve_derived(
+        [{"target": "IVDOSE_icg", "formula": "0.5 * body_weight"}],
+        {"body_weight": 60.0},
+        {"BW": 60.0},
+        [{"input": "body_weight", "target": "BW", "default": 75.0}],
+    )
+    assert derived["IVDOSE_icg"] == pytest.approx(30.0)
+
+
+def test_resolve_derived_still_rejects_an_input_nothing_declares():
+    with pytest.raises(ExpressionError, match="unknown name 'body_weight'"):
+        resolve_derived([{"target": "d", "formula": "body_weight"}], {}, {}, [])
 
 
 def test_resolve_derived_cannot_see_non_numeric_inputs():
@@ -419,3 +450,216 @@ def test_run_sbml_against_the_reference_model():
     _, warm = run_sbml(spec, {"body_weight": 85}, executable_id="icg")
     assert warm["cache_hit"] == 1 and warm["compile_ms"] == 0
     assert warm["exec_ms"] <= cold["compile_ms"]   # the whole point of the format
+
+
+# ── `apply`: initial-assignment targets ───────────────────────────────────────
+#
+# The document behind these tests computes A's initial concentration from BW
+# through an `InitialAssignment` and reads BW nowhere else — the minimal form of
+# what body weight does in a PBPK model, where it feeds the body surface area,
+# the organ volumes and the blood flows, all computed once at initialisation.
+
+def test_partition_parameters_splits_on_apply_and_keeps_order():
+    initial, direct = partition_parameters([
+        {"target": "a"},
+        {"target": "b", "apply": "initial"},
+        {"target": "c", "apply": "direct"},
+        {"target": "d", "apply": "initial"},
+    ])
+    assert [e["target"] for e in initial] == ["b", "d"]
+    assert [e["target"] for e in direct] == ["a", "c"]
+
+
+def test_partition_parameters_rejects_an_unknown_apply():
+    with pytest.raises(ValueError, match="unknown apply"):
+        partition_parameters([{"target": "BW", "apply": "later"}])
+
+
+def test_apply_direct_on_an_initial_assignment_target_changes_nothing():
+    """The bug this exists to keep fixed: declared `direct`, the parameter is
+    written as a current value *after* the initial assignments have already run,
+    so the model answers for its own default patient — and reports success."""
+    spec = initial_assignment_spec(apply="direct")
+    light, _ = run_sbml(spec, {"body_weight": 50}, executable_id="ia")
+    heavy, _ = run_sbml(spec, {"body_weight": 150}, executable_id="ia")
+
+    assert light["a_initial"] == pytest.approx(7.0)      # the document's own BW = 70
+    assert heavy["a_initial"] == pytest.approx(7.0)
+    assert light["a_auc"] == pytest.approx(heavy["a_auc"])
+
+
+def test_apply_initial_reaches_the_initial_assignments():
+    spec = initial_assignment_spec(apply="initial")
+    light, _ = run_sbml(spec, {"body_weight": 50}, executable_id="ia")
+    heavy, _ = run_sbml(spec, {"body_weight": 150}, executable_id="ia")
+
+    assert light["a_initial"] == pytest.approx(5.0)      # BW / 10
+    assert heavy["a_initial"] == pytest.approx(15.0)
+    assert heavy["a_auc"] == pytest.approx(3.0 * light["a_auc"], rel=1e-9)
+    assert light["a_course"]["values"][0] == pytest.approx(5.0)
+
+
+def test_apply_initial_does_not_leak_between_runs_on_a_warm_instance():
+    """`resetAll()` resets to the *stored* initial state, and writing `init(...)`
+    changes that stored state — so a leak here would make run N depend on run
+    N-1. The second run on the warm instance must equal a cold run at the same
+    weight, value for value."""
+    spec = initial_assignment_spec(apply="initial")
+    first, _ = run_sbml(spec, {"body_weight": 120}, executable_id="ia")
+    second, warm = run_sbml(spec, {"body_weight": 60}, executable_id="ia")
+    assert warm["cache_hit"] == 1
+
+    clear_cache()
+    cold, cold_stages = run_sbml(spec, {"body_weight": 60}, executable_id="ia")
+    assert cold_stages["cache_hit"] == 0
+
+    assert first["a_initial"] == pytest.approx(12.0)
+    assert second["a_initial"] == cold["a_initial"] == pytest.approx(6.0)
+    assert second["a_auc"] == cold["a_auc"]
+    assert second["a_course"]["values"] == cold["a_course"]["values"]
+
+
+def test_apply_initial_is_restored_when_a_later_spec_stops_writing_it():
+    """A re-declared manifest over an unchanged document keeps the same cache
+    entry. A target the old spec wrote through `init(...)` and the new one does
+    not must go back to the document's value, not keep the old run's."""
+    heavy = initial_assignment_spec(apply="initial")
+    run_sbml(heavy, {"body_weight": 150}, executable_id="ia")
+
+    unbound = initial_assignment_spec(apply="initial", parameters=[])
+    outputs, stages = run_sbml(unbound, {}, executable_id="ia")
+    assert stages["cache_hit"] == 1
+    assert outputs["a_initial"] == pytest.approx(7.0)     # the document's BW = 70
+
+
+def test_apply_initial_on_a_target_without_an_initial_value_is_named():
+    spec = initial_assignment_spec(
+        apply="initial",
+        parameters=[{"target": "no_such_parameter", "const": 1.0, "apply": "initial"}],
+    )
+    with pytest.raises(RuntimeError, match="no_such_parameter"):
+        run_sbml(spec, {}, executable_id="ia")
+
+
+# ── The packaging-time audit of `apply` ───────────────────────────────────────
+
+def test_audit_reports_an_initial_assignment_only_target():
+    report = audit_parameter_application(initial_assignment_spec(apply="direct"),
+                                         {"body_weight": 80})
+    assert len(report) == 1
+    entry = report[0]
+    assert entry["target"] == "BW"
+    assert entry["verdict"] == "initial_assignment_only"
+    assert entry["recommended_apply"] == "initial"
+    assert entry["effective_as_declared"] is False
+
+
+def test_audit_accepts_a_correctly_declared_initial_target():
+    report = audit_parameter_application(initial_assignment_spec(apply="initial"),
+                                         {"body_weight": 80})
+    assert report[0]["verdict"] == "effective"
+    assert report[0]["recommended_apply"] == "initial"
+
+
+def test_audit_accepts_an_ordinary_direct_target():
+    report = audit_parameter_application(mini_sbml_spec(), {"decay_rate": 0.1})
+    assert [e["verdict"] for e in report] == ["effective"]
+
+
+def test_audit_reports_a_parameter_no_output_can_see():
+    """`k2` only feeds an assignment rule no declared output reads: neither way of
+    writing it changes anything. Not necessarily a bug — but visible."""
+    spec = mini_sbml_spec(parameters=[{"target": "k2", "const": 2.0, "min": 0, "max": 4}])
+    report = audit_parameter_application(spec, {})
+    assert report[0]["verdict"] == "no_effect"
+
+
+def test_audit_does_not_probe_a_pinned_parameter():
+    spec = mini_sbml_spec(parameters=[{"target": "k", "const": 0.1, "min": 0.1, "max": 0.1}])
+    report = audit_parameter_application(spec, {})
+    assert report[0]["verdict"] == "not_probed"
+    assert report[0]["probe_value"] is None
+
+
+# ── log and the log-linear fit helpers ────────────────────────────────────────
+
+def test_log_helpers_over_a_course():
+    course = TimeCourse([0.0, 1.0], {"[A]": [10.0, 1.0]})
+    helpers = course.helpers()
+    assert evaluate_expression("log(final('[A]'))", {}, helpers) == pytest.approx(0.0)
+    assert evaluate_expression("log10(initial('[A]'))", {}, helpers) == pytest.approx(1.0)
+    assert evaluate_expression("log(2.718281828459045)", {}, helpers) == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize("expr", ["log(0)", "log(-1)", "log10(0)", "log10(-2)"])
+def test_log_rejects_a_non_positive_argument(expr):
+    with pytest.raises(ExpressionError, match="strictly positive"):
+        evaluate_expression(expr, {}, TimeCourse([0.0], {"[A]": [1.0]}).helpers())
+
+
+def test_log_is_available_in_a_derived_formula():
+    derived = resolve_derived([{"target": "f", "formula": "log(dose) / log(10)"}],
+                              {"dose": 100.0}, {})
+    assert derived["f"] == pytest.approx(2.0)
+
+
+def test_loglinear_fit_recovers_an_analytic_exponential_decay():
+    """The reason these helpers exist: ln(C) against t over a first-order decay is
+    a straight line of slope -k, so the fit must return -k and ln(C0)."""
+    k, c0 = 0.1, 10.0
+    times = [i * 0.5 for i in range(41)]
+    course = TimeCourse(times, {"[A]": [c0 * pow(2.718281828459045, -k * t) for t in times]})
+    helpers = course.helpers()
+    assert evaluate_expression("loglinear_slope('[A]', 0, 20)", {}, helpers) \
+        == pytest.approx(-k, rel=1e-9)
+    assert evaluate_expression("loglinear_intercept('[A]', 0, 20)", {}, helpers) \
+        == pytest.approx(2.302585092994046, rel=1e-9)
+    # the two readouts the helpers were added for
+    assert evaluate_expression("-100 * loglinear_slope('[A]', 0, 20)", {}, helpers) \
+        == pytest.approx(10.0)
+    assert evaluate_expression("log(2) / -loglinear_slope('[A]', 0, 20)", {}, helpers) \
+        == pytest.approx(6.931471805599453, rel=1e-9)
+
+
+def test_loglinear_slope_on_the_integrated_decay_model():
+    """The same fit over a course the integrator produced, not a formula: the
+    minimal document decays at k = 0.1, so the slope must come back as -0.1."""
+    spec = mini_sbml_spec(
+        simulation={"start": 0, "end": 20, "steps": 40, "time_scale": 1.0,
+                    "absolute_tolerance": 1e-10, "relative_tolerance": 1e-10},
+        outputs=[
+            {"name": "pdr", "kind": "scalar", "expr": "-100 * loglinear_slope('[A]', 0, 20)"},
+            {"name": "half_life", "kind": "scalar",
+             "expr": "log(2) / -loglinear_slope('[A]', 0, 20)"},
+            {"name": "c0_fit", "kind": "scalar",
+             "expr": "loglinear_intercept('[A]', 0, 20)"},
+        ],
+    )
+    outputs, _ = run_sbml(spec, {"decay_rate": 0.1}, executable_id="mini")
+    assert outputs["pdr"] == pytest.approx(10.0, rel=1e-5)
+    assert outputs["half_life"] == pytest.approx(6.931471805599453, rel=1e-5)
+    assert outputs["c0_fit"] == pytest.approx(2.302585092994046, rel=1e-5)
+
+
+def test_loglinear_slope_needs_two_points_in_the_window():
+    course = TimeCourse([0.0, 10.0], {"[A]": [10.0, 1.0]})
+    with pytest.raises(ExpressionError, match="at least two"):
+        evaluate_expression("loglinear_slope('[A]', 1, 2)", {}, course.helpers())
+
+
+def test_loglinear_slope_reports_a_non_positive_value_in_the_window():
+    course = TimeCourse([0.0, 1.0, 2.0], {"[A]": [0.0, 1.0, 2.0]})
+    with pytest.raises(ExpressionError, match="non-positive"):
+        evaluate_expression("loglinear_slope('[A]', 0, 2)", {}, course.helpers())
+
+
+def test_loglinear_slope_rejects_an_inverted_window():
+    course = TimeCourse([0.0, 1.0, 2.0], {"[A]": [3.0, 2.0, 1.0]})
+    with pytest.raises(ExpressionError, match="ends before it starts"):
+        evaluate_expression("loglinear_slope('[A]', 2, 0)", {}, course.helpers())
+
+
+def test_loglinear_selection_must_be_a_literal():
+    assert selections_in_expression("loglinear_slope('[A]', 0, 1)") == ["[A]"]
+    with pytest.raises(ExpressionError, match="string literal"):
+        selections_in_expression("loglinear_intercept('[A]' + '', 0, 1)")

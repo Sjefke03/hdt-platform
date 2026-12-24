@@ -67,7 +67,16 @@ class SbmlSimulation(BaseModel):
 class SbmlParameter(BaseModel):
     """Binds one model target (a parameter, a species initial value, a compartment)
     to a request input, a constant, or just a default. Exactly one *source* may be
-    named: `input` or `const`; with neither, `default` is the value."""
+    named: `input` or `const`; with neither, `default` is the value.
+
+    `apply` says *when* the value is written. `"direct"` (the default) writes the
+    current value, which is what a rate constant or an activity factor needs.
+    `"initial"` writes the model's **initial** value and re-initialises, which is
+    the only thing that works for a target the document's `InitialAssignment`s
+    read — body weight in a PBPK model feeds body surface area, organ volumes and
+    blood flows, all computed once at initialisation. Written directly, such a
+    target changes nothing at all and the run silently answers for the model's
+    default patient (see executable-formats.md §3.3)."""
     target: str
     input: Optional[str] = None            # input key, ontology term code, or dotted path
     const: Optional[float] = None
@@ -75,9 +84,15 @@ class SbmlParameter(BaseModel):
     unit: Optional[str] = None
     min: Optional[float] = None
     max: Optional[float] = None
+    apply: str = "direct"                  # direct | initial
 
     @model_validator(mode="after")
     def _one_source(self):
+        if self.apply not in ("direct", "initial"):
+            raise ValueError(
+                f"sbml parameter '{self.target}': apply must be 'direct' or 'initial', "
+                f"got {self.apply!r}"
+            )
         if self.input is not None and self.const is not None:
             raise ValueError(
                 f"sbml parameter '{self.target}': declare either `input` or `const`, not both"
