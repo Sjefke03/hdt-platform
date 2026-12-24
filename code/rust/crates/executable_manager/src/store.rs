@@ -12,7 +12,7 @@ const ACTIVE_EXECUTABLES: &str = "SELECT e.id, e.name, e.description, v.image_ur
 /// An executable as the API and the runners see it. The image is nested under `executable`;
 /// the flat keys repeat it for older readers.
 fn executable(row: &Row, definitions: Vec<Value>) -> Value {
-    let (image, command, env): (String, Option<Value>, Option<Value>) =
+    let (image, command, env): (Option<String>, Option<Value>, Option<Value>) =
         (row.get("image_uri"), row.get("execution_command"), row.get("env_vars"));
     let command = command.filter(truthy).unwrap_or_else(|| json!([]));
     json!({
