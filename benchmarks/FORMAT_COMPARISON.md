@@ -166,6 +166,10 @@ that block, because that block times a simulate and these models' per-run cost i
 
 ## 2. The finding the de-lumping produced: `apply: "initial"` dominates
 
+> **This section measures the runner as it was when the run was taken, and the cost it found has
+> since been fixed** — see the [addendum](#addendum--the-initial-value-cost-after-the-fix) at the end.
+> The analysis below is kept as it stands because it is what located the cost.
+
 The whole point of reporting stages instead of a ratio. For three of five models the warm cost is
 **not** the integration — it is the parameter bind, by one to three orders of magnitude. Taking
 `_bind` apart one roadrunner call at a time, on an already-compiled instance (a **component
@@ -404,3 +408,44 @@ than the other four put together.**
 * **Size runner replicas for the cache, not for the code.** ~51 MB for roadrunner plus the models,
   and a compile peak 1.5× the steady state.
 * **`SBML_CACHE_SIZE=8` is not free and was not measured at 8.** Five models is 227 MB here.
+
+---
+
+## Addendum — the initial-value cost after the fix
+
+§2 found that an `apply: "initial"` parameter costs 59 ms (pravastatin), 155 ms (simvastatin) or
+1960 ms (glimepiride) *per target per run*, so a warm glimepiride run cost ~7.3 s against a 5.7 ms
+integration. That has since been addressed in `code/executable_runners/sbml_utils.py` (commit
+`a9b41db`), after this run was taken.
+
+What the cost turned out to be: `setValue("init(X)", v)` is not a write in libroadrunner 2.12 but a
+full `regenerateModel(forceRegenerate=True)` — the document is re-read and the model re-JITted
+through LLVM — and it was paid unconditionally, for a value the model already held as readily as for
+a new one. Reading the same value back costs ~5 µs. Two changes follow from that asymmetry: the
+binder reads `init(<target>)` and skips a write that would change nothing, and a cached document may
+hold more than one compiled instance, each pinned to a resolved initial-parameter vector
+(`SBML_INIT_VARIANTS`, default 2), so alternating patients find an instance already in the right
+state. `MUTABLE_INITIAL_CONDITIONS`, `VALIDATION_IN_REGENERATION=False`, the LLJIT optimisation level
+and thread count, the MCJIT backend and disabling the LLVM symbol cache were each measured against
+the real glimepiride document; none avoids or materially shrinks the pass.
+
+Warm run, median of 20, same host, **measured during that work rather than by this harness** — these
+numbers have not been reproduced by a `format_compare.py` run, which is why they are quoted here
+rather than written into the tables above:
+
+| model | repeated patient | two alternating patients |
+|---|---|---|
+| glimepiride-pbpk | 5982 → **8.0 ms** | 4769 → **5.7 ms** |
+| pravastatin-pbpk | 143 → **5.1 ms** | 76 → **5.8 ms** |
+| simvastatin-pbpk | 205 → **5.0 ms** | — |
+
+The 34 reference-fixture cases and the cross-run leak test stay green at 1, 2 and 4 variants.
+
+What this does **not** change: the first run of a patient whose initial vector is new still pays one
+regeneration per changed target, so a workload that never repeats a patient is still bound by it; and
+each extra pinned instance is a whole compiled model in RSS, on top of the §5 figures. The guidance in
+the last section therefore stands with one amendment — `apply: "initial"` is a cost declaration about
+*changing* a covariate, not about using one.
+
+Re-running `python benchmarks/format_compare.py --phases sbml,bind` on the current code would put
+these numbers in the tables properly; it was not done here.
