@@ -417,7 +417,7 @@ def test_run_sbml_stage_timings_cover_the_documented_keys():
     assert set(stages) == {
         "image_check_ms", "image_pull_ms", "artifact_fetch_ms", "compile_ms",
         "create_ms", "start_ms", "io_put_ms", "exec_ms", "io_get_ms",
-        "cache_hit", "format",
+        "cache_hit", "format", "init_writes", "init_writes_skipped",
     }
     assert stages["artifact_fetch_ms"] == 7
     assert stages["image_check_ms"] == stages["image_pull_ms"] == 0
@@ -499,11 +499,16 @@ def test_apply_initial_reaches_the_initial_assignments():
     assert light["a_course"]["values"][0] == pytest.approx(5.0)
 
 
-def test_apply_initial_does_not_leak_between_runs_on_a_warm_instance():
+def test_apply_initial_does_not_leak_between_runs_on_a_warm_instance(monkeypatch):
     """`resetAll()` resets to the *stored* initial state, and writing `init(...)`
     changes that stored state — so a leak here would make run N depend on run
     N-1. The second run on the warm instance must equal a cold run at the same
-    weight, value for value."""
+    weight, value for value.
+
+    Pinned to one instance per document, because that is the case with a leak to
+    have: the second patient is *rebound* into the first one's model rather than
+    given a variant instance of its own."""
+    monkeypatch.setenv("SBML_INIT_VARIANTS", "1")
     spec = initial_assignment_spec(apply="initial")
     first, _ = run_sbml(spec, {"body_weight": 120}, executable_id="ia")
     second, warm = run_sbml(spec, {"body_weight": 60}, executable_id="ia")
@@ -519,10 +524,13 @@ def test_apply_initial_does_not_leak_between_runs_on_a_warm_instance():
     assert second["a_course"]["values"] == cold["a_course"]["values"]
 
 
-def test_apply_initial_is_restored_when_a_later_spec_stops_writing_it():
+def test_apply_initial_is_restored_when_a_later_spec_stops_writing_it(monkeypatch):
     """A re-declared manifest over an unchanged document keeps the same cache
     entry. A target the old spec wrote through `init(...)` and the new one does
-    not must go back to the document's value, not keep the old run's."""
+    not must go back to the document's value, not keep the old run's. Pinned to
+    one instance, so the restore is what is tested rather than a fresh variant
+    that happens to carry the document's values already."""
+    monkeypatch.setenv("SBML_INIT_VARIANTS", "1")
     heavy = initial_assignment_spec(apply="initial")
     run_sbml(heavy, {"body_weight": 150}, executable_id="ia")
 
@@ -539,6 +547,118 @@ def test_apply_initial_on_a_target_without_an_initial_value_is_named():
     )
     with pytest.raises(RuntimeError, match="no_such_parameter"):
         run_sbml(spec, {}, executable_id="ia")
+
+
+# ── Skipping no-op `init(...)` writes, and the per-initial-vector instances ────
+#
+# `setValue("init(X)", v)` is a full model regeneration in libroadrunner 2.12 —
+# an LLVM re-JIT of the whole document, 2 s on the 2.7 MB glimepiride model, paid
+# whatever value is written. These tests pin the two things that keep it off the
+# per-run path: the write is skipped when it would change nothing, and a document
+# may hold one compiled instance per initial vector.
+
+def test_an_unchanged_initial_value_is_not_written_again():
+    """The second run of the same patient writes no `init(...)` at all, and its
+    results are identical to the first's — not merely close."""
+    spec = initial_assignment_spec(apply="initial")
+    first, cold = run_sbml(spec, {"body_weight": 90}, executable_id="ia")
+    second, warm = run_sbml(spec, {"body_weight": 90}, executable_id="ia")
+
+    assert cold["init_writes"] == 1 and cold["init_writes_skipped"] == 0
+    assert warm["cache_hit"] == 1
+    assert warm["init_writes"] == 0 and warm["init_writes_skipped"] == 1
+    assert second == first
+
+
+def test_a_skipped_write_leaves_the_same_state_as_a_performed_one():
+    """A skipped write must be indistinguishable from a performed one, including
+    after the `resetAll()` every run starts with. Compared against a run that
+    *did* write the value because it came from a different one, and against a
+    cold instance, over the whole result matrix."""
+    spec = initial_assignment_spec(apply="initial")
+
+    run_sbml(spec, {"body_weight": 50}, executable_id="ia")
+    written, stages_written = run_sbml(spec, {"body_weight": 90}, executable_id="ia")
+    skipped, stages_skipped = run_sbml(spec, {"body_weight": 90}, executable_id="ia")
+    assert stages_written["init_writes"] == 1
+    assert stages_skipped["init_writes"] == 0
+
+    clear_cache()
+    cold, _ = run_sbml(spec, {"body_weight": 90}, executable_id="ia")
+
+    assert skipped["a_course"]["values"] == written["a_course"]["values"] \
+        == cold["a_course"]["values"]
+    assert skipped["a_initial"] == written["a_initial"] == cold["a_initial"]
+    assert skipped["a_auc"] == written["a_auc"] == cold["a_auc"]
+
+
+def test_alternating_patients_each_keep_their_own_compiled_instance(monkeypatch):
+    """Two patients alternating must not each pay the regeneration every run: the
+    document keeps one instance per initial vector, so after the warm-up both are
+    served with no write."""
+    monkeypatch.setenv("SBML_INIT_VARIANTS", "2")
+    spec = initial_assignment_spec(apply="initial")
+    key = ("ia", document_checksum(spec["document"]))
+
+    light, _ = run_sbml(spec, {"body_weight": 50}, executable_id="ia")
+    heavy, _ = run_sbml(spec, {"body_weight": 150}, executable_id="ia")
+    assert sbml_utils.cache_instance_counts()[key] == 2
+
+    for _ in range(3):
+        again_light, light_stages = run_sbml(spec, {"body_weight": 50}, executable_id="ia")
+        again_heavy, heavy_stages = run_sbml(spec, {"body_weight": 150}, executable_id="ia")
+        assert light_stages["init_writes"] == heavy_stages["init_writes"] == 0
+        assert light_stages["compile_ms"] == heavy_stages["compile_ms"] == 0
+        assert again_light == light
+        assert again_heavy == heavy
+
+    # And the answers are still the ones a cold instance gives.
+    clear_cache()
+    cold_light, _ = run_sbml(spec, {"body_weight": 50}, executable_id="ia")
+    assert cold_light["a_course"]["values"] == light["a_course"]["values"]
+
+
+def test_one_init_variant_keeps_a_single_instance_per_document(monkeypatch):
+    """`SBML_INIT_VARIANTS=1` is the format's original behaviour: one instance per
+    document, rebound on every change of patient."""
+    monkeypatch.setenv("SBML_INIT_VARIANTS", "1")
+    spec = initial_assignment_spec(apply="initial")
+    key = ("ia", document_checksum(spec["document"]))
+
+    run_sbml(spec, {"body_weight": 50}, executable_id="ia")
+    _, stages = run_sbml(spec, {"body_weight": 150}, executable_id="ia")
+    assert sbml_utils.cache_instance_counts()[key] == 1
+    assert stages["init_writes"] == 1
+    assert stages["compile_ms"] == 0
+
+
+def test_more_patients_than_variants_degrades_without_recompiling(monkeypatch):
+    """Past the variant budget a run rebinds the least-recently-used instance.
+    That costs the writes it always cost — never a fresh compile per run."""
+    monkeypatch.setenv("SBML_INIT_VARIANTS", "2")
+    spec = initial_assignment_spec(apply="initial")
+    key = ("ia", document_checksum(spec["document"]))
+
+    expected = {}
+    for weight in (50, 90, 150):
+        expected[weight], _ = run_sbml(spec, {"body_weight": weight}, executable_id="ia")
+    for weight in (50, 90, 150, 50):
+        outputs, stages = run_sbml(spec, {"body_weight": weight}, executable_id="ia")
+        assert stages["compile_ms"] == 0
+        assert outputs == expected[weight]
+    assert sbml_utils.cache_instance_counts()[key] == 2
+
+
+def test_a_model_without_initial_parameters_never_grows_a_second_instance():
+    """The variant budget is spent only where `init(...)` writes are, so a spec
+    with no `apply: "initial"` parameter costs exactly one instance however many
+    distinct patients it serves."""
+    spec = mini_sbml_spec()
+    key = ("mini", document_checksum(MINI_SBML_DOCUMENT))
+    for rate in (0.1, 0.2, 0.3, 0.1):
+        _, stages = run_sbml(spec, {"decay_rate": rate}, executable_id="mini")
+        assert stages["init_writes"] == stages["init_writes_skipped"] == 0
+    assert sbml_utils.cache_instance_counts()[key] == 1
 
 
 # ── The packaging-time audit of `apply` ───────────────────────────────────────

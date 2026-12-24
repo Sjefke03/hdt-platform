@@ -9,6 +9,16 @@ compiled instance is cached per process, keyed by the document's checksum, and a
 warm run is reset → set the initial-value parameters → re-initialise → set the
 current-value parameters → integrate → read selections.
 
+The one expensive step left in a warm run is "set the initial-value parameters".
+`setValue("init(X)", v)` is a full `regenerateModel()` in libroadrunner 2.12 — the
+document is re-read and the whole model re-JITted through LLVM, for every write,
+whatever is written — which is 2 s per write on a 2.7 MB PBPK document. Two
+things keep that off the per-run path: a write whose value the model already
+holds is **skipped** (the read costs ~5 µs), and a document may keep more than one
+compiled instance, each pinned to a resolved initial-parameter vector
+(`SBML_INIT_VARIANTS`), so a workload alternating between patients finds a model
+already in the right initial state. See `_bind` and `_choose_instance`.
+
 Three things in here are load-bearing for correctness rather than speed:
 
 * **The cache key is the document's sha256**, never the executable id alone. A
@@ -45,7 +55,7 @@ from typing import Any, Dict, List, Tuple
 #
 # A RoadRunner instance owns JIT-compiled code and mutable model state, and is
 # not thread-safe. The cache hands the *same* instance to every caller, so a run
-# holds _RUN_LOCK across bind → integrate → read. The runner consumes one
+# holds _RUN_LOCK across acquire → bind → integrate → read. The runner consumes one
 # request at a time, so this costs nothing in practice; what it buys is that a
 # heartbeat thread, a test, or a future concurrent consumer cannot interleave two
 # runs inside one model and silently mix their parameter sets.
@@ -58,10 +68,11 @@ class _Instance:
     `resetAll()` resets the current state to the *stored initial* state, and
     writing `init(target)` changes that stored initial state permanently: a
     target written on one run and not on the next would otherwise keep the first
-    run's value forever. Every `apply: "initial"` entry of a spec is written on
-    every run (a parameter always resolves to a value or raises), so the baseline
-    only has to cover the case where the *spec* changed under an unchanged
-    document — a re-declared manifest, same checksum, same cache entry.
+    run's value forever. Every `apply: "initial"` entry of a spec is *resolved*
+    on every run (a parameter always resolves to a value or raises) even when the
+    write itself is skipped as a no-op, so the baseline only has to cover the
+    case where the *spec* changed under an unchanged document — a re-declared
+    manifest, same checksum, same cache entry.
     """
 
     __slots__ = ("model", "init_baseline")
@@ -71,21 +82,59 @@ class _Instance:
         self.init_baseline: Dict[str, float] = {}
 
 
-_CACHE: "OrderedDict[Tuple[str, str], _Instance]" = OrderedDict()
+class _Entry:
+    """The compiled instances of one document, least-recently-used first.
+
+    One document can be held as **several** compiled instances, each pinned to a
+    different resolved `apply: "initial"` vector, because writing `init(X)` in
+    libroadrunner 2.12 is a full model regeneration (an LLVM re-JIT of the whole
+    document — see `_bind`). An instance that already holds the vector a run asks
+    for serves it with no write at all, which is the whole point: a workload that
+    alternates between a handful of patients pays the regenerations once per
+    patient instead of once per run. How many instances a document may keep is
+    `SBML_INIT_VARIANTS`; each one costs a compile and permanent RSS, so the
+    default is deliberately small.
+    """
+
+    __slots__ = ("instances",)
+
+    def __init__(self, instance: _Instance):
+        self.instances: List[_Instance] = [instance]
+
+    def touch(self, instance: _Instance) -> None:
+        """Move `instance` to the most-recently-used end."""
+        self.instances.remove(instance)
+        self.instances.append(instance)
+
+
+_CACHE: "OrderedDict[Tuple[str, str], _Entry]" = OrderedDict()
 _CACHE_LOCK = threading.Lock()
 _RUN_LOCK = threading.RLock()
 
 _DEFAULT_CACHE_SIZE = 8
+_DEFAULT_INIT_VARIANTS = 2
+
+
+def _env_int(name: str, default: int) -> int:
+    """A positive integer setting, read per call so a deployment can tune it
+    without a rebuild (and so a test can shrink it)."""
+    try:
+        value = int(os.environ.get(name, default))
+    except ValueError:
+        value = default
+    return max(1, value)
 
 
 def _cache_size() -> int:
-    """LRU capacity, from SBML_CACHE_SIZE. Read per call so a deployment can tune
-    it without a rebuild (and so a test can shrink it)."""
-    try:
-        size = int(os.environ.get("SBML_CACHE_SIZE", _DEFAULT_CACHE_SIZE))
-    except ValueError:
-        size = _DEFAULT_CACHE_SIZE
-    return max(1, size)
+    """LRU capacity in *documents*, from SBML_CACHE_SIZE."""
+    return _env_int("SBML_CACHE_SIZE", _DEFAULT_CACHE_SIZE)
+
+
+def _init_variants() -> int:
+    """How many compiled instances one document may keep, one per resolved
+    initial-parameter vector, from SBML_INIT_VARIANTS. 1 restores the single
+    instance per document of the format's first implementation."""
+    return _env_int("SBML_INIT_VARIANTS", _DEFAULT_INIT_VARIANTS)
 
 
 def clear_cache() -> None:
@@ -99,6 +148,14 @@ def cache_keys() -> List[Tuple[str, str]]:
     """The cache's current keys, least-recently-used first."""
     with _CACHE_LOCK:
         return list(_CACHE.keys())
+
+
+def cache_instance_counts() -> Dict[Tuple[str, str], int]:
+    """How many compiled instances each cached document currently holds — one
+    per distinct initial-parameter vector it has been asked for, up to
+    `SBML_INIT_VARIANTS`."""
+    with _CACHE_LOCK:
+        return {key: len(entry.instances) for key, entry in _CACHE.items()}
 
 
 def _import_roadrunner():
@@ -124,23 +181,117 @@ def _compile(document: str):
     return rr.RoadRunner(document)
 
 
-def _acquire_model(executable_id: str, document: str,
-                   checksum: str) -> Tuple[_Instance, int, bool]:
-    """Return (instance, compile_ms, cache_hit) for this (executable, document)."""
+def _read_init(model, target: str) -> float:
+    """The model's current *initial* value of `target`.
+
+    Cheap — a read of the model's init vector, ~5 µs even on the 2.7 MB
+    glimepiride document, against ~2 s for the corresponding write. That
+    asymmetry is what makes `_bind`'s skip and the variant match worth doing.
+    """
+    try:
+        return float(model.getValue(f"init({target})"))
+    except Exception as exc:   # noqa: BLE001 — roadrunner raises bare RuntimeError
+        raise RuntimeError(
+            f"cannot read the initial value of '{target}' on this model "
+            f"({exc}) — a parameter declared `apply: \"initial\"` must name a "
+            "target with an initial value (a parameter, species or compartment)"
+        ) from exc
+
+
+def _pending_init_writes(instance: _Instance,
+                         initial: Dict[str, float]) -> Dict[str, float]:
+    """The `init(...)` targets this instance would have to be *written* to serve
+    `initial`, i.e. those whose initial value is not already what is asked for,
+    plus the stale ones a previous spec wrote and this one does not name.
+
+    Exact float comparison, deliberately. libroadrunner stores an initial value
+    as the double it was handed and returns that double unchanged, across
+    `resetAll()` included (verified on all five packaged models), so "equal"
+    here means "this write would be a no-op" and nothing weaker. An epsilon
+    would make a run silently answer for a neighbouring patient.
+    """
+    model = instance.model
+    pending = {target: value for target, value in initial.items()
+               if _read_init(model, target) != value}
+    for target, document_value in instance.init_baseline.items():
+        if target not in initial and _read_init(model, target) != document_value:
+            pending[target] = document_value
+    return pending
+
+
+def _pending_count(instance: _Instance, initial: Dict[str, float]):
+    """`len(_pending_init_writes(...))`, or None when the instance cannot answer
+    the question — an `initial` target with no initial value at all. The caller
+    then stops choosing and lets `_bind` raise the named error."""
+    try:
+        return len(_pending_init_writes(instance, initial))
+    except RuntimeError:
+        return None
+
+
+def _choose_instance(entry: _Entry, document: str,
+                     initial: Dict[str, float]) -> Tuple[_Instance, int]:
+    """Pick (or compile) the instance of `entry` that serves `initial` cheapest.
+
+    An instance already holding this run's initial vector needs no `init(...)`
+    write and is therefore free; it wins outright. Otherwise, while the document
+    is allowed more instances (`SBML_INIT_VARIANTS`), a **new** one is compiled
+    rather than overwriting a resident vector — the compile is paid once and the
+    vector it displaces would have cost one regeneration per target on every
+    future run that wants it back. Past that budget the least-recently-used
+    instance is rebound, which is exactly the single-instance behaviour.
+    """
+    if initial is None:
+        return entry.instances[-1], 0
+
+    best, best_pending = entry.instances[-1], None
+    for instance in reversed(entry.instances):      # most-recently-used first
+        pending = _pending_count(instance, initial)
+        if pending is None:
+            return entry.instances[-1], 0           # let _bind name the error
+        if pending == 0:
+            return instance, 0
+        if best_pending is None or pending < best_pending:
+            best, best_pending = instance, pending
+
+    if best_pending and len(entry.instances) < _init_variants():
+        t0 = time.perf_counter()
+        fresh = _Instance(_compile(document))
+        compile_ms = int((time.perf_counter() - t0) * 1000)
+        with _CACHE_LOCK:
+            entry.instances.append(fresh)
+        return fresh, compile_ms
+    return best, 0
+
+
+def _acquire_model(executable_id: str, document: str, checksum: str,
+                   initial: Dict[str, float] = None) -> Tuple[_Instance, int, bool]:
+    """Return (instance, compile_ms, cache_hit) for this (executable, document).
+
+    `initial` is the run's resolved `apply: "initial"` vector. When it is given,
+    the instance returned is the one of this document that serves that vector
+    with the fewest `init(...)` writes (see `_choose_instance`); `compile_ms` is
+    then non-zero on a cache *hit* if a new variant instance was compiled.
+    Omitting it keeps the original behaviour — the most recently used instance —
+    which is what the benchmark harness and the audit path want.
+    """
     key = (executable_id, checksum)
     with _CACHE_LOCK:
-        instance = _CACHE.get(key)
-        if instance is not None:
+        entry = _CACHE.get(key)
+        if entry is not None:
             _CACHE.move_to_end(key)
-    if instance is not None:
-        return instance, 0, True
+    if entry is not None:
+        instance, compile_ms = _choose_instance(entry, document, initial)
+        with _CACHE_LOCK:
+            entry.touch(instance)
+        return instance, compile_ms, True
 
     t0 = time.perf_counter()
     instance = _Instance(_compile(document))
     compile_ms = int((time.perf_counter() - t0) * 1000)
 
     with _CACHE_LOCK:
-        _CACHE[key] = instance
+        _CACHE[key] = _Entry(instance)
         _CACHE.move_to_end(key)
         while len(_CACHE) > _cache_size():
             _CACHE.popitem(last=False)   # evict least-recently-used
@@ -654,18 +805,32 @@ def _set_value(model, target: str, value: float) -> None:
 
 
 def _bind(instance: _Instance, initial: Dict[str, float],
-          direct: Dict[str, float], derived: Dict[str, float]) -> None:
+          direct: Dict[str, float], derived: Dict[str, float]) -> Dict[str, int]:
     """Put the model in this run's state. The order is load-bearing:
 
     1. `resetAll()` — species, parameters and compartments back to the stored
        initial state, so a warm instance behaves like a freshly compiled one.
-    2. every `apply: "initial"` target, written as `init(<target>)`. roadrunner
-       2.12 recomputes the document's `InitialAssignment`s against the new initial
+    2. every `apply: "initial"` target **whose initial value is not already what
+       this run asks for**, written as `init(<target>)`. roadrunner 2.12
+       recomputes the document's `InitialAssignment`s against the new initial
        value on that write, so body weight reaches body surface area, the organ
        volumes and the blood flows that are computed from it. Written as a plain
        current value (step 4) such a target changes *nothing*: the assignments
        already ran, and the run would answer for the model's default patient
        while reporting success.
+
+       That write is not cheap and it is not conditional inside roadrunner: it
+       is a full `regenerateModel(forceRegenerate=True)` — the document is
+       re-read and the whole model re-JITted through LLVM — whatever value is
+       written, the current one included. Measured per write on this host:
+       0.06 s (pravastatin, 248 kB), 0.2 s (simvastatin, 370 kB), 2.0–2.8 s
+       (glimepiride, 2.7 MB), i.e. at or above the cost of the document's
+       initial compile. Reading the initial value back first costs ~5 µs, so a
+       write that would change nothing is skipped: a per-patient twin re-running
+       the same body weight pays it once, not once per run. The comparison is
+       exact (see `_pending_init_writes`) — a skipped write leaves the model in
+       byte-for-byte the state a performed one would, because the value is
+       already that value.
     3. `reset()` — re-initialise the species from the (now recomputed) initial
        concentrations and compartment sizes. Writing `init(...)` fixes the
        initial values; this is what makes the integrator start from them.
@@ -675,24 +840,34 @@ def _bind(instance: _Instance, initial: Dict[str, float],
     Steps 2 and 3 also restore any target a previous run of a *different* spec
     wrote through `init(...)` and this one does not, since `resetAll()` resets to
     the stored initial state rather than to the document (see `_Instance`).
+
+    Returns `{"written": n, "skipped": m}` over the `init(...)` targets, for the
+    run's `stage_timings`.
     """
     model = instance.model
     model.resetAll()
 
+    # Record the document's own initial value of every target this spec binds,
+    # before anything is written — including the targets about to be skipped,
+    # whose current value *is* the document's precisely because nothing has
+    # written them. That is what step 2 of a later, differently-declared run
+    # restores them to.
+    for target in initial:
+        if target not in instance.init_baseline:
+            instance.init_baseline[target] = _read_init(model, target)
+
+    pending: Dict[str, float] = {}
+    for target, value in initial.items():
+        if _read_init(model, target) != value:
+            pending[target] = value
+
     stale = [t for t in instance.init_baseline if t not in initial]
     for target in stale:
-        _set_value(model, f"init({target})", instance.init_baseline.pop(target))
+        document_value = instance.init_baseline.pop(target)
+        if _read_init(model, target) != document_value:
+            pending[target] = document_value
 
-    for target, value in initial.items():
-        if target not in instance.init_baseline:
-            try:
-                instance.init_baseline[target] = float(model.getValue(f"init({target})"))
-            except Exception as exc:   # noqa: BLE001 — roadrunner raises bare RuntimeError
-                raise RuntimeError(
-                    f"cannot read the initial value of '{target}' on this model "
-                    f"({exc}) — a parameter declared `apply: \"initial\"` must name a "
-                    "target with an initial value (a parameter, species or compartment)"
-                ) from exc
+    for target, value in pending.items():
         _set_value(model, f"init({target})", value)
 
     if initial or stale:
@@ -700,6 +875,9 @@ def _bind(instance: _Instance, initial: Dict[str, float],
 
     for target, value in list(direct.items()) + list(derived.items()):
         _set_value(model, target, value)
+
+    return {"written": len(pending),
+            "skipped": sum(1 for target in initial if target not in pending)}
 
 
 def _configure_integrator(model, simulation: dict) -> None:
@@ -794,22 +972,36 @@ def run_sbml(spec: dict, inputs: dict, executable_id: str = "",
         "format": "sbml",
     }
 
-    instance, compile_ms, cache_hit = _acquire_model(executable_id, document, checksum)
-    model = instance.model
-    stages["compile_ms"] = compile_ms
-    stages["cache_hit"] = 1 if cache_hit else 0
-
     initial_entries, direct_entries = partition_parameters(spec.get("parameters") or [])
 
+    # The parameters are resolved *before* a model is acquired: which cached
+    # instance serves this run cheapest is a question about the resolved
+    # `apply: "initial"` vector (see `_choose_instance`), and resolution touches
+    # no model at all.
+    t_resolve = time.perf_counter()
+    initial = resolve_parameters(initial_entries, inputs)
+    direct = resolve_parameters(direct_entries, inputs)
+    derived = resolve_derived(spec.get("derived") or [], inputs,
+                              {**initial, **direct}, spec.get("parameters") or [])
+    resolve_s = time.perf_counter() - t_resolve
+
+    # _RUN_LOCK is held from the acquire, not merely from the bind: choosing
+    # which cached instance serves this run *reads* each candidate's initial
+    # values, and a RoadRunner instance another run is integrating must not be
+    # read from under it.
     with _RUN_LOCK:
+        instance, compile_ms, cache_hit = _acquire_model(executable_id, document,
+                                                         checksum, initial)
+        model = instance.model
+        stages["compile_ms"] = compile_ms
+        stages["cache_hit"] = 1 if cache_hit else 0
+
         t0 = time.perf_counter()
-        initial = resolve_parameters(initial_entries, inputs)
-        direct = resolve_parameters(direct_entries, inputs)
-        derived = resolve_derived(spec.get("derived") or [], inputs,
-                                  {**initial, **direct}, spec.get("parameters") or [])
-        _bind(instance, initial, direct, derived)
+        bound = _bind(instance, initial, direct, derived)
         _configure_integrator(model, simulation)
-        stages["io_put_ms"] = int((time.perf_counter() - t0) * 1000)
+        stages["io_put_ms"] = int((resolve_s + time.perf_counter() - t0) * 1000)
+        stages["init_writes"] = bound["written"]
+        stages["init_writes_skipped"] = bound["skipped"]
 
         t0 = time.perf_counter()
         course = _integrate(model, simulation, selections)

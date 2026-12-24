@@ -68,8 +68,10 @@ def test_runner_reproduces_the_reference_fixture(slug):
     mismatches = []
 
     clear_cache()
+    first_pass = {}
     for case in fixture["cases"]:
         outputs, stages = run_sbml(spec, case["inputs"], executable_id=slug)
+        first_pass[case["name"]] = outputs
         where = f"{slug}/{case['name']}"
 
         for name, ref in case["scalars"].items():
@@ -111,6 +113,20 @@ def test_runner_reproduces_the_reference_fixture(slug):
         f"{len(mismatches)} disagreement(s) with the reference fixture, "
         f"tolerance {tol['scalar_relative']:.0e} relative:\n  "
         + "\n  ".join(mismatches[:40])
+    )
+
+    # The first case again, after the whole rotation has moved the instances'
+    # initial state around: a no-op `init(...)` write that was wrongly skipped,
+    # or a rebound instance that kept a later patient's body weight, shows up
+    # here as a run that no longer reproduces itself. Exact equality, not the
+    # fixture's tolerance — the same patient on the same document is the same
+    # arithmetic.
+    first = fixture["cases"][0]
+    again, _ = run_sbml(spec, first["inputs"], executable_id=slug)
+    assert again == first_pass[first["name"]], (
+        f"{slug}/{first['name']}: re-running the first case after the rotation "
+        "gave a different answer — the warm instance is carrying state from "
+        "another patient"
     )
 
 
