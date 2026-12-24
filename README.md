@@ -125,6 +125,7 @@ The single entry point. Runs 10 phases end-to-end.
 | `--skip-push` | Skip pushing model images to the local registry (they must already be there) |
 | `--skip-edes` | Skip build + push of the EDES images |
 | `--skip-tm` | Skip build + push of the `test_service` images |
+| `--rust` | Run the platform services from [`code/rust`](code/rust/README.md) instead of the Python ones |
 
 **Environment knobs** (via `code/.env` or the shell):
 `REGISTRY_PORT` (default 8005), `EXECUTABLE_TAG` (default 1.0.0),
@@ -269,6 +270,7 @@ Measures throughput, latency, and per-operation cost across replica counts. See
   python benchmarks/collect_perf.py --label R6_O3_U20 --duration 60 --once
   ```
 - **`viz.py` / `visualize_results.ipynb`** — render the comparison plots.
+- **`rust_port/`** — compares the Rust services with the Python ones: same answers, behaviour under failure, speed.
 
 ### `code/ui-tests/` — frontend smoke tests
 
@@ -285,7 +287,8 @@ npm test           # or: npm run test:headed / npm run report
 
 ## Platform services
 
-Started by `code/docker-compose.yml`. Profiles: `storage` (DB + registry), `default` (all
+Started by `code/docker-compose.yml`; with `docker-compose.rust.yml` added, the backend services are the Rust
+ones in [`code/rust`](code/rust/README.md). Profiles: `storage` (DB + registry), `default` (all
 services), `migrate` / `seed` / `clean` (DB lifecycle).
 
 | Service | Port | Role |
