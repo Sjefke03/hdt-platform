@@ -200,9 +200,9 @@ and `apply` is how a manifest avoids it:
 The binding order is **load-bearing** and is part of the format, not an implementation detail:
 
 1. `resetAll()` — back to the stored initial state;
-2. every `apply: "initial"` target, written as the *initial* value
-   (`setValue("init(BW)", …)` in libroadrunner 2.12, which recomputes the dependent initial
-   assignments on the write);
+2. every `apply: "initial"` target **whose initial value is not already the one this run
+   resolves to**, written as the *initial* value (`setValue("init(BW)", …)` in libroadrunner
+   2.12, which recomputes the dependent initial assignments on the write);
 3. re-initialise (`reset()`), so the integrator starts from the recomputed initial state;
 4. the `direct` targets and the `derived` formulas, as current values — *after* the reset,
    which would otherwise discard them;
@@ -214,6 +214,63 @@ changes that stored state for the life of the compiled instance. A warm run must
 indistinguishable from a cold one — `sbml_utils` keeps the document's own initial value of
 every target it has ever written for exactly this reason, and the suite asserts that run *N*
 at 60 kg equals a freshly compiled run at 60 kg after a run *N-1* at 120 kg.
+
+#### What an initial-value write costs, and the two things an implementation must do about it
+
+`setValue("init(X)", v)` is **not a write**. In libroadrunner 2.12 it is a full
+`regenerateModel(forceRegenerate=True)`: the document is re-read and the entire model is
+re-JITted through LLVM, once per target, **whatever value is written** — writing the value the
+model already holds costs exactly as much as writing a new one. Measured per write on the
+packaged models (the debug log says `Regenerating model… / Compiling model with LLJit` on every
+one of them):
+
+| document | per `init(…)` write | the integration the run is for |
+|---|---|---|
+| `pravastatin-pbpk`, 248 kB | 0.06 s | 3.6 ms |
+| `simvastatin-pbpk`, 370 kB | 0.2 s | 5.5 ms |
+| `glimepiride-pbpk`, 2.7 MB | 2.0–2.8 s | 5.7 ms |
+
+That is at or above the cost of the document's *first* compile, so a manifest with three
+`apply: "initial"` targets on a large document had chosen a 7-second model. Reading the initial
+value back, by contrast, costs ~5 µs. Two consequences are part of the format, not
+optimisations an implementation may skip:
+
+* **A write that would change nothing must be skipped.** Read `init(<target>)` first and write
+  only on a difference. The comparison is **exact**: libroadrunner returns the double it was
+  handed, across `resetAll()` included, so "equal" means "this write is a no-op" and nothing
+  weaker. An epsilon would let a run answer for a neighbouring patient, which is the same
+  silent failure `apply` exists to prevent. A skipped write must leave the model in the state a
+  performed one would — it does, trivially, because the value is already that value — and the
+  suite asserts it over whole result matrices, after a `resetAll()` and after a rotation
+  through other patients.
+* **A cached document may keep more than one compiled instance**, each pinned to a resolved
+  initial-parameter vector, so a workload alternating between patients finds a model already in
+  the right initial state instead of regenerating on every change. `SBML_INIT_VARIANTS` bounds
+  how many (default 2; `1` is one instance per document, the format's first behaviour). An
+  instance holding this run's vector needs no write and wins outright; otherwise, while the
+  budget allows, a *new* instance is compiled rather than overwriting a resident vector, and
+  past the budget the least-recently-used instance is rebound. The budget is spent only where
+  `init(…)` writes are, so a spec with no `apply: "initial"` parameter never grows a second
+  instance, and a workload with more patients than variants degrades to the single-instance
+  cost — never to a compile per run.
+
+What this buys, warm, median of 20 on the benchmark host:
+
+| model | repeated patient, before → after | two alternating patients, before → after | RSS for the 2nd instance |
+|---|---|---|---|
+| `pravastatin-pbpk` | 143 → **5.1 ms** | 76 → **5.8 ms** | +9 MB |
+| `simvastatin-pbpk` | 205 → **5.0 ms** | 4.5 → 6.5 ms (both patients share one `BW`) | 0 (none needed) |
+| `glimepiride-pbpk` | 5982 → **8.0 ms** | 4769 → **5.7 ms** | +43 MB |
+
+No cheaper mechanism exists to reach for in roadrunner 2.12, and this was probed rather than
+assumed: `setValues` loops `setValue`; `setInitValue` documents the regeneration; the
+index-based `ExecutableModel` init setters take a raw pointer SWIG does not expose from Python;
+and `MUTABLE_INITIAL_CONDITIONS`, `VALIDATION_IN_REGENERATION = False`,
+`LLJIT_OPTIMIZATION_LEVEL`, `LLJIT_NUM_THREADS`, the MCJIT backend and disabling the LLVM symbol
+cache were each measured against the real glimepiride document and none of them avoids the pass
+or materially shrinks it (MCJIT is 6× worse). There is in particular **no way to batch**: N
+targets cost N regenerations even though only the last one's state matters, which is why
+avoiding the write entirely is the whole lever.
 
 Declaring the wrong `apply` is silent by nature, so the format ships a packaging-time check
 rather than only a rule: `sbml_utils.audit_parameter_application(spec, inputs)` perturbs each
@@ -314,16 +371,27 @@ handle_model_runner_request
 
 `run_sbml`:
 
-1. **Cache lookup** on `(executable_id, artifact_checksum)` in a per-process LRU
-   (`SBML_CACHE_SIZE`, default 8). A hit skips compilation entirely.
-2. **Compile** on a miss: `RoadRunner(document)` — the LLVM JIT pass, 80 ms – 1 s.
-3. **Bind**: `resetAll()` → the `apply: "initial"` targets as initial values → re-initialise →
-   the `direct` targets and the `derived` formulas as current values (§3.3, the order matters).
-4. **Integrate** over `[start, end]` with `steps + 1` points, under `max_wall_ms`.
-5. **Read** the declared selections; build series and evaluate scalar `expr`s.
+1. **Resolve** the parameters and the `derived` formulas. This touches no model and comes
+   first, because *which* cached instance serves the run cheapest is a question about the
+   resolved `apply: "initial"` vector.
+2. **Cache lookup** on `(executable_id, artifact_checksum)` in a per-process LRU
+   (`SBML_CACHE_SIZE`, default 8 **documents**). A hit skips compilation entirely. Each cached
+   document holds up to `SBML_INIT_VARIANTS` compiled instances (default 2), one per resolved
+   initial vector it has been asked for; the instance already in this run's initial state is
+   chosen, so the run performs no `init(…)` write at all (§3.3). The upper bound on compiled
+   instances per replica is therefore `SBML_CACHE_SIZE × SBML_INIT_VARIANTS`, and only
+   documents with `apply: "initial"` parameters ever exceed one.
+3. **Compile** on a miss: `RoadRunner(document)` — the LLVM JIT pass, 80 ms – 1 s.
+4. **Bind**: `resetAll()` → the `apply: "initial"` targets whose initial value differs, as
+   initial values → re-initialise → the `direct` targets and the `derived` formulas as current
+   values (§3.3, the order matters, and so does the skip).
+5. **Integrate** over `[start, end]` with `steps + 1` points, under `max_wall_ms`.
+6. **Read** the declared selections; build series and evaluate scalar `expr`s.
 
 A compiled model is **not** shared between threads; the cache is per process and guarded, and
-each runner replica keeps its own.
+each runner replica keeps its own. The run lock is held from step 2, not from step 4: choosing
+an instance *reads* each candidate's initial values, and an instance another run is integrating
+must not be read from under it.
 
 ### 5.1 `stage_timings`
 
@@ -341,7 +409,9 @@ them side by side. For `sbml`, the "deployment" stages are the document fetch an
 | `io_put_ms` | tar in | parameter binding |
 | `exec_ms` | container wall time | integration only |
 | `io_get_ms` | tar out | selection read + scalar evaluation |
-| `cache_hit` | — | `1` warm, `0` cold |
+| `cache_hit` | — | `1` the document was cached, `0` cold. `compile_ms` can be non-zero with `cache_hit: 1`: a cached document that is asked for an initial vector none of its instances holds compiles a new variant instance (§3.3) |
+| `init_writes` | — | `init(…)` writes this run performed — each one an LLVM re-JIT, so this is the number to look at when a warm run is slow |
+| `init_writes_skipped` | — | declared `apply: "initial"` targets the model already held |
 | `format` | `"docker"` | `"sbml"` |
 
 ---
@@ -358,6 +428,31 @@ the format. The contract between them is deliberately narrow:
    RPC and keyed by `artifact_checksum`. A Rust runner needs no registry, no volume, no filesystem.
 3. **A compiled-model cache is part of the format, not an optimisation.** Any implementation
    must cache by `(executable_id, artifact_checksum)` and report `cache_hit` + `compile_ms`.
+3b. **Initial-value binding is the format's expensive step, and the port's main design
+   decision.** This is the finding the benchmark produced, and it is worth stating in the terms
+   the port needs rather than as a timing: in libroadrunner 2.12,
+   `setValue("init(X)", v)` is **one full model regeneration — a libSBML re-read plus an LLVM
+   re-JIT of the whole document — per write, whatever value is written**. It is not a store
+   into a vector; it is a recompile, and the debug log says so. At 2 s per write on a 2.7 MB
+   PBPK document against a 5.7 ms integration, a manifest's `apply: "initial"` count is its
+   dominant cost. Three things follow for the port:
+   * **Whatever simulator the port uses, initial values must be *data*, not compile-time
+     constants.** If the port links libroadrunner through its C API it inherits the
+     regeneration and must inherit the Python runner's two defences with it — skip a write the
+     model already satisfies (exact comparison), and keep one compiled instance per resolved
+     initial vector (`SBML_INIT_VARIANTS`). If the port implements SBML → ODE natively, the
+     lesson is to **not** repeat roadrunner's choice: generate `evaluateInitialConditions` over
+     an initial-value array the caller can overwrite, and re-evaluating the initial assignments
+     then costs an arithmetic pass over the assignment graph (microseconds here: 328 initial
+     assignments on glimepiride) rather than a re-JIT. A native port that gets this right makes
+     this whole section moot and turns every packaged model into a 1–6 ms run.
+   * **Batching does not exist and must not be assumed.** N targets cost N regenerations even
+     though only the last one's resulting state matters. There is no deferred-regeneration flag
+     in 2.12's Python or C API for an initial-value write; `MUTABLE_INITIAL_CONDITIONS`,
+     `VALIDATION_IN_REGENERATION`, the JIT optimisation level, JIT threads, the MCJIT backend
+     and the LLVM symbol cache were all measured and none of them helps.
+   * **Report `init_writes`.** A warm sbml run that is slow is a run that wrote an initial
+     value, and the stage key says so without a profiler.
 4. **Expression evaluation is sandboxed by construction** — a fixed helper set over the result
    matrix, no general evaluation. In Rust this is a small expression parser, not a scripting
    engine; the helper names and semantics above are the spec, `loglinear_slope` /
@@ -371,7 +466,10 @@ the format. The contract between them is deliberately narrow:
    `hdt-test-models/sbml_models/` — body weight stops doing anything at all — and the reference
    fixtures will catch it, because they were generated with the order above. An implementation
    that keeps compiled instances must also make a warm run indistinguishable from a cold one:
-   writing an initial value changes the state a later `resetAll()` returns to.
+   writing an initial value changes the state a later `resetAll()` returns to. The *skip* of
+   §3.3 is equally part of the contract and equally testable: a run whose declared initial
+   vector the instance already holds must perform no write, and must return exactly — not
+   approximately — what the run that wrote it returned.
 5. **Rust-side simulator.** `libroadrunner` is a C++ library with a Python wrapper; from Rust,
    either link it through its C API, or implement the SBML → ODE path natively (parse with a
    Rust SBML parser, integrate with CVODE bindings). Either is acceptable **as long as the
