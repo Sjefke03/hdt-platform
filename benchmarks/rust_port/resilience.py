@@ -7,7 +7,7 @@ With `malformed` as a second argument it only does the check of malformed messag
 worth repeating on a stack with real runners.
 
 Each check starts from a healthy stack: services that a check killed are started again after it,
-as the containers' restart policy would, and queues are purged if a message keeps killing them.
+as the containers' restart policy would.
 
 The orchestrator's sweep may need a minute to pick up a stalled workflow, so the crash checks wait
 that long.
@@ -18,7 +18,6 @@ import signal
 import subprocess
 import sys
 import time
-import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 import stack
@@ -59,12 +58,6 @@ def kill(svc):
 def check(name, ok, note=""):
     dead = revive()
     ok = bool(ok) and not dead
-    for _ in range(3):
-        if not dead or not revive():
-            break
-        for q in stack.queues():
-            if not q.get("exclusive"):
-                stack.rabbit("DELETE", f"/queues/%2F/{q['name']}/contents")
     results.append(ok)
     print(f"{'PASS' if ok else 'FAIL'}  {name}  {note}{' died: ' + ', '.join(dead) if dead else ''}", flush=True)
 
@@ -113,19 +106,6 @@ def main():
     if sys.argv[2:] == ["malformed"]:
         return malformed()
 
-    # The platform passes a stored weight on as {"value": 82}, which the workflow compares
-    # with a number: `inputs.patient_weight >= 75`.
-    call("POST", USER + "/user/enroll", {"user_id": "r1", "service_id": "cardiorespiratory-assessment"})
-    for code, value in (("29463-7", 82), ("9279-1", 15), ("59408-5", 97), ("8867-4", 72)):
-        data("r1", code, value)
-    s = statuses("r1", 1)
-    check("a condition that cannot be evaluated fails that workflow only", s == ["FAILED"], s)
-    run("r1", GOOD)
-    s = statuses("r1", 2)
-    check("the next workflow runs", s[-1:] == ["COMPLETED"], s)
-
-    malformed()
-
     for svc in ("orchestrator", "user_data_manager"):
         user = f"kill-{svc}"
         with ThreadPoolExecutor(4) as pool:
@@ -167,6 +147,20 @@ def main():
         _, r = call("GET", USER + f"/user/data?user_id=order-{i}")
         ok &= [x["value"]["v"] for x in r.get("rows", [])] == [2.0]
     check("one user's requests are applied in order", ok)
+    # Last come the messages that a service may choke on: it gets them back when it restarts, so
+    # without a fix they would fail every check after them.
+    # The platform passes a stored weight on as {"value": 82}, which the workflow compares
+    # with a number: `inputs.patient_weight >= 75`.
+    call("POST", USER + "/user/enroll", {"user_id": "r1", "service_id": "cardiorespiratory-assessment"})
+    for code, value in (("29463-7", 82), ("9279-1", 15), ("59408-5", 97), ("8867-4", 72)):
+        data("r1", code, value)
+    s = statuses("r1", 1)
+    check("a condition that cannot be evaluated fails that workflow only", s == ["FAILED"], s)
+    run("r1", GOOD)
+    s = statuses("r1", 2)
+    check("the next workflow runs", s[-1:] == ["COMPLETED"], s)
+
+    malformed()
     print(f"{sum(results)}/{len(results)} passed")
 
 

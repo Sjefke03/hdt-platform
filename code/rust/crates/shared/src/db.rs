@@ -21,7 +21,10 @@ impl Db {
             .port(num("DB_PORT", 5432))
             .dbname(var("DB_NAME", "platform"))
             .user(var("DB_USER", "platform"))
-            .password(var("DB_PASS", "platformpass"));
+            .password(var("DB_PASS", "platformpass"))
+            // Plan each prepared statement once. Left to itself, Postgres plans some of the larger
+            // joins again on every call, which takes far longer than running them.
+            .options("-c plan_cache_mode=force_generic_plan");
         let mgr = Manager::from_config(
             pg,
             tokio_postgres::NoTls,

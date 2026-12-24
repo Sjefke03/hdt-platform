@@ -104,19 +104,26 @@ pub async fn resting_levels(c: &impl GenericClient, user: Uuid, t: Ts) -> Result
 /// New measurements of `term` arrived: score the predictions of it, if this user is enrolled in
 /// a service that makes any.
 pub async fn settle_measurement(c: &mut Client, user: Uuid, user_name: &str, term: &str) -> Result<Value> {
-    let sql = format!(
-        "SELECT EXISTS (SELECT 1 FROM service_enrollment e JOIN service_version v ON v.service_id = e.service_id AND v.is_active
-                JOIN service_executable se ON se.service_version_id = v.id
-                JOIN executable_version ev ON ev.id = se.executable_version_id
-                JOIN executable_term et ON et.executable_id = ev.executable_id AND et.io_type = 'OUTPUT'
-                JOIN value_term vt ON vt.term_id = et.term_id JOIN term t ON t.id = et.term_id
-                WHERE e.user_id = $1 AND e.time_deleted IS NULL AND t.code = $2)
-            AND EXISTS (SELECT 1 FROM observation o JOIN term t ON t.id = o.term_id WHERE o.user_id = $1 AND t.code = $2
+    let nothing = Ok(json!({"scored": false, "reason": "no_settleable_terms"}));
+    // Most terms are never predicted, so look for predictions first.
+    let compared = format!(
+        "SELECT EXISTS (SELECT 1 FROM observation o WHERE o.user_id = $1 AND o.term_id IN (SELECT id FROM term WHERE code = $2)
                 AND o.executable_request_id IS NOT NULL AND NOT o.is_hypothetical)
-            AND EXISTS (SELECT 1 FROM observation o JOIN term t ON t.id = o.term_id WHERE o.user_id = $1 AND t.code = $2 AND {MEASURED})"
+            AND EXISTS (SELECT 1 FROM observation o WHERE o.user_id = $1
+                AND o.term_id IN (SELECT id FROM term WHERE code = $2) AND {MEASURED})"
     );
-    if !db::rows(c, &sql, &[&user, &term]).await?[0].get::<_, bool>(0) {
-        return Ok(json!({"scored": false, "reason": "no_settleable_terms"}));
+    if !db::rows(c, &compared, &[&user, &term]).await?[0].get::<_, bool>(0) {
+        return nothing;
+    }
+    let enrolled = "SELECT EXISTS (SELECT 1 FROM service_enrollment e
+            JOIN service_version v ON v.service_id = e.service_id AND v.is_active
+            JOIN service_executable se ON se.service_version_id = v.id
+            JOIN executable_version ev ON ev.id = se.executable_version_id
+            JOIN executable_term et ON et.executable_id = ev.executable_id AND et.io_type = 'OUTPUT'
+            JOIN value_term vt ON vt.term_id = et.term_id JOIN term t ON t.id = et.term_id
+            WHERE e.user_id = $1 AND e.time_deleted IS NULL AND t.code = $2)";
+    if !db::rows(c, enrolled, &[&user, &term]).await?[0].get::<_, bool>(0) {
+        return nothing;
     }
     score(c, user, user_name, &[term.to_owned()]).await
 }

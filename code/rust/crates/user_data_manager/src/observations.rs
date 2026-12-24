@@ -207,11 +207,13 @@ pub async fn record(c: &impl GenericClient, user: Uuid, group: Option<Uuid>, rea
 }
 
 pub async fn telemetry(c: &Client, user: &str, codes: &[&str], limit: i64) -> Result<Value> {
-    let sql = "SELECT o.id, t.code, o.value, o.measured_at FROM observation o
-        JOIN app_user u ON u.id = o.user_id JOIN term t ON t.id = o.term_id
-        WHERE u.external_identity_id = $1 AND o.executable_request_id IS NULL
-            AND (cardinality($2::text[]) = 0 OR t.code = ANY($2))
-        ORDER BY o.measured_at DESC LIMIT $3";
+    // The latest few of each term come straight off the index; a user has years of the others.
+    let sql = "SELECT o.id, t.code, o.value, o.measured_at FROM term t JOIN value_term v ON v.term_id = t.id
+        CROSS JOIN LATERAL (SELECT id, value, measured_at FROM observation
+            WHERE user_id = (SELECT id FROM app_user WHERE external_identity_id = $1) AND term_id = t.id
+                AND executable_request_id IS NULL ORDER BY measured_at DESC LIMIT $3) o
+        WHERE cardinality($2::text[]) = 0 OR t.code = ANY($2)
+        ORDER BY o.measured_at DESC, t.code LIMIT $3";
     let rows = db::rows(c, sql, &[&user, &codes, &limit]).await?;
     Ok(rows
         .iter()

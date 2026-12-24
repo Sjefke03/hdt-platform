@@ -149,11 +149,12 @@ pub async fn complete(c: &mut Client, request: Uuid, ok: bool, outputs: &Obj, t0
 pub async fn list(c: &Client, user: &str) -> Result<Value> {
     // The inputs a user gave are on the steps, so the steps' inputs are merged.
     let sql = "SELECT r.id, s.name, r.status::text, r.requested_at, r.output_payload, r.is_hypothetical, i.inputs
-        FROM service_request r JOIN app_user u ON u.id = r.user_id
+        FROM (SELECT * FROM service_request WHERE user_id = (SELECT id FROM app_user WHERE external_identity_id = $1)
+            ORDER BY requested_at DESC LIMIT 50) r
         JOIN service_version v ON v.id = r.service_version_id JOIN service s ON s.id = v.service_id
         LEFT JOIN LATERAL (SELECT array_agg(x.input_payload ORDER BY x.step_order) AS inputs FROM executable_request x
             WHERE x.service_request_id = r.id AND jsonb_typeof(x.input_payload) = 'object') i ON TRUE
-        WHERE u.external_identity_id = $1 ORDER BY r.requested_at DESC LIMIT 50";
+        ORDER BY r.requested_at DESC";
     let rows = db::rows(c, sql, &[&user]).await?;
     Ok(rows
         .iter()

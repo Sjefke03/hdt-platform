@@ -8,8 +8,8 @@ import json
 
 import pika
 
-OUT = {"plasma_glucose_sim": {"timestamps_min": [5.0 * i for i in range(49)],
-                              "values": [5.0 + 0.1 * i for i in range(49)], "unit": "mmol/L"}}
+CURVE = {"timestamps_min": [5.0 * i for i in range(49)],
+         "values": [5.0 + 0.1 * i for i in range(49)], "unit": "mmol/L"}
 
 conn = pika.BlockingConnection(pika.ConnectionParameters("localhost"))
 ch = conn.channel()
@@ -25,7 +25,8 @@ def on_run(c, m, _p, body):
     except (ValueError, KeyError, TypeError, AttributeError):   # resilience.py sends such messages
         return c.basic_ack(m.delivery_tag)
     # cardio steps echo their inputs so downstream sources resolve; others emit a curve
-    outputs = {**{k: v for k, v in p["inputs"].items() if v is not None}, **OUT}
+    outputs = {**{k: v for k, v in p["inputs"].items() if v is not None}, "plasma_glucose_sim": CURVE,
+               "cumulative_glucose_sim": CURVE}
     c.basic_publish("", "executable.runner.results", json.dumps({"message": "results", "payload": {
         "run_id": p["run_id"], "executable_id": p["executable_id"], "outputs": outputs,
         "status": "ok", "error": None, "execution_ms": 0, "stage_timings": None}}),

@@ -40,6 +40,8 @@ pub struct Advance {
     pub user_id: String,
     pub step_id: String,
     pub step_inputs: Value,
+    /// Why this step failed. `next` does not say when the workflow had failed already.
+    pub error: Option<String>,
     pub next: Next,
     pub queue_wait_ms: i32,
     pub total_ms: i32,
@@ -229,7 +231,7 @@ impl Store {
                 // A parallel step has failed the workflow already. There is nothing to follow.
                 Next::Fire(vec![])
             } else {
-                let (next, status) = if let Some(error) = failure {
+                let (next, status) = if let Some(error) = failure.clone() {
                     (Next::Failed { error, step_outputs: state.step_outputs.clone() }, "FAILED")
                 } else {
                     state.complete(&step_id, r.outputs.clone());
@@ -245,6 +247,7 @@ impl Store {
             user_id: row.get("user_id"),
             step_id,
             step_inputs,
+            error: failure,
             next,
             queue_wait_ms,
             total_ms,

@@ -97,7 +97,7 @@ impl Orchestrator {
         let mut step = json!({"service_request_id": a.workflow, "step_id": a.step_id, "run_id": run_id,
             "executable_id": executable_id, "inputs": a.step_inputs, "outputs": r.outputs, "status": status,
             "execution_ms": r.execution_ms});
-        if let (true, Next::Failed { error, .. }) = (r.failed, &a.next) {
+        if let Some(error) = &a.error {
             step["outputs"] = json!({});
             step["error"] = error.as_str().into();
         }
