@@ -46,7 +46,8 @@ def queues():
 
 
 def reset():
-    sql = (CODE / "database/migrations/V1__baseline.sql").read_text()
+    # Every migration in order: V1 is the baseline dump, V2 adds the executable formats.
+    sql = "\n".join(p.read_text() for p in sorted((CODE / "database/migrations").glob("V*.sql")))
     psql = ["docker", "exec", "-i", "hdt_db", "psql", "-q", "-v", "ON_ERROR_STOP=1",
             "-U", "platform", "-d", "platform"]
     # The dump creates objects in an existing public schema.

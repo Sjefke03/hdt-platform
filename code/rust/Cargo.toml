@@ -9,8 +9,10 @@ publish = false
 
 [workspace.dependencies]
 hdt-shared = { path = "crates/shared" }
+hdt-sbml = { path = "crates/sbml" }
 anyhow = "1"
 axum = "0.8"
+base64 = "0.22"
 bollard = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 deadpool-postgres = "0.15"
@@ -20,6 +22,7 @@ reqwest = { version = "0.13", default-features = false, features = ["json"] }
 # preserve_order: workflow steps/outputs keep the order the database returns, as in Python.
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 serde_yaml_ng = "0.10"
+sha2 = "0.10"
 tar = { version = "0.4", default-features = false }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
 tokio-postgres = { version = "0.7", features = ["with-chrono-0_4", "with-serde_json-1", "with-uuid-1"] }

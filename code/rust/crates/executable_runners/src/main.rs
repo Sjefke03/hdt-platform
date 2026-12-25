@@ -1,6 +1,7 @@
 //! executable_runners: runs one workflow step's model and reports its outputs.
 
 mod docker;
+mod sbml;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -18,12 +19,14 @@ use docker::DockerRuntime;
 #[derive(Clone)]
 struct Runtimes {
     docker: DockerRuntime,
+    sbml: sbml::SbmlRuntime,
 }
 
 impl Runtimes {
     async fn run(&self, id: &str, spec: &Obj, inputs: &Value) -> Result<(Value, Obj)> {
         match spec.text("format").unwrap_or("docker") {
             "docker" => self.docker.run(id, spec, inputs).await,
+            "sbml" => self.sbml.run(id, spec, inputs).await,
             other => bail!("Model '{id}' has format '{other}', which this runner does not support"),
         }
     }
@@ -96,7 +99,7 @@ impl Runner {
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    let runtimes = Runtimes { docker: DockerRuntime::from_env()? };
+    let runtimes = Runtimes { docker: DockerRuntime::from_env()?, sbml: sbml::SbmlRuntime };
     let bus = Bus::connect("executable_runners").await?;
     let me = Runner { bus: bus.clone(), runtimes, id: config::instance_id().into(), active: Arc::default() };
 

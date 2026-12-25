@@ -486,6 +486,40 @@ the format. The contract between them is deliberately narrow:
 
 ---
 
+### 6.1 What the Rust port did with it
+
+Implemented in `code/rust/crates/sbml` (and dispatched from `executable_runners/src/sbml.rs`) as a
+**native SBML → ODE engine**, not a binding to libroadrunner: the PyPI wheel ships no headers and
+the project's release archives are not reachable from the build environment, so linking the C API
+was not an option here. The document is parsed with `roxmltree`, compiled into a flat value vector
+with a dependency-ordered plan over it, and integrated with `diffsol`'s BDF solver over a sparse
+Jacobian.
+
+What that says about this specification, now that it has a second implementation:
+
+* **§3b is confirmed, and taking its advice is what the port is worth.** Initial values are data
+  here: writing one and re-evaluating the initial assignments is an arithmetic pass, microseconds
+  on all five documents, against 59 ms – 2 s for one `init(…)` write through roadrunner. So the
+  port needs neither `SBML_INIT_VARIANTS` nor one instance per patient — one compiled document per
+  `(executable_id, artifact_checksum)` is enough, and `init_writes` stops being the number that
+  explains a slow warm run. Compiling is 20–50× cheaper too (1,461 ms → 29 ms on glimepiride).
+* **The binding order and the skip are exactly as load-bearing as §4b says.** Both were caught by
+  the fixtures during the port: writing a patient constant before re-initialising silently answered
+  for the document's default patient, and an engine that re-evaluates the rules only on `reset`
+  loses a direct write that follows it.
+* **Integration is the one place the native path loses**, by two to three times on the stiff PBPK
+  models (7 ms → 15–22 ms), because the Jacobian is approximated by finite differences. An
+  analytic Jacobian over the compiled expression graph is the obvious next step.
+* **The fixtures did their job, and one of them had to move.** `pravastatin-pbpk`'s outputs span
+  six orders of magnitude; at the `1e-10` absolute tolerance it declared, the *reference values
+  themselves* at the last output points carried more error than the fixtures' 1e-4 relative band
+  allows there, so no second implementation could have matched them. The model now declares
+  `1e-12`/`1e-10` and its fixture was regenerated (`hdt-test-models`, branch
+  `claude/project-thread-oegmdn`). Both runners match it. A packaged model wants its
+  `absolute_tolerance` set from the smallest value its outputs reach, not the largest.
+
+---
+
 ## 7. Deliberately out of scope (for now)
 
 * **Series-valued driving inputs** (feeding a CGM trace into a model as a time-varying
