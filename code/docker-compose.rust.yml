@@ -1,0 +1,81 @@
+# Runs the platform services from code/rust instead of the Python ones:
+#   docker compose -f docker-compose.yml -f docker-compose.rust.yml --profile default up -d --build
+# (or ./start_demo.sh --rust). Everything else, including the database, queues and UIs, is unchanged,
+# so switching back is `up` without this file.
+
+x-rust-build: &rust-build
+  context: .
+  dockerfile: rust/Dockerfile
+
+services:
+
+  management_api:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-management-api-rust:${TAG:-latest}
+    build: *rust-build
+    restart: on-failure
+    command: ["management_api"]
+    volumes: !reset []
+
+  management_data_manager:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-management-data-manager-rust:${TAG:-latest}
+    build: *rust-build
+    restart: on-failure
+    command: ["management_data_manager"]
+    volumes: !reset []
+
+  ontology_manager:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-ontology-manager-rust:${TAG:-latest}
+    build: *rust-build
+    restart: on-failure
+    command: ["ontology_manager"]
+    volumes: !reset []
+
+  user_api:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-user-api-rust:${TAG:-latest}
+    build: *rust-build
+    restart: on-failure
+    command: ["user_api"]
+    volumes: !reset []
+
+  user_data_ingress:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-user-data-ingress-rust:${TAG:-latest}
+    build: *rust-build
+    restart: on-failure
+    command: ["user_data_ingress"]
+    volumes: !reset []
+
+  user_data_manager:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-user-data-manager-rust:${TAG:-latest}
+    build: *rust-build
+    restart: on-failure
+    command: ["user_data_manager"]
+    volumes: !reset []
+
+  nudger:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-nudger-rust:${TAG:-latest}
+    build: *rust-build
+    restart: on-failure
+    command: ["nudger"]
+    volumes: !reset []
+
+  orchestrator:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-orchestrator-rust:${TAG:-latest}
+    build: *rust-build
+    restart: on-failure
+    command: ["orchestrator"]
+    volumes: !reset []
+
+  executable_runners:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-executable-runners-rust:${TAG:-latest}
+    build: *rust-build
+    restart: on-failure
+    command: ["executable_runners"]
+    volumes: !override
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  executable_manager:
+    image: ${PLATFORM_REGISTRY:-localhost:5000}/hdt-executable-manager-rust:${TAG:-latest}
+    build: *rust-build
+    restart: on-failure
+    command: ["executable_manager"]
+    volumes: !reset []
