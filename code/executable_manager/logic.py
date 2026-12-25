@@ -19,7 +19,12 @@ def registry_status(registry_url: str, db_models: list) -> dict:
     db_image_names = set()
     executables_with_status = []
     for m in db_models:
-        name, tag = parse_image_ref(m.get("image_uri", ""))
+        # Only the docker format has an image in the registry at all; an sbml
+        # executable carries its document in the database, so it is simply not
+        # part of this cross-reference (and has no image_uri to parse).
+        if ((m.get("executable") or {}).get("format") or "docker") != "docker":
+            continue
+        name, tag = parse_image_ref(m.get("image_uri") or "")
         db_image_names.add(name)
         in_registry = False
         try:
