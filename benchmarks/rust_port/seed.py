@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Upload the repository's ontologies, manifests and dashboards (start_demo.sh phases 6-8)."""
+import base64
 import json
 import pathlib
 import time
@@ -16,6 +17,7 @@ ONTOLOGIES = [ROOT / f"ontologies/foundation/{n}_ontology.json"
 EXECUTABLES = [S / f"test_service/{d}/manifest.json"
                for d in ("input_validator", "lung_model", "blood_model", "heavy_respiratory_model")] + \
               sorted((S / "edes_service").glob("edes-*/manifest.json")) + \
+              sorted((S / "edes_service/sbml").glob("edes-*-predictor-sbml/manifest.json")) + \
               [S / f"baseline_service/{d}/manifest.json" for d in ("baseline-estimator", "baseline-cumulative")] + \
               [S / "flat_baseline_service/flat-cumulative/manifest.json", ROOT / "demo/demo-caffeine/manifest.json"]
 SERVICES = [S / "test_service/workflow/service_manifest.json"] + \
@@ -43,13 +45,23 @@ def call(method, url, body=None, timeout=60):
             return e.code, raw.decode(errors="replace")
 
 
+def load(path):
+    """A file to upload. The API takes an SBML document itself, not a path to it."""
+    body = json.loads(path.read_text())
+    sbml = (body.get("executable") or {}).get("sbml") or {}
+    if "document_path" in sbml:
+        document = (path.parent / sbml.pop("document_path")).read_bytes().replace(b"\r\n", b"\n")
+        sbml["document_base64"] = base64.b64encode(document).decode()
+    return body
+
+
 def seed(record=lambda name, result: None):
     for files, path, key in ((ONTOLOGIES, "/ontology/upload", "ontology"),
                              (EXECUTABLES, "/executable/upload", "manifest"),
                              (SERVICES, "/service/upload", "service_manifest"),
                              (DASHBOARDS, "/dashboard/upload", "dashboard")):
         for f in files:
-            status, body = call("POST", MGMT + path, {key: json.loads(f.read_text())})
+            status, body = call("POST", MGMT + path, {key: load(f)})
             record(f"upload {f.relative_to(ROOT)}", (status, body))
             if status >= 300:
                 print("WARN", f, status, str(body)[:200])

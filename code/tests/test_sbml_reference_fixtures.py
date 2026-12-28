@@ -41,7 +41,12 @@ def _models():
         reference = os.path.join(root, "reference")
         if root and os.path.isdir(reference):
             found.update({f[:-5]: root for f in os.listdir(reference) if f.endswith(".json")})
-    return found
+    return {slug: root for slug, root in found.items() if not _rust_only(root, slug)}
+
+
+def _rust_only(root, slug):
+    with open(os.path.join(root, slug, "manifest.json"), encoding="utf-8") as fh:
+        return "schedule" in json.load(fh)["executable"]["sbml"]
 
 
 _MODELS = _models()

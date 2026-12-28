@@ -133,7 +133,8 @@ def main():
     ap.add_argument("--no-upload", action="store_true", help="the models are already registered")
     args = ap.parse_args()
     models = pathlib.Path(args.models)
-    slugs = sorted(p.parent.name for p in models.glob("*/manifest.json"))
+    # A model without a service of its own is not run here: the demo's own services cover it.
+    slugs = sorted(p.parent.name for p in models.glob("*/service_manifest.json"))
     services = upload(models, slugs) if not args.no_upload else [
         json.loads((models / slug / "service_manifest.json").read_text())["service_id"] for slug in slugs]
 

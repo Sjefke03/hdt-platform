@@ -97,10 +97,52 @@ function json_object(pairs, indent)
     return isempty(pairs) ? "{}" : "{\n" * body * "\n" * pad * "}"
 end
 
-digest(row) = Pair{String,Any}[
-    "point_count" => length(row), "t_first" => 0.0, "t_last" => 240.0,
+digest(row, times = 0.0:240.0, samples = SAMPLES) = Pair{String,Any}[
+    "point_count" => length(row), "t_first" => times[1], "t_last" => times[end],
     "value_min" => minimum(row), "value_max" => maximum(row), "value_sum" => sum(row),
-    "samples" => [Pair{String,Any}["index" => i, "t_min" => Float64(i), "value" => row[i + 1]] for i in SAMPLES]]
+    "samples" => [Pair{String,Any}["index" => i, "t_min" => times[i + 1], "value" => row[i + 1]] for i in samples]]
+
+# The cumulative branch of edes_universal_runner.jl, on the same fine grid. The clock is cut at
+# every output time and meal, and each stretch that starts at a meal is integrated as above.
+function day(scenario, theta, meals, times, gb, ib, n)
+    cfg = build_scenario_data(scenario, nothing)
+    gb === nothing || (cfg["Gb"] = gb)
+    ib === nothing || (cfg["Ib"] = ib)
+    p = construct_parameters(theta, build_constants(cfg), cfg)
+    rhs! = make_cumulative_rhs(meals)
+    u = [0.0, cfg["Gb"], cfg["Ib"], 0.0]
+    du = similar(u)
+    f(u, t) = (rhs!(du, u, p, t); copy(du))
+    function rk4!(g, a, b, n)
+        h = (b - a) / n
+        for i in 0:(n - 1)
+            x = a + i * h
+            a1 = g(u, x); a2 = g(u + h / 2 * a1, x + h / 2)
+            a3 = g(u + h / 2 * a2, x + h / 2); a4 = g(u + h * a3, x + h)
+            u .+= h / 6 * (a1 + 2a2 + 2a3 + a4)
+        end
+    end
+    onsets = first.(meals)
+    cuts = sort(unique(vcat(times, onsets)))
+    out = [copy(u)]
+    for (a, b) in zip(cuts[1:end-1], cuts[2:end])
+        if a in onsets
+            rk4!((u, s) -> 5s^4 * f(u, a + s^5), 0.0, (b - a)^0.2, 5n)
+        else
+            rk4!(f, a, b, n)
+        end
+        b in times && push!(out, copy(u))
+    end
+    return p, reduce(hcat, out)
+end
+
+# name, description, [(clock_min, grams)], now_min, basal glucose, basal insulin
+const DAYS = [
+    ("one_meal", "One meal, read until four hours after it", [(0.0, 75.0)], nothing, nothing, nothing),
+    ("three_meals_own_basal", "Three meals on the person's own resting levels; the end is off the 5-minute grid",
+     [(0.0, 60.0), (270.5, 45.0), (640.0, 90.0)], 881.5, 5.1, 6.2),
+    ("two_at_once", "Two meals logged at the same moment, a third soon after", [(0.0, 20.0), (0.0, 35.0), (30.0, 50.0)], 270.0, 5.8, nothing),
+    ("every_slot", "As many meals as the document has room for", [(i * 31.0, 10.0 + i) for i in 0.0:23.0], 953.0, nothing, nothing)]
 
 mkpath(OUT)
 for scenario in ("cgm", "ogtt3", "ogtt4")
@@ -133,6 +175,42 @@ for scenario in ("cgm", "ogtt3", "ogtt4")
             "scalar_absolute" => 1e-6, "scalar_relative" => 1e-5,
             "series_absolute" => 1e-6, "series_relative" => 1e-5,
             "comparison_rule" => "|ref - got| <= absolute + relative * |ref|"],
+        "cases" => entries]
+    write(joinpath(OUT, "$slug.json"), json_object(fixture, 0) * "\n")
+
+    slug = "edes-$scenario-cumulative-sbml"
+    entries = Vector{Pair{String,Any}}[]
+    for (name, description, meals, now, gb, ib) in DAYS
+        horizon = now === nothing ? meals[end][1] + 240.0 : now
+        times = collect(0.0:5.0:horizon)
+        times[end] < horizon && push!(times, horizon)
+        mg = Tuple{Float64,Float64}[(t, 1000d) for (t, d) in meals]
+        p, u = day(scenario, FITTED[scenario], mg, times, gb, ib, 400)
+        _, coarse = day(scenario, FITTED[scenario], mg, times, gb, ib, 200)
+        own = maximum(abs.(u - coarse) ./ (1e-6 .+ abs.(u)))
+        own < 1e-6 || error("$slug/$name: halving the step moves the reference by $own")
+        println(rpad("$slug/$name", 55), "own error ", round(own, sigdigits = 2),
+                "  peak glucose ", round(maximum(u[2, :]), digits = 2))
+        basal = Pair{String,Any}[]
+        gb === nothing || push!(basal, "14749-6" => gb)
+        ib === nothing || push!(basal, "20448-7" => ib)
+        sequence = Pair{String,Any}["meals" => [Pair{String,Any}["clock_min" => t, "dose" => d] for (t, d) in meals]]
+        now === nothing || push!(sequence, "now_min" => now)
+        isempty(basal) || push!(sequence, "basal" => basal)
+        samples = unique(vcat(0:12:(length(times) - 1), length(times) - 1))
+        push!(entries, Pair{String,Any}[
+            "name" => name, "description" => description,
+            "inputs" => Pair{String,Any}["HDT-EDES-PARAMS" => Pair{String,Any}[n => v for (n, v) in zip(names, FITTED[scenario])],
+                                         "HDT-EDES-MEAL-SEQUENCE" => sequence],
+            "resolved_targets" => Pair{String,Any}["Gb" => p[23], "Ib" => p[24]],
+            "scalars" => Pair{String,Any}[],
+            "series" => Pair{String,Any}["cumulative_$(k)_sim" => digest(u[i, :], times, samples)
+                                         for (k, i) in (("glucose", 2), ("insulin", 3), ("gut", 1), ("irem", 4))]])
+    end
+    fixture = Pair{String,Any}[
+        "slug" => slug,
+        "generator" => "tools/generate_reference.jl: make_cumulative_rhs of src/model.jl, fixed-step RK4",
+        "tolerance" => fixture[3][2],
         "cases" => entries]
     write(joinpath(OUT, "$slug.json"), json_object(fixture, 0) * "\n")
 end

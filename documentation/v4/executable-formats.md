@@ -1,6 +1,7 @@
 # Executable formats — the `docker` format and the `sbml` format
 
-**Status:** specification + implemented in `code/executable_runners` (Python).
+**Status:** specification + implemented in `code/executable_runners` (Python) and
+`code/rust/crates/sbml` (Rust). §3.5 runs on the Rust services only.
 **Audience:** the platform itself, the Rust re-implementation, and anyone packaging a model.
 **Companion docs:** [`static-architecture.md`](static-architecture.md) (what an executable *is*),
 [`dynamic-architecture.md`](dynamic-architecture.md) (how a run flows).
@@ -35,8 +36,7 @@ in-process cache, and a run becomes: set parameters → reset → integrate → 
 No container, no boot, no reload.
 
 The Docker format is **not** deprecated and nothing about it changes. A model that cannot be
-expressed as SBML (the EDES Julia estimator with its optimiser, anything with a fit loop, any
-non-ODE code) stays a Docker executable. The two formats coexist behind one contract.
+expressed as SBML (any non-ODE code) stays a Docker executable. The two formats coexist behind one contract.
 
 ---
 
@@ -298,7 +298,8 @@ format must not pay for a manifest check on every patient.
   `t_of_max(selection)`, `final(selection)`, `initial(selection)`, `auc(selection)`,
   `loglinear_slope(selection, t0, t1)`, `loglinear_intercept(selection, t0, t1)`,
   `log(x)`, `log10(x)`, `abs/min/max/round/len`. Nothing else is reachable — no imports, no
-  attribute access.
+  attribute access. The Rust runner also reads the resolved parameter targets by name, and has
+  the comparisons `<`, `<=`, `>`, `>=` with `and` and `or` (1 when true, 0 when not).
 * The **log-linear pair** fits `ln(value)` against time by least squares over the *sampled*
   points in `[t0, t1]` — the points the integrator produced, with no resampling — and returns
   the slope and the intercept of that line. A first-order elimination phase is a straight line
@@ -314,6 +315,71 @@ format must not pay for a manifest check on every patient.
   a non-positive value inside the window are each a named error, not a silent `-inf`: a
   concentration is zero at *t* = 0 and may be zero at the end of a long window, and a window
   that contains such a point is simply not a log-linear phase of the course.
+
+### 3.5 A schedule, a fit and findings (Rust services only)
+
+Three additions let a whole EDES service run without a container. The Python services refuse a
+manifest that uses one, both on upload and when it runs, because ignoring it would answer a
+different question.
+
+**`schedule`: a list input spread over numbered slots.** An SBML document has a fixed set of
+symbols, so it declares a time and an amount for as many items as it has room for, and the manifest
+says how a list fills them:
+
+```jsonc
+"schedule": { "input": "HDT-EDES-MEAL-SEQUENCE.meals",   // a list of objects
+              "time": "clock_min", "amount": "dose",     // the members to read
+              "scale": 1000,                             // amount × scale (grams → mg)
+              "slots": 100,                              // a longer list is an error
+              "time_target": "meal_time_{i}", "amount_target": "meal_dose_{i}" }
+```
+
+Items ascend in time and have an amount above 0. Slots left over keep the document's own values,
+which have to mean "nothing happens". The integration starts afresh at every item's time, so an
+adaptive step cannot run past one.
+
+A run can also follow its input in length: with `simulation.interval`, the outputs are read every
+`interval` until the number at `simulation.end_input`, or, without one, until `end_after_schedule`
+past the last item.
+
+**`fit`: parameters estimated from measurements before the run.**
+
+```jsonc
+"fit": {
+  "parameters": [ { "name": "k1", "target": "k1", "min": 0.001, "max": 0.1 },
+                  { "name": "sigma_g", "min": 0.01, "max": 2.0 } ],        // no target: a noise level
+  "observations": [ { "input": "14749-6", "selection": "[Gpl]", "noise": "sigma_g" } ],
+  "starts": 300, "seed": 1, "max_iterations": 1000, "tolerance": 1e-8,
+  "absolute_tolerance": 1e-8, "relative_tolerance": 1e-6
+}
+```
+
+Each observation is a `{timestamps_min, values}` series of at least three points. The fit minimises
+the negative log-likelihood of normal errors, `n·ln σ + Σ r² / 2σ²` summed over the observations,
+with Nelder-Mead from `starts` points of a Latin hypercube over the bounds. `seed` fixes those
+points: the same measurements always give the same parameters. The starts are spread over the
+available processors, and `simulation.max_wall_ms` bounds the whole search. A fit uses an explicit
+solver, so it is meant for small models that are not stiff. The declared outputs are then read
+from a run with the fitted values, at the simulation's own tolerances.
+
+A `fit` cannot be combined with a `schedule` or with `derived` values: they would not be applied to
+the candidates.
+
+**Two more output kinds.** `"fitted"` is the object of fitted parameters by name. `"finding"` says
+whether something holds, with the numbers behind it:
+
+```jsonc
+{ "name": "dx_igt", "kind": "finding", "ontology_term_code": "9414007",
+  "label": "Impaired Glucose Tolerance",
+  "present": "maximum('[Gpl]') >= 7.8 and maximum('[Gpl]') < 11.1",
+  "evidence": "peak_glucose={maximum('[Gpl]'):2} mmol/L" }       // {expression:decimals}
+```
+
+It becomes `{ontology_term_code, name, present, evidence}`. With `message` in place of `evidence`,
+the text is empty when the finding does not hold.
+
+**Inputs.** A number in a dotted path names a list item, counted from 0 (`"14749-6.values.0"`), and
+`fallback_inputs` lists other places to look when `input` is absent.
 
 ---
 
@@ -527,8 +593,8 @@ What that says about this specification, now that it has a second implementation
 * **Series-valued driving inputs** (feeding a CGM trace into a model as a time-varying
   assignment). The hepatic glucose model wants exactly this; it needs an `assignments` block
   and events, and it is the obvious next increment.
-* **Parameter estimation.** SBML executables *simulate*; fitting stays with the Docker
-  estimators. A fitted parameter bundle is an ordinary input.
+* **Parameter estimation on the Python services.** The Rust runner fits (§3.5); on Python that
+  stays with the Docker estimators. A fitted parameter bundle is an ordinary input either way.
 * **SED-ML / COMBINE archives.** The `simulation` block is a deliberate minimal subset. An
   `.omex` importer could generate this manifest.
 * **Stochastic simulation.** `integrator: "gillespie"` is accepted and recorded but the Python

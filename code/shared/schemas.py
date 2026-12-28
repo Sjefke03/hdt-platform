@@ -158,6 +158,19 @@ class SbmlProvenance(BaseModel):
     doi: Optional[str] = None
 
 
+def refuse_rust_only(spec: Dict[str, Any]) -> None:
+    """Refuse the parts of the format only the Rust runner has. Ignoring one would be worse:
+    without its meals or its fit, a model runs and answers a different question."""
+    simulation = spec.get("simulation")
+    simulation = simulation if isinstance(simulation, dict) else {}
+    parameters = [p for p in spec.get("parameters") or [] if isinstance(p, dict)]
+    found = [k for k in ("schedule", "fit") if spec.get(k) is not None]
+    found += [k for k in ("interval", "end_input", "end_after_schedule") if simulation.get(k) is not None]
+    found += ["fallback_inputs"] if any(p.get("fallback_inputs") for p in parameters) else []
+    if found:
+        raise ValueError(f"sbml `{found[0]}` runs on the Rust services only")
+
+
 class SbmlSpec(BaseModel):
     """The `sbml` format's artifact: the document plus its simulation/parameter/
     output binding. The document arrives inline, base64-encoded, or as a path the
@@ -173,6 +186,13 @@ class SbmlSpec(BaseModel):
     outputs: List[SbmlOutput] = []
     input_ranges: List[SbmlInputRange] = []
     provenance: Optional[SbmlProvenance] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _runs_on_these_services(cls, spec):
+        if isinstance(spec, dict):
+            refuse_rust_only(spec)
+        return spec
 
     @model_validator(mode="after")
     def _exactly_one_document_source(self):

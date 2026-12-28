@@ -11,7 +11,8 @@ use std::sync::Arc;
 
 use anyhow::{bail, Context, Result};
 use diffsol::{
-    DenseMatrix, FaerSparseLU, FaerSparseMat, OdeBuilder, OdeSolverMethod, OdeSolverProblem,
+    DenseMatrix, FaerSparseLU, FaerSparseMat, NalgebraMat, OdeBuilder, OdeSolverMethod,
+    OdeSolverProblem,
 };
 
 use crate::math::Expr;
@@ -24,6 +25,16 @@ use crate::parse;
 type M = FaerSparseMat<f64>;
 type LS = FaerSparseLU<f64>;
 
+/// Which integrator runs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Method {
+    /// Implicit, variable order (BDF): what a stiff model needs, and right for any other.
+    Implicit,
+    /// Explicit Runge-Kutta (Tsitouras 5/4): far cheaper for a small model that is not stiff,
+    /// which is what a fit runs many thousands of times.
+    Explicit,
+}
+
 /// How the integration is run; the defaults are roadrunner's CVODE defaults.
 #[derive(Clone, Copy, Debug)]
 pub struct Settings {
@@ -33,11 +44,12 @@ pub struct Settings {
     pub points: usize,
     pub atol: f64,
     pub rtol: f64,
+    pub method: Method,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { start: 0.0, end: 1.0, points: 101, atol: 1e-12, rtol: 1e-6 }
+        Settings { start: 0.0, end: 1.0, points: 101, atol: 1e-12, rtol: 1e-6, method: Method::Implicit }
     }
 }
 
@@ -48,6 +60,7 @@ pub struct TimeCourse {
     pub columns: Vec<Vec<f64>>,
 }
 
+#[derive(Clone)]
 pub struct Instance {
     model: Arc<Model>,
     /// The initial value of every slot, as declared or as overridden by a caller.
@@ -161,13 +174,36 @@ impl Instance {
         })
     }
 
-    /// Integrate and read the selections on the output grid.
+    /// Integrate and read the selections on an evenly spaced grid.
     pub fn simulate(&mut self, settings: Settings, selections: &[String]) -> Result<TimeCourse> {
         if settings.end < settings.start {
             bail!("the simulation ends ({}) before it starts ({})", settings.end, settings.start);
         }
         if settings.points < 2 {
             bail!("a time course needs at least two output points");
+        }
+        let times: Vec<f64> = (0..settings.points)
+            .map(|i| {
+                settings.start
+                    + (settings.end - settings.start) * i as f64 / (settings.points - 1) as f64
+            })
+            .collect();
+        self.course(settings, &times, &[], selections)
+    }
+
+    /// Integrate from `settings.start` and read the selections at `times`, which ascend. The
+    /// integration ends at the last of them; `settings.end` and `settings.points` are not used.
+    /// It starts afresh at every one of `stops`: the moments the equations change abruptly,
+    /// such as a meal, which an adaptive step would otherwise run past.
+    pub fn course(
+        &mut self,
+        settings: Settings,
+        times: &[f64],
+        stops: &[f64],
+        selections: &[String],
+    ) -> Result<TimeCourse> {
+        if times.is_empty() || times[0] < settings.start || times.windows(2).any(|w| w[1] <= w[0]) {
+            bail!("the output times have to ascend from the start of the simulation");
         }
         // The rules and fluxes are settled once here, after the caller's writes: a body
         // weight written as a current value has to reach the organ volumes computed from it,
@@ -181,14 +217,7 @@ impl Instance {
             .map(|s| self.model.selection(s))
             .collect::<Result<Vec<_>>>()?;
 
-        let times: Vec<f64> = (0..settings.points)
-            .map(|i| {
-                settings.start
-                    + (settings.end - settings.start) * i as f64 / (settings.points - 1) as f64
-            })
-            .collect();
-
-        let state = self.integrate(settings, &times)?;
+        let state = self.integrate(settings, times, stops)?;
 
         // The selections are read the way roadrunner reads them: the assignment rules are
         // evaluated again at each output point, since most readouts are rule variables.
@@ -211,14 +240,13 @@ impl Instance {
         }
         // The model is left at the end of the window, as roadrunner leaves it.
         self.vals = vals;
-        self.time = *times.last().expect("at least two points");
-        Ok(TimeCourse { times, columns })
+        self.time = *times.last().expect("at least one point");
+        Ok(TimeCourse { times: times.to_vec(), columns })
     }
 
     /// Run the integrator and return each state variable's values on the grid.
-    fn integrate(&self, settings: Settings, times: &[f64]) -> Result<Vec<Vec<f64>>> {
-        let model = self.model.clone();
-        let n = model.state.len();
+    fn integrate(&self, settings: Settings, times: &[f64], stops: &[f64]) -> Result<Vec<Vec<f64>>> {
+        let n = self.model.state.len();
         if n == 0 {
             // Nothing to integrate: every variable is algebraic. The grid is still produced,
             // so an output or an expression over it behaves as it does for any other model.
@@ -227,7 +255,52 @@ impl Instance {
         // The value vector as the binding left it. The equations start from this on every
         // call, so nothing a previous call wrote can leak into the next one.
         let base: Arc<Vec<f64>> = Arc::new(self.vals.clone());
-        let y0: Vec<f64> = model.state.iter().map(|sv| self.vals[sv.slot]).collect();
+        let mut y: Vec<f64> = self.model.state.iter().map(|sv| self.vals[sv.slot]).collect();
+
+        let last = times[times.len() - 1];
+        let mut ends: Vec<f64> =
+            stops.iter().copied().filter(|t| *t > settings.start && *t < last).chain([last]).collect();
+        ends.sort_by(f64::total_cmp);
+        ends.dedup();
+
+        let mut out = vec![Vec::with_capacity(times.len()); n];
+        let mut from = settings.start;
+        let mut next = 0;
+        if times[0] == from {
+            out.iter_mut().zip(&y).for_each(|(row, v)| row.push(*v));
+            next = 1;
+        }
+        for to in ends {
+            if to <= from {
+                continue;
+            }
+            let upto = next + times[next..].iter().take_while(|t| **t <= to).count();
+            // The end of a stretch is where the next one starts, so it is always solved for.
+            let mut grid = times[next..upto].to_vec();
+            if grid.last() != Some(&to) {
+                grid.push(to);
+            }
+            let columns = self.stretch(settings, &base, &y, from, &grid)?;
+            for (i, column) in columns.iter().enumerate() {
+                out[i].extend_from_slice(&column[..upto - next]);
+                y[i] = column[column.len() - 1];
+            }
+            (from, next) = (to, upto);
+        }
+        Ok(out)
+    }
+
+    /// One uninterrupted integration from `y0` at `from`, read at `times`.
+    fn stretch(
+        &self,
+        settings: Settings,
+        base: &Arc<Vec<f64>>,
+        y0: &[f64],
+        from: f64,
+        times: &[f64],
+    ) -> Result<Vec<Vec<f64>>> {
+        let model = &self.model;
+        let (n, y0) = (y0.len(), y0.to_vec());
 
         let equations = {
             let (model, base) = (model.clone(), base.clone());
@@ -243,6 +316,22 @@ impl Instance {
                 });
             }
         };
+        let not_built = |e| anyhow::anyhow!("the equations could not be set up: {e}");
+        let not_started = |e| anyhow::anyhow!("the solver could not be started: {e}");
+        let failed = |e| anyhow::anyhow!("the integration failed: {e}");
+        if settings.method == Method::Explicit {
+            let problem = OdeBuilder::<NalgebraMat<f64>>::new()
+                .t0(from)
+                .rtol(settings.rtol)
+                .atol([settings.atol])
+                .rhs(equations)
+                .init(move |_p, _t, y| y.copy_from_slice(&y0), n)
+                .build()
+                .map_err(not_built)?;
+            let mut solver = problem.tsit45().map_err(not_started)?;
+            let (dense, _) = solver.solve_dense(times).map_err(failed)?;
+            return Ok((0..n).map(|i| (0..times.len()).map(|j| dense.get_index(i, j)).collect()).collect());
+        }
         let jacobian = {
             let (model, base) = (model.clone(), base.clone());
             move |x: &[f64], _p: &[f64], t: f64, v: &[f64], out: &mut [f64]| {
@@ -298,29 +387,17 @@ impl Instance {
         };
 
         let problem: OdeSolverProblem<_> = OdeBuilder::<M>::new()
-            .t0(settings.start)
+            .t0(from)
             .rtol(settings.rtol)
             .atol([settings.atol])
             .use_coloring(true)
             .rhs_implicit(equations, jacobian)
             .init(move |_p, _t, y| y.copy_from_slice(&y0), n)
             .build()
-            .map_err(|e| anyhow::anyhow!("the equations could not be set up: {e}"))?;
-
-        let mut solver = problem
-            .bdf::<LS>()
-            .map_err(|e| anyhow::anyhow!("the solver could not be started: {e}"))?;
-        let (dense, _) = solver
-            .solve_dense(times)
-            .map_err(|e| anyhow::anyhow!("the integration failed: {e}"))?;
-
-        let mut out = vec![Vec::with_capacity(times.len()); n];
-        for (i, row) in out.iter_mut().enumerate() {
-            for j in 0..times.len() {
-                row.push(dense.get_index(i, j));
-            }
-        }
-        Ok(out)
+            .map_err(not_built)?;
+        let mut solver = problem.bdf::<LS>().map_err(not_started)?;
+        let (dense, _) = solver.solve_dense(times).map_err(failed)?;
+        Ok((0..n).map(|i| (0..times.len()).map(|j| dense.get_index(i, j)).collect()).collect())
     }
 
     /// Solve for the steady state by integrating until the state stops moving. roadrunner
@@ -435,11 +512,40 @@ mod tests {
     #[test]
     fn integrates_a_decay_to_its_analytic_solution() {
         let mut m = Instance::new(DECAY).unwrap();
-        let s = Settings { start: 0.0, end: 4.0, points: 5, atol: 1e-12, rtol: 1e-10 };
-        let course = m.simulate(s, &["[S]".to_owned()]).unwrap();
-        for (t, v) in course.times.iter().zip(&course.columns[0]) {
-            let exact = 2.0 * (-0.5 * t).exp();
-            assert!((v - exact).abs() < 1e-7, "at t={t}: {v} != {exact}");
+        let s = Settings { start: 0.0, end: 4.0, points: 5, atol: 1e-12, rtol: 1e-10, ..Settings::default() };
+        for (method, stops) in [(Method::Implicit, vec![]), (Method::Explicit, vec![]), (Method::Implicit, vec![0.5, 2.0])] {
+            m.reset().unwrap();
+            let course = m
+                .course(Settings { method, ..s }, &[0.0, 1.0, 2.0, 3.0, 4.0], &stops, &["[S]".to_owned()])
+                .unwrap();
+            assert_eq!(course.columns[0].len(), 5);
+            for (t, v) in course.times.iter().zip(&course.columns[0]) {
+                let exact = 2.0 * (-0.5 * t).exp();
+                assert!((v - exact).abs() < 1e-7, "{method:?} {stops:?} at t={t}: {v} != {exact}");
+            }
+        }
+    }
+
+    /// Nothing happens for 1,000 minutes, then something short does: a solver whose steps have
+    /// grown runs past it, unless it is told to stop there.
+    #[test]
+    fn a_stop_keeps_a_short_event_from_being_missed() {
+        let quiet = DECAY.replace(
+            "<ci>k</ci><ci>S</ci><ci>V</ci>",
+            r#"<piecewise>
+                 <piece><cn>1</cn><apply><and/>
+                   <apply><gt/><csymbol definitionURL="http://www.sbml.org/sbml/symbols/time">t</csymbol><cn>1000</cn></apply>
+                   <apply><lt/><csymbol definitionURL="http://www.sbml.org/sbml/symbols/time">t</csymbol><cn>1001</cn></apply>
+                 </apply></piece><otherwise><cn>0</cn></otherwise></piecewise>"#,
+        );
+        for method in [Method::Implicit, Method::Explicit] {
+            let end = |stops: &[f64]| {
+                let mut m = Instance::new(&quiet).unwrap();
+                let s = Settings { method, ..Settings::default() };
+                m.course(s, &[2000.0], stops, &["[S]".to_owned()]).unwrap().columns[0][0]
+            };
+            assert_eq!(end(&[]), 2.0, "{method:?} is expected to miss it");
+            assert!((end(&[1000.0]) - 1.0).abs() < 1e-3, "{method:?}: {}", end(&[1000.0]));
         }
     }
 

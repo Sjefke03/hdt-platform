@@ -1,8 +1,8 @@
 //! The little expression language a manifest's `derived` formulas and scalar outputs are
 //! written in (`documentation/v4/executable-formats.md` §3.4).
 //!
-//! It is arithmetic over named numbers plus calls to a fixed table of helpers, and nothing
-//! else: there is no name lookup to escape through, no attribute access, no indexing. The
+//! It is arithmetic and comparisons over named numbers plus calls to a fixed table of helpers,
+//! and nothing else (a comparison is 1 or 0): there is no name lookup to escape through, no attribute access, no indexing. The
 //! Python runner reaches that by walking an AST and refusing every node kind it does not
 //! admit; here the grammar simply has nothing else in it.
 
@@ -22,6 +22,8 @@ pub enum Node {
     /// `a // b` and `a ** b`, kept apart from the single-character operators.
     FloorDiv(Box<Node>, Box<Node>),
     Power(Box<Node>, Box<Node>),
+    /// `<`, `<=`, `>`, `>=`, `and`, `or`: 1 when it holds, 0 when it does not.
+    Test(String, Box<Node>, Box<Node>),
     Call(String, Vec<Node>),
 }
 
@@ -77,10 +79,10 @@ fn tokenize(src: &str) -> Result<Vec<Token>> {
             }
             i += 1;
             out.push(Token::Text(text));
-        } else if "+-*/%(),".contains(c) {
-            // `**` and `//` are two characters; everything else here is one.
+        } else if "+-*/%(),<>".contains(c) {
+            // These are two characters; everything else here is one.
             let two: String = chars[i..(i + 2).min(chars.len())].iter().collect();
-            if two == "**" || two == "//" {
+            if ["**", "//", "<=", ">="].contains(&two.as_str()) {
                 out.push(Token::Op(two));
                 i += 2;
             } else {
@@ -112,8 +114,43 @@ impl Parser {
         false
     }
 
-    /// Sums and differences.
+    fn eat_word(&mut self, word: &str) -> bool {
+        let found = matches!(self.peek(), Some(Token::Name(n)) if n == word);
+        self.at += usize::from(found);
+        found
+    }
+
+    /// `or` binds loosest, then `and`, then a comparison, as in Python.
     fn expression(&mut self) -> Result<Node> {
+        let mut left = self.conjunction()?;
+        while self.eat_word("or") {
+            left = Node::Test("or".into(), Box::new(left), Box::new(self.conjunction()?));
+        }
+        Ok(left)
+    }
+
+    fn conjunction(&mut self) -> Result<Node> {
+        let mut left = self.comparison()?;
+        while self.eat_word("and") {
+            left = Node::Test("and".into(), Box::new(left), Box::new(self.comparison()?));
+        }
+        Ok(left)
+    }
+
+    /// One comparison. `a < b < c` means something else in every language, so it is left
+    /// over for the caller to refuse.
+    fn comparison(&mut self) -> Result<Node> {
+        let left = self.sum()?;
+        for op in ["<=", ">=", "<", ">"] {
+            if self.eat_op(op) {
+                return Ok(Node::Test(op.into(), Box::new(left), Box::new(self.sum()?)));
+            }
+        }
+        Ok(left)
+    }
+
+    /// Sums and differences.
+    fn sum(&mut self) -> Result<Node> {
         let mut left = self.term()?;
         loop {
             if self.eat_op("+") {
@@ -361,6 +398,17 @@ fn value_of(node: &Node, names: &HashMap<String, f64>, helpers: &dyn Helpers) ->
             }
             Value::Number(a.powf(b))
         }
+        Node::Test(op, a, b) => {
+            let (a, b) = (number(a)?, number(b)?);
+            Value::Number(f64::from(match op.as_str() {
+                "<" => a < b,
+                "<=" => a <= b,
+                ">" => a > b,
+                ">=" => a >= b,
+                "and" => a != 0.0 && b != 0.0,
+                _ => a != 0.0 || b != 0.0,
+            }))
+        }
         Node::Call(name, args) => {
             let args: Vec<Value> =
                 args.iter().map(|a| value_of(a, names, helpers)).collect::<Result<_>>()?;
@@ -407,7 +455,7 @@ pub fn selections(node: &Node, into: &mut Vec<String>) -> Result<()> {
             }
         }
         Node::Neg(a) => selections(a, into)?,
-        Node::Binary(_, a, b) | Node::FloorDiv(a, b) | Node::Power(a, b) => {
+        Node::Binary(_, a, b) | Node::Test(_, a, b) | Node::FloorDiv(a, b) | Node::Power(a, b) => {
             selections(a, into)?;
             selections(b, into)?;
         }
@@ -439,6 +487,13 @@ mod tests {
         assert_eq!(eval_str("-2 ** 2").unwrap(), -4.0, "** binds tighter than unary minus");
         assert_eq!(eval_str("7 // 2 + 7 % 2").unwrap(), 4.0);
         assert_eq!(eval_str("(1 + 2) * 3").unwrap(), 9.0);
+    }
+
+    #[test]
+    fn a_comparison_is_one_or_zero() {
+        assert_eq!(eval_str("7.8 <= body_weight / 10 and body_weight / 10 < 11.1").unwrap(), 1.0);
+        assert_eq!(eval_str("body_weight > 80 or body_weight >= 80 and 1 > 2").unwrap(), 0.0);
+        assert!(eval_str("1 < 2 < 3").is_err(), "a chained comparison is refused");
     }
 
     #[test]

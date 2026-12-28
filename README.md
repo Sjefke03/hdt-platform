@@ -94,7 +94,7 @@ Tear down with `docker compose -f code/docker-compose.yml down` (add `-v` to als
 code/           # Platform microservices, both React frontends, DB migrations, shared libs
 services/       # Model services (built into Docker images):
                 #   edes_service/          Julia glucose/insulin engine (9 images)
-                #                          and its predictors as SBML (sbml/)
+                #                          and the same models as SBML (sbml/)
                 #   test_service/          4 cardiorespiratory models
                 #   baseline_service/      naive baseline predictor (tournament control)
                 #   flat_baseline_service/ flat baseline predictor
@@ -124,7 +124,7 @@ The single entry point. Runs 10 phases end-to-end.
 | `--clean` | Drop + re-migrate + re-seed the DB; purge live RabbitMQ queues so no stale messages survive |
 | `--no-build` | Skip all Docker builds (use cached images) |
 | `--skip-push` | Skip pushing model images to the local registry (they must already be there) |
-| `--skip-edes` | Skip build + push of the EDES images |
+| `--skip-edes` | Skip build + push of the EDES images (`--rust` needs none: it runs EDES as SBML) |
 | `--skip-tm` | Skip build + push of the `test_service` images |
 | `--rust` | Run the platform services from [`code/rust`](code/rust/README.md) instead of the Python ones |
 
@@ -309,7 +309,8 @@ services), `migrate` / `seed` / `clean` (DB lifecycle).
 | `executable_registry` | 8005 | Local Docker registry the runners pull model images from |
 | `rabbitmq` | 5672 / 15672 | Message bus + management dashboard |
 
-**Model images built by `start_demo.sh`:** 9 EDES (`edes-{cgm,ogtt3,ogtt4}-{estimator,predictor,cumulative}`),
+**Model images built by `start_demo.sh`:** 9 EDES (`edes-{cgm,ogtt3,ogtt4}-{estimator,predictor,cumulative}`,
+not with `--rust`),
 2 baseline, 1 flat-baseline, 4 cardiorespiratory (`input-validator`, `lung-function-model`,
 `blood-analysis-model`, `heavy-respiratory-model`), and `demo-caffeine`.
 

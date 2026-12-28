@@ -1,0 +1,1283 @@
+{
+  "slug": "edes-ogtt3-cumulative-sbml",
+  "generator": "tools/generate_reference.jl: make_cumulative_rhs of src/model.jl, fixed-step RK4",
+  "tolerance": {
+    "scalar_absolute": 1.0e-6,
+    "scalar_relative": 1.0e-5,
+    "series_absolute": 1.0e-6,
+    "series_relative": 1.0e-5,
+    "comparison_rule": "|ref - got| <= absolute + relative * |ref|"
+  },
+  "cases": [
+    {
+      "name": "one_meal",
+      "description": "One meal, read until four hours after it",
+      "inputs": {
+        "HDT-EDES-PARAMS": {
+          "k1": 0.015267477934545208,
+          "k5": 0.050921296545794935,
+          "k6": 1.5531234642813734,
+          "sigma_g": 0.010000000000000002,
+          "sigma_i": 0.20032085650634182
+        },
+        "HDT-EDES-MEAL-SEQUENCE": {
+          "meals": [
+            {
+              "clock_min": 0.0,
+              "dose": 75.0
+            }
+          ]
+        }
+      },
+      "resolved_targets": {
+        "Gb": 5.4,
+        "Ib": 7.9
+      },
+      "scalars": {},
+      "series": {
+        "cumulative_glucose_sim": {
+          "point_count": 49,
+          "t_first": 0.0,
+          "t_last": 240.0,
+          "value_min": 5.4,
+          "value_max": 8.868092016239848,
+          "value_sum": 330.9666195028438,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 5.4
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 8.535397426154804
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 6.677097990036583
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 5.716748177544594
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 5.452379891717592
+            }
+          ]
+        },
+        "cumulative_insulin_sim": {
+          "point_count": 49,
+          "t_first": 0.0,
+          "t_last": 240.0,
+          "value_min": 7.9,
+          "value_max": 90.48143818353445,
+          "value_sum": 2005.5547068295082,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 7.9
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 84.33175213951762
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 40.22086382065314
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 16.134571422760867
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 9.30273465179434
+            }
+          ]
+        },
+        "cumulative_gut_sim": {
+          "point_count": 49,
+          "t_first": 0.0,
+          "t_last": 240.0,
+          "value_min": 0.0,
+          "value_max": 2989.038050514154,
+          "value_sum": 53377.35654875745,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 0.0
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 2393.4347799559623
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 771.276884342507
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 156.10110655260755
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 23.14243401435628
+            }
+          ]
+        },
+        "cumulative_irem_sim": {
+          "point_count": 49,
+          "t_first": 0.0,
+          "t_last": 240.0,
+          "value_min": 0.0,
+          "value_max": 11.05865901645449,
+          "value_sum": 218.12200201092733,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 0.0
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 10.562053517060736
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 4.662325672949161
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 1.2221214573123116
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 0.21319002502599943
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "three_meals_own_basal",
+      "description": "Three meals on the person's own resting levels; the end is off the 5-minute grid",
+      "inputs": {
+        "HDT-EDES-PARAMS": {
+          "k1": 0.015267477934545208,
+          "k5": 0.050921296545794935,
+          "k6": 1.5531234642813734,
+          "sigma_g": 0.010000000000000002,
+          "sigma_i": 0.20032085650634182
+        },
+        "HDT-EDES-MEAL-SEQUENCE": {
+          "meals": [
+            {
+              "clock_min": 0.0,
+              "dose": 60.0
+            },
+            {
+              "clock_min": 270.5,
+              "dose": 45.0
+            },
+            {
+              "clock_min": 640.0,
+              "dose": 90.0
+            }
+          ],
+          "now_min": 881.5,
+          "basal": {
+            "14749-6": 5.1,
+            "20448-7": 6.2
+          }
+        }
+      },
+      "resolved_targets": {
+        "Gb": 5.1,
+        "Ib": 6.2
+      },
+      "scalars": {},
+      "series": {
+        "cumulative_glucose_sim": {
+          "point_count": 178,
+          "t_first": 0.0,
+          "t_last": 881.5,
+          "value_min": 5.1,
+          "value_max": 9.297794356690225,
+          "value_sum": 1095.9154951602254,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 5.1
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 7.866077346079713
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 6.282310170387913
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 5.406341389957215
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 5.153814335647896
+            },
+            {
+              "index": 60,
+              "t_min": 300.0,
+              "value": 7.129494478378579
+            },
+            {
+              "index": 72,
+              "t_min": 360.0,
+              "value": 6.640601001609081
+            },
+            {
+              "index": 84,
+              "t_min": 420.0,
+              "value": 5.594909835900222
+            },
+            {
+              "index": 96,
+              "t_min": 480.0,
+              "value": 5.203131275845879
+            },
+            {
+              "index": 108,
+              "t_min": 540.0,
+              "value": 5.115324016921022
+            },
+            {
+              "index": 120,
+              "t_min": 600.0,
+              "value": 5.101758027737838
+            },
+            {
+              "index": 132,
+              "t_min": 660.0,
+              "value": 7.948478250437465
+            },
+            {
+              "index": 144,
+              "t_min": 720.0,
+              "value": 8.229976207790367
+            },
+            {
+              "index": 156,
+              "t_min": 780.0,
+              "value": 6.227317234000682
+            },
+            {
+              "index": 168,
+              "t_min": 840.0,
+              "value": 5.36145340055165
+            },
+            {
+              "index": 177,
+              "t_min": 881.5,
+              "value": 5.176179502022817
+            }
+          ]
+        },
+        "cumulative_insulin_sim": {
+          "point_count": 178,
+          "t_first": 0.0,
+          "t_last": 881.5,
+          "value_min": 6.2,
+          "value_max": 100.26576459747905,
+          "value_sum": 5349.010893535341,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 6.2
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 68.59017865296356
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 33.177027580180976
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 13.244421758532217
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 7.447659085711465
+            },
+            {
+              "index": 60,
+              "t_min": 300.0,
+              "value": 51.311591378126955
+            },
+            {
+              "index": 72,
+              "t_min": 360.0,
+              "value": 41.1916453251625
+            },
+            {
+              "index": 84,
+              "t_min": 420.0,
+              "value": 17.538768088178795
+            },
+            {
+              "index": 96,
+              "t_min": 480.0,
+              "value": 8.58178427791452
+            },
+            {
+              "index": 108,
+              "t_min": 540.0,
+              "value": 6.556808036169532
+            },
+            {
+              "index": 120,
+              "t_min": 600.0,
+              "value": 6.241266635695457
+            },
+            {
+              "index": 132,
+              "t_min": 660.0,
+              "value": 69.10971785428794
+            },
+            {
+              "index": 144,
+              "t_min": 720.0,
+              "value": 77.1717207101668
+            },
+            {
+              "index": 156,
+              "t_min": 780.0,
+              "value": 31.97986831632578
+            },
+            {
+              "index": 168,
+              "t_min": 840.0,
+              "value": 12.225080659363588
+            },
+            {
+              "index": 177,
+              "t_min": 881.5,
+              "value": 7.965722958102596
+            }
+          ]
+        },
+        "cumulative_gut_sim": {
+          "point_count": 178,
+          "t_first": 0.0,
+          "t_last": 881.5,
+          "value_min": 0.0,
+          "value_max": 3586.8746571673105,
+          "value_sum": 139005.27543958055,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 0.0
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 1914.7478239647671
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 617.021507474005
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 124.88088524208605
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 18.513947211485025
+            },
+            {
+              "index": 60,
+              "t_min": 300.0,
+              "value": 1794.7619793405604
+            },
+            {
+              "index": 72,
+              "t_min": 360.0,
+              "value": 888.4180995777917
+            },
+            {
+              "index": 84,
+              "t_min": 420.0,
+              "value": 220.71598974277492
+            },
+            {
+              "index": 96,
+              "t_min": 480.0,
+              "value": 37.903839735940714
+            },
+            {
+              "index": 108,
+              "t_min": 540.0,
+              "value": 4.9508593742711176
+            },
+            {
+              "index": 120,
+              "t_min": 600.0,
+              "value": 0.5165891384410095
+            },
+            {
+              "index": 132,
+              "t_min": 660.0,
+              "value": 3370.7994871812875
+            },
+            {
+              "index": 144,
+              "t_min": 720.0,
+              "value": 2113.605482175925
+            },
+            {
+              "index": 156,
+              "t_min": 780.0,
+              "value": 566.0546912944989
+            },
+            {
+              "index": 168,
+              "t_min": 840.0,
+              "value": 102.20904602363775
+            },
+            {
+              "index": 177,
+              "t_min": 881.5,
+              "value": 26.388471494383896
+            }
+          ]
+        },
+        "cumulative_irem_sim": {
+          "point_count": 178,
+          "t_first": 0.0,
+          "t_last": 881.5,
+          "value_min": 0.0,
+          "value_max": 12.620563628752796,
+          "value_sum": 572.3672119831788,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 0.0
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 8.600235724177514
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 3.887010994780648
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 1.0433945401989697
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 0.18907578253653048
+            },
+            {
+              "index": 60,
+              "t_min": 300.0,
+              "value": 5.501107346192582
+            },
+            {
+              "index": 72,
+              "t_min": 360.0,
+              "value": 4.958064716220812
+            },
+            {
+              "index": 84,
+              "t_min": 420.0,
+              "value": 1.6589618215687945
+            },
+            {
+              "index": 96,
+              "t_min": 480.0,
+              "value": 0.3573157866733936
+            },
+            {
+              "index": 108,
+              "t_min": 540.0,
+              "value": 0.054595276076939
+            },
+            {
+              "index": 120,
+              "t_min": 600.0,
+              "value": 0.006413227238061447
+            },
+            {
+              "index": 132,
+              "t_min": 660.0,
+              "value": 6.762232932469643
+            },
+            {
+              "index": 144,
+              "t_min": 720.0,
+              "value": 9.983416872529311
+            },
+            {
+              "index": 156,
+              "t_min": 780.0,
+              "value": 3.744349913013281
+            },
+            {
+              "index": 168,
+              "t_min": 840.0,
+              "value": 0.8983352437798248
+            },
+            {
+              "index": 177,
+              "t_min": 881.5,
+              "value": 0.26745751654983724
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "two_at_once",
+      "description": "Two meals logged at the same moment, a third soon after",
+      "inputs": {
+        "HDT-EDES-PARAMS": {
+          "k1": 0.015267477934545208,
+          "k5": 0.050921296545794935,
+          "k6": 1.5531234642813734,
+          "sigma_g": 0.010000000000000002,
+          "sigma_i": 0.20032085650634182
+        },
+        "HDT-EDES-MEAL-SEQUENCE": {
+          "meals": [
+            {
+              "clock_min": 0.0,
+              "dose": 20.0
+            },
+            {
+              "clock_min": 0.0,
+              "dose": 35.0
+            },
+            {
+              "clock_min": 30.0,
+              "dose": 50.0
+            }
+          ],
+          "now_min": 270.0,
+          "basal": {
+            "14749-6": 5.8
+          }
+        }
+      },
+      "resolved_targets": {
+        "Gb": 5.8,
+        "Ib": 7.9
+      },
+      "scalars": {},
+      "series": {
+        "cumulative_glucose_sim": {
+          "point_count": 55,
+          "t_first": 0.0,
+          "t_last": 270.0,
+          "value_min": 5.8,
+          "value_max": 10.027789513578593,
+          "value_sum": 409.14750775108075,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 5.8
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 10.027789513578593
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 8.085106601019431
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 6.4726343306639285
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 5.929345022771171
+            },
+            {
+              "index": 54,
+              "t_min": 270.0,
+              "value": 5.8495737611672745
+            }
+          ]
+        },
+        "cumulative_insulin_sim": {
+          "point_count": 55,
+          "t_first": 0.0,
+          "t_last": 270.0,
+          "value_min": 7.9,
+          "value_max": 106.63024016675995,
+          "value_sum": 2570.3803088781965,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 7.9
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 106.63024016675995
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 63.13435923010194
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 24.475879883477663
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 11.153092523140128
+            },
+            {
+              "index": 54,
+              "t_min": 270.0,
+              "value": 9.160309131475614
+            }
+          ]
+        },
+        "cumulative_gut_sim": {
+          "point_count": 55,
+          "t_first": 0.0,
+          "t_last": 270.0,
+          "value_min": 0.0,
+          "value_max": 3841.53462108449,
+          "value_sum": 74786.29932747796,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 0.0
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 3747.8775389771413
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 1543.102528065857
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 356.4456643435134
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 58.42021321298704
+            },
+            {
+              "index": 54,
+              "t_min": 270.0,
+              "value": 21.371574031664
+            }
+          ]
+        },
+        "cumulative_irem_sim": {
+          "point_count": 55,
+          "t_first": 0.0,
+          "t_last": 270.0,
+          "value_min": 0.0,
+          "value_max": 13.261083983956413,
+          "value_sum": 287.9143534984629,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 0.0
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 13.078339192730935
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 7.877781187877409
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 2.435503895010947
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 0.4902797842122879
+            },
+            {
+              "index": 54,
+              "t_min": 270.0,
+              "value": 0.1919773141802392
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "every_slot",
+      "description": "As many meals as the document has room for",
+      "inputs": {
+        "HDT-EDES-PARAMS": {
+          "k1": 0.015267477934545208,
+          "k5": 0.050921296545794935,
+          "k6": 1.5531234642813734,
+          "sigma_g": 0.010000000000000002,
+          "sigma_i": 0.20032085650634182
+        },
+        "HDT-EDES-MEAL-SEQUENCE": {
+          "meals": [
+            {
+              "clock_min": 0.0,
+              "dose": 10.0
+            },
+            {
+              "clock_min": 31.0,
+              "dose": 11.0
+            },
+            {
+              "clock_min": 62.0,
+              "dose": 12.0
+            },
+            {
+              "clock_min": 93.0,
+              "dose": 13.0
+            },
+            {
+              "clock_min": 124.0,
+              "dose": 14.0
+            },
+            {
+              "clock_min": 155.0,
+              "dose": 15.0
+            },
+            {
+              "clock_min": 186.0,
+              "dose": 16.0
+            },
+            {
+              "clock_min": 217.0,
+              "dose": 17.0
+            },
+            {
+              "clock_min": 248.0,
+              "dose": 18.0
+            },
+            {
+              "clock_min": 279.0,
+              "dose": 19.0
+            },
+            {
+              "clock_min": 310.0,
+              "dose": 20.0
+            },
+            {
+              "clock_min": 341.0,
+              "dose": 21.0
+            },
+            {
+              "clock_min": 372.0,
+              "dose": 22.0
+            },
+            {
+              "clock_min": 403.0,
+              "dose": 23.0
+            },
+            {
+              "clock_min": 434.0,
+              "dose": 24.0
+            },
+            {
+              "clock_min": 465.0,
+              "dose": 25.0
+            },
+            {
+              "clock_min": 496.0,
+              "dose": 26.0
+            },
+            {
+              "clock_min": 527.0,
+              "dose": 27.0
+            },
+            {
+              "clock_min": 558.0,
+              "dose": 28.0
+            },
+            {
+              "clock_min": 589.0,
+              "dose": 29.0
+            },
+            {
+              "clock_min": 620.0,
+              "dose": 30.0
+            },
+            {
+              "clock_min": 651.0,
+              "dose": 31.0
+            },
+            {
+              "clock_min": 682.0,
+              "dose": 32.0
+            },
+            {
+              "clock_min": 713.0,
+              "dose": 33.0
+            }
+          ],
+          "now_min": 953.0
+        }
+      },
+      "resolved_targets": {
+        "Gb": 5.4,
+        "Ib": 7.9
+      },
+      "scalars": {},
+      "series": {
+        "cumulative_glucose_sim": {
+          "point_count": 192,
+          "t_first": 0.0,
+          "t_last": 953.0,
+          "value_min": 5.4,
+          "value_max": 9.527260437899526,
+          "value_sum": 1477.2470657956017,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 5.4
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 6.391105605037883
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 7.033949673794641
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 7.386906453064181
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 7.662411881887366
+            },
+            {
+              "index": 60,
+              "t_min": 300.0,
+              "value": 7.916374668275013
+            },
+            {
+              "index": 72,
+              "t_min": 360.0,
+              "value": 8.157510144812493
+            },
+            {
+              "index": 84,
+              "t_min": 420.0,
+              "value": 8.385722879558443
+            },
+            {
+              "index": 96,
+              "t_min": 480.0,
+              "value": 8.599991254716898
+            },
+            {
+              "index": 108,
+              "t_min": 540.0,
+              "value": 8.799823328264756
+            },
+            {
+              "index": 120,
+              "t_min": 600.0,
+              "value": 8.98592403626769
+            },
+            {
+              "index": 132,
+              "t_min": 660.0,
+              "value": 9.153563537405233
+            },
+            {
+              "index": 144,
+              "t_min": 720.0,
+              "value": 9.310901529623536
+            },
+            {
+              "index": 156,
+              "t_min": 780.0,
+              "value": 8.088485411710161
+            },
+            {
+              "index": 168,
+              "t_min": 840.0,
+              "value": 6.272765090229719
+            },
+            {
+              "index": 180,
+              "t_min": 900.0,
+              "value": 5.584080517349709
+            },
+            {
+              "index": 191,
+              "t_min": 953.0,
+              "value": 5.434300517666447
+            }
+          ]
+        },
+        "cumulative_insulin_sim": {
+          "point_count": 192,
+          "t_first": 0.0,
+          "t_last": 953.0,
+          "value_min": 7.9,
+          "value_max": 108.29368651094661,
+          "value_sum": 12262.432514619379,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 7.9
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 31.44195779444232
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 47.40876674328956
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 56.126820666174204
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 62.842446336727605
+            },
+            {
+              "index": 60,
+              "t_min": 300.0,
+              "value": 69.00810662231405
+            },
+            {
+              "index": 72,
+              "t_min": 360.0,
+              "value": 74.86495973591042
+            },
+            {
+              "index": 84,
+              "t_min": 420.0,
+              "value": 80.42125918792433
+            },
+            {
+              "index": 96,
+              "t_min": 480.0,
+              "value": 85.65930369045574
+            },
+            {
+              "index": 108,
+              "t_min": 540.0,
+              "value": 90.57295122399464
+            },
+            {
+              "index": 120,
+              "t_min": 600.0,
+              "value": 95.18269285743649
+            },
+            {
+              "index": 132,
+              "t_min": 660.0,
+              "value": 99.37138638271922
+            },
+            {
+              "index": 144,
+              "t_min": 720.0,
+              "value": 103.32834837745474
+            },
+            {
+              "index": 156,
+              "t_min": 780.0,
+              "value": 74.94823113274728
+            },
+            {
+              "index": 168,
+              "t_min": 840.0,
+              "value": 30.23170944602535
+            },
+            {
+              "index": 180,
+              "t_min": 900.0,
+              "value": 12.73771483845911
+            },
+            {
+              "index": 191,
+              "t_min": 953.0,
+              "value": 8.825257359323313
+            }
+          ]
+        },
+        "cumulative_gut_sim": {
+          "point_count": 192,
+          "t_first": 0.0,
+          "t_last": 953.0,
+          "value_min": 0.0,
+          "value_max": 3795.772191291072,
+          "value_sum": 368513.0353632184,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 0.0
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 757.0266684166356
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 1229.7614698649759
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 1532.0084738249209
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 1794.1290602722922
+            },
+            {
+              "index": 60,
+              "t_min": 300.0,
+              "value": 2052.527170997356
+            },
+            {
+              "index": 72,
+              "t_min": 360.0,
+              "value": 2312.130920720338
+            },
+            {
+              "index": 84,
+              "t_min": 420.0,
+              "value": 2571.2594793810663
+            },
+            {
+              "index": 96,
+              "t_min": 480.0,
+              "value": 2826.5798570389643
+            },
+            {
+              "index": 108,
+              "t_min": 540.0,
+              "value": 3073.556114906941
+            },
+            {
+              "index": 120,
+              "t_min": 600.0,
+              "value": 3306.1407883801226
+            },
+            {
+              "index": 132,
+              "t_min": 660.0,
+              "value": 3516.3342184678118
+            },
+            {
+              "index": 144,
+              "t_min": 720.0,
+              "value": 3693.882888405223
+            },
+            {
+              "index": 156,
+              "t_min": 780.0,
+              "value": 1924.014915053415
+            },
+            {
+              "index": 168,
+              "t_min": 840.0,
+              "value": 488.11894804554714
+            },
+            {
+              "index": 180,
+              "t_min": 900.0,
+              "value": 86.5112466544518
+            },
+            {
+              "index": 191,
+              "t_min": 953.0,
+              "value": 14.959227639778756
+            }
+          ]
+        },
+        "cumulative_irem_sim": {
+          "point_count": 192,
+          "t_first": 0.0,
+          "t_last": 953.0,
+          "value_min": 0.0,
+          "value_max": 13.476132881203203,
+          "value_sum": 1449.0601009338332,
+          "samples": [
+            {
+              "index": 0,
+              "t_min": 0.0,
+              "value": 0.0
+            },
+            {
+              "index": 12,
+              "t_min": 60.0,
+              "value": 3.046104502027027
+            },
+            {
+              "index": 24,
+              "t_min": 120.0,
+              "value": 5.2802033810015025
+            },
+            {
+              "index": 36,
+              "t_min": 180.0,
+              "value": 6.468051669839857
+            },
+            {
+              "index": 48,
+              "t_min": 240.0,
+              "value": 7.355142134900453
+            },
+            {
+              "index": 60,
+              "t_min": 300.0,
+              "value": 8.157993377750435
+            },
+            {
+              "index": 72,
+              "t_min": 360.0,
+              "value": 8.915953727829148
+            },
+            {
+              "index": 84,
+              "t_min": 420.0,
+              "value": 9.634557723578432
+            },
+            {
+              "index": 96,
+              "t_min": 480.0,
+              "value": 10.316856450811628
+            },
+            {
+              "index": 108,
+              "t_min": 540.0,
+              "value": 10.969071998423694
+            },
+            {
+              "index": 120,
+              "t_min": 600.0,
+              "value": 11.602205546263257
+            },
+            {
+              "index": 132,
+              "t_min": 660.0,
+              "value": 12.206772761798193
+            },
+            {
+              "index": 144,
+              "t_min": 720.0,
+              "value": 12.813738766286251
+            },
+            {
+              "index": 156,
+              "t_min": 780.0,
+              "value": 9.497342973592183
+            },
+            {
+              "index": 168,
+              "t_min": 840.0,
+              "value": 3.259637851563023
+            },
+            {
+              "index": 180,
+              "t_min": 900.0,
+              "value": 0.7247367020710972
+            },
+            {
+              "index": 191,
+              "t_min": 953.0,
+              "value": 0.14127057920131955
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

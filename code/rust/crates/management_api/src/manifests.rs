@@ -114,6 +114,7 @@ fn format_rules(m: &Obj) -> Checked<()> {
             if outputs.is_empty() {
                 return Err(invalid("sbml spec must declare at least one output"));
             }
+            schedule_and_fit_rules(sbml)?;
             for p in sbml.arr("parameters") {
                 let target = p.text("target").unwrap_or_default();
                 let apply = p.text("apply").unwrap_or("direct");
@@ -137,6 +138,21 @@ fn format_rules(m: &Obj) -> Checked<()> {
             for o in outputs {
                 let name = o.text("name").unwrap_or_default();
                 let kind = o.text("kind").unwrap_or("series");
+                match kind {
+                    "fitted" if sbml.obj("fit").is_none() => {
+                        return Err(invalid(format!("sbml output '{name}': kind 'fitted' needs a `fit`")));
+                    }
+                    "fitted" => continue,
+                    "finding" => {
+                        if ["present", "ontology_term_code", "label"].iter().any(|k| o.text(k).is_none_or(str::is_empty)) {
+                            return Err(invalid(format!(
+                                "sbml output '{name}': a finding needs `present`, `ontology_term_code` and `label`"
+                            )));
+                        }
+                        continue;
+                    }
+                    _ => {}
+                }
                 let (selection, expr) =
                     (o.text("selection").is_some_and(|s| !s.is_empty()), o.text("expr").is_some_and(|e| !e.is_empty()));
                 if selection == expr {
@@ -145,7 +161,7 @@ fn format_rules(m: &Obj) -> Checked<()> {
                     )));
                 }
                 if !matches!(kind, "series" | "scalar") {
-                    return Err(invalid(format!("sbml output '{name}': kind must be 'series' or 'scalar'")));
+                    return Err(invalid(format!("sbml output '{name}': kind must be 'series', 'scalar', 'fitted' or 'finding'")));
                 }
                 if expr && kind != "scalar" {
                     return Err(invalid(format!("sbml output '{name}': an `expr` output is always a scalar")));
@@ -154,6 +170,49 @@ fn format_rules(m: &Obj) -> Checked<()> {
         }
         other => {
             return Err(invalid(format!("unknown executable format '{other}' (expected 'docker' or 'sbml')")))
+        }
+    }
+    Ok(())
+}
+
+/// The two optional blocks of an `sbml` spec: a list input spread over numbered slots, and
+/// parameters fitted to measurements before the run.
+fn schedule_and_fit_rules(sbml: &Obj) -> Checked<()> {
+    if let Some(schedule) = sbml.obj("schedule") {
+        for key in ["input", "time", "amount", "time_target", "amount_target"] {
+            if schedule.text(key).is_none_or(str::is_empty) {
+                return Err(invalid(format!("sbml schedule: `{key}` is required")));
+            }
+        }
+        if schedule.val("slots").and_then(Value::as_u64).is_none_or(|n| n == 0) {
+            return Err(invalid("sbml schedule: `slots` must be a whole number above 0"));
+        }
+    }
+    let Some(fit) = sbml.obj("fit") else { return Ok(()) };
+    if sbml.obj("schedule").is_some() || !sbml.arr("derived").is_empty() {
+        return Err(invalid("sbml fit cannot be combined with a schedule or with derived values"));
+    }
+    let (parameters, observations) = (fit.arr("parameters"), fit.arr("observations"));
+    if parameters.is_empty() || observations.is_empty() {
+        return Err(invalid("sbml fit must declare at least one parameter and one observation"));
+    }
+    for p in parameters {
+        let name = p.text("name").unwrap_or_default();
+        let bound = |key: &str| p.val(key).and_then(Value::as_f64);
+        if name.is_empty() || !bound("min").zip(bound("max")).is_some_and(|(low, high)| low < high) {
+            return Err(invalid(format!("sbml fit parameter '{name}': needs a `name`, and a `min` below its `max`")));
+        }
+    }
+    for o in observations {
+        let input = o.text("input").unwrap_or_default();
+        let noise = o.text("noise").unwrap_or_default();
+        if input.is_empty() || o.text("selection").is_none_or(str::is_empty) {
+            return Err(invalid(format!("sbml fit observation '{input}': needs an `input` and a `selection`")));
+        }
+        if !parameters.iter().any(|p| p.text("name") == Some(noise) && p.text("target").is_none()) {
+            return Err(invalid(format!(
+                "sbml fit observation '{input}': `noise` must name a fitted parameter without a target, got '{noise}'"
+            )));
         }
     }
     Ok(())
@@ -260,6 +319,40 @@ mod tests {
     }
 
     #[test]
+    fn a_fit_and_a_schedule_are_checked_before_they_are_stored() {
+        let sbml = |mut m: Value, patch: &dyn Fn(&mut Value)| {
+            patch(&mut m["executable"]["sbml"]);
+            executable(&obj(m)).err().unwrap_or_default()
+        };
+        let fitting = |patch: &dyn Fn(&mut Value)| {
+            let mut m = sbml_manifest();
+            m["executable"]["sbml"]["fit"] = json!({
+                "parameters": [{"name": "k", "target": "k", "min": 0, "max": 1}, {"name": "s", "min": 0.1, "max": 2}],
+                "observations": [{"input": "x", "selection": "[S]", "noise": "s"}]});
+            m["executable"]["sbml"]["outputs"] = json!([{"name": "p", "kind": "fitted"},
+                {"name": "dx", "kind": "finding", "present": "k > 1", "ontology_term_code": "1", "label": "D"}]);
+            sbml(m, patch)
+        };
+        assert_eq!(fitting(&|_| ()), "");
+        assert!(fitting(&|s| s["fit"]["parameters"][0]["max"] = json!(0)).contains("below its `max`"));
+        assert!(fitting(&|s| s["fit"]["observations"][0]["noise"] = json!("k")).contains("without a target"));
+        assert!(fitting(&|s| s["fit"]["observations"] = json!([])).contains("at least one parameter and one observation"));
+        assert!(fitting(&|s| s["outputs"][1]["present"] = json!("")).contains("a finding needs"));
+        assert!(fitting(&|s| s["derived"] = json!([{"target": "j", "formula": "2 * k"}])).contains("cannot be combined"));
+        assert!(fitting(&|s| s["fit"] = Value::Null).contains("needs a `fit`"));
+
+        let day = json!({"input": "meals", "time": "t", "amount": "g", "slots": 3, "time_target": "t_{i}", "amount_target": "d_{i}"});
+        let scheduled = |patch: &dyn Fn(&mut Value)| {
+            let mut m = sbml_manifest();
+            m["executable"]["sbml"]["schedule"] = day.clone();
+            sbml(m, patch)
+        };
+        assert_eq!(scheduled(&|_| ()), "");
+        assert!(scheduled(&|s| s["schedule"]["slots"] = json!(0)).contains("above 0"));
+        assert!(scheduled(&|s| s["schedule"]["time"] = Value::Null).contains("`time` is required"));
+    }
+
+    #[test]
     fn the_sbml_binding_is_checked_field_by_field() {
         let case = |patch: fn(&mut Value)| {
             let mut m = sbml_manifest();
@@ -277,7 +370,7 @@ mod tests {
         assert!(case(|m| m["executable"]["sbml"]["outputs"] = json!([{"name": "c", "expr": "maximum('[S]')"}]))
             .contains("an `expr` output is always a scalar"));
         assert!(case(|m| m["executable"]["sbml"]["outputs"][0]["kind"] = json!("table"))
-            .contains("kind must be 'series' or 'scalar'"));
+            .contains("kind must be 'series', 'scalar', 'fitted' or 'finding'"));
         // Neither format may carry the other's fields and have them quietly ignored.
         assert!(case(|m| {
             m["executable"]["format"] = json!("docker");
