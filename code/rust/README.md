@@ -57,6 +57,7 @@ The `sbml` crate is that runner, and it does not call libroadrunner: it parses t
 (`parse.rs`), compiles the species, compartments, parameters, rules and reaction fluxes into one
 flat value vector with a dependency-ordered plan over it (`model.rs`), and integrates with
 [diffsol](https://crates.io/crates/diffsol)'s BDF solver over a sparse Jacobian (`instance.rs`).
+`fit.rs` estimates parameters from measurements, with diffsol's explicit solver.
 `run.rs` is the format's own contract — parameter resolution, the §3.3 binding order, the output
 expressions — and `cache.rs` keeps compiled documents per process, keyed by
 `(executable_id, artifact_checksum)`, `SBML_CACHE_SIZE` of them (default 8).

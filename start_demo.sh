@@ -158,7 +158,9 @@ else
         ok "test_models images built"
     fi
 
-    if $SKIP_EDES; then
+    if $RUST; then
+        info "No EDES images to build: the Rust services run EDES as SBML"
+    elif $SKIP_EDES; then
         info "Skipping EDES build (--skip-edes)"
     else
         info "Building EDES container images..."
@@ -211,7 +213,9 @@ else
         docker push "$REGISTRY/input-validator:1.0.0"
     fi
 
-    if $SKIP_EDES; then
+    if $RUST; then
+        info "No EDES images to push: the Rust services run EDES as SBML"
+    elif $SKIP_EDES; then
         info "Skipping EDES push (--skip-edes)"
     else
         info "Pushing EDES containers..."
@@ -317,24 +321,36 @@ for dir in input_validator lung_model blood_model heavy_respiratory_model; do
     upload "/executable/upload" "$MODELS_DIR/$dir/manifest.json" "manifest"
 done
 
-info "Uploading EDES model manifests..."
-for dir in edes-cgm-estimator  edes-ogtt3-estimator  edes-ogtt4-estimator \
-           edes-cgm-predictor  edes-ogtt3-predictor  edes-ogtt4-predictor \
-           edes-cgm-cumulative edes-ogtt3-cumulative edes-ogtt4-cumulative; do
-    upload "/executable/upload" "$EDES_DIR/$dir/manifest.json" "manifest"
-done
+# EDES as SBML documents, which run inside executable_runners instead of a container. The Python
+# runner has the single-meal predictors only: it can neither fit nor simulate a day of meals.
+SBML_KINDS="predictor"
+if $RUST; then
+    SBML_KINDS="predictor cumulative estimator"
+else
+    info "Uploading EDES model manifests..."
+    for dir in edes-cgm-estimator  edes-ogtt3-estimator  edes-ogtt4-estimator \
+               edes-cgm-predictor  edes-ogtt3-predictor  edes-ogtt4-predictor \
+               edes-cgm-cumulative edes-ogtt3-cumulative edes-ogtt4-cumulative; do
+        upload "/executable/upload" "$EDES_DIR/$dir/manifest.json" "manifest"
+    done
+fi
 
-# The same predictors as SBML documents, which run inside executable_runners instead of a
-# container. The prediction services run these. The API takes the document itself, not a path to
-# it, so it goes in as base64.
+# The API takes the document itself, not a path to it, so it goes in as base64. sed reads the
+# replacement from a file: a day's document is too long for a command line.
 info "Uploading EDES SBML manifests..."
-SBML_DOCUMENT=$(tr -d '\r' < "$EDES_DIR/sbml/edes.xml" | base64 | tr -d '\n')
-for dir in edes-cgm-predictor-sbml edes-ogtt3-predictor-sbml edes-ogtt4-predictor-sbml; do
+for kind in $SBML_KINDS; do
+for dir in edes-cgm-$kind-sbml edes-ogtt3-$kind-sbml edes-ogtt4-$kind-sbml; do
     inlined=$(mktemp -d)/$dir.json
-    sed "s|\"document_path\": \"[^\"]*\"|\"document_base64\": \"$SBML_DOCUMENT\"|" \
-        "$EDES_DIR/sbml/$dir/manifest.json" > "$inlined"
+    document=$(sed -n 's|.*"document_path": "\([^"]*\)".*|\1|p' "$EDES_DIR/sbml/$dir/manifest.json")
+    {
+        printf 's|"document_path": "[^"]*"|"document_base64": "'
+        tr -d '\r' < "$EDES_DIR/sbml/$dir/$document" | base64 | tr -d '\n'
+        printf '"|\n'
+    } > "$inlined.sed"
+    sed -f "$inlined.sed" "$EDES_DIR/sbml/$dir/manifest.json" > "$inlined"
     upload "/executable/upload" "$inlined" "manifest"
     rm -r "$(dirname "$inlined")"
+done
 done
 
 info "Uploading baseline model manifests..."
@@ -359,9 +375,12 @@ upload "/service/upload" "$MODELS_DIR/workflow/service_manifest.json" "service_m
 # chained workflow (calibrate when params missing → accumulate per verified meal), two
 # triggers (OGTT/CGM panel completion + meal). The standalone single-meal prediction
 # services are kept as what-if tools.
-for f in "$EDES_DIR/workflow"/service_manifest_cgm.json \
-         "$EDES_DIR/workflow"/service_manifest_ogtt3.json \
-         "$EDES_DIR/workflow"/service_manifest_ogtt4.json \
+# With --rust they are one version up, on the SBML executables.
+EDES_ON=""
+if $RUST; then EDES_ON="_sbml"; fi
+for f in "$EDES_DIR/workflow"/service_manifest_cgm$EDES_ON.json \
+         "$EDES_DIR/workflow"/service_manifest_ogtt3$EDES_ON.json \
+         "$EDES_DIR/workflow"/service_manifest_ogtt4$EDES_ON.json \
          "$EDES_DIR/workflow"/service_manifest_cgm_prediction.json \
          "$EDES_DIR/workflow"/service_manifest_ogtt3_prediction.json \
          "$EDES_DIR/workflow"/service_manifest_ogtt4_prediction.json; do

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Write the EDES model as SBML, and the manifests that run it as the three predictors.
+"""Write the EDES model as SBML, and the manifests that run it: predictors, day curves and fits.
 
     pip install python-libsbml
     python services/edes_service/sbml/tools/build.py
 
 The equations are `edesode!` in ../../src/model.jl, one for one. Everything this writes is
-committed (edes.xml, <executable>/manifest.json, <executable>/service_manifest.json); run it
+committed (edes.xml, edes_day.xml, <executable>/manifest.json, <executable>/service_manifest.json
+and ../workflow/service_manifest_<scenario>_sbml.json); run it
 again after changing an equation, a constant or a bound, then regenerate the reference with
 tools/generate_reference.jl, which integrates the Julia source itself.
 """
+import copy
 import hashlib
 import json
 import pathlib
@@ -69,6 +71,10 @@ PARAMETERS = [
     ("Ib", 7.9, "mU_per_l", "basal plasma insulin, set point and initial value"),
 ]
 
+# How many intakes the day document has room for. The platform sends an episode, which lasts until
+# four hours pass without one, so with snacks it can run on for days.
+MEAL_SLOTS = 100
+
 # Written in dependency order for the reader; SBML itself does not care.
 ASSIGNMENTS = [
     ("Vg", "V / BW", "l_per_kg", "glucose distribution volume per kg body weight"),
@@ -99,6 +105,24 @@ RATES = [
     ("Irem", "i_int - k10 * Irem"),
 ]
 
+def day_model():
+    """The model with a numbered slot per meal instead of one meal at t = 0: the right-hand side
+    `make_cumulative_rhs` builds in ../../src/model.jl. An empty slot has a dose of 0."""
+    parameters = [p for p in PARAMETERS if p[0] != "Dmeal"]
+    meals = []
+    for i in range(1, MEAL_SLOTS + 1):
+        parameters.append((f"meal_time_{i}", 0.0, "min", f"when meal {i} is eaten"))
+        parameters.append((f"meal_dose_{i}", 0.0, "mg", f"carbohydrate in meal {i}"))
+        since = f"(k1 * (time - meal_time_{i}))"
+        meals.append((f"meal_{i}", f"piecewise(sigma * k1 * {since}^(sigma - 1) * exp(-{since}^sigma)"
+                      f" * meal_dose_{i}, time > meal_time_{i}, 0 mg_per_min)",
+                      "mg_per_min", f"glucose entering the gut from meal {i}"))
+    total = ("meal", " + ".join(m[0] for m in meals), "mg_per_min",
+             "glucose entering the gut from the stomach, all meals")
+    rest = [a for a in ASSIGNMENTS if a[0] != "meal"]
+    return parameters, [rest[0], *meals, total, *rest[1:]]
+
+
 NOTES = """<body xmlns="http://www.w3.org/1999/xhtml">
 <h1>EDES: Eindhoven Diabetes Education Simulator</h1>
 <p>Glucose and insulin after an oral carbohydrate load. This is the model of
@@ -124,11 +148,12 @@ def math(formula):
     return ast
 
 
-def build_model():
+def build_model(parameters=PARAMETERS, assignments=ASSIGNMENTS, model_id="edes",
+                name="EDES glucose-insulin model"):
     doc = libsbml.SBMLDocument(3, 1)
     m = doc.createModel()
-    m.setId("edes")
-    m.setName("EDES glucose-insulin model")
+    m.setId(model_id)
+    m.setName(name)
     for call, unit in ((m.setTimeUnits, "min"), (m.setVolumeUnits, "litre"),
                        (m.setSubstanceUnits, "mmol"), (m.setExtentUnits, "mmol")):
         ok(call(unit), unit)
@@ -172,14 +197,14 @@ def build_model():
         elif sid == "Irem":
             s.setInitialConcentration(0.0)
 
-    for pid, value, unit, name in PARAMETERS:
+    for pid, value, unit, name in parameters:
         p = m.createParameter()
         p.setId(pid)
         p.setName(name)
         p.setValue(value)
         ok(p.setUnits(unit), pid)
         p.setConstant(True)
-    for pid, _, unit, name in ASSIGNMENTS:
+    for pid, _, unit, name in assignments:
         p = m.createParameter()
         p.setId(pid)
         p.setName(name)
@@ -190,7 +215,7 @@ def build_model():
         a = m.createInitialAssignment()
         a.setSymbol(symbol)
         a.setMath(math(formula))
-    for variable, formula, _, _ in ASSIGNMENTS:
+    for variable, formula, _, _ in assignments:
         r = m.createAssignmentRule()
         r.setVariable(variable)
         r.setMath(math(formula))
@@ -229,18 +254,23 @@ def fitted(name):
             "min": low, "max": high}
 
 
-def build_manifest(scenario, checksum):
-    base = json.loads((SERVICE / f"edes-{scenario}-predictor/manifest.json").read_text())
-    differs = SCENARIOS[scenario]
-    parameters = [fitted("k1"), fitted("k5"), fitted("k6")]
-    parameters.append(fitted("k8") if differs["k8"] is None
-                      else {"target": "k8", "unit": BOUNDS["k8"][2], "const": differs["k8"]})
-    parameters += [
-        {"input": "HDT-EDES-MEAL-DOSE", "target": "Dmeal", "unit": "mg", "default": 75000.0},
-        {"input": "29463-7", "target": "BW", "unit": "kg", "default": 70.0},
-        {"target": "Gb", "unit": "mmol/L", "const": differs["Gb"], "apply": "initial"},
-        {"target": "Ib", "unit": "mU/L", "const": 7.9, "apply": "initial"},
-    ]
+SIMULATION = {"start": 0, "end": 240, "steps": 240, "integrator": "cvode",
+              "absolute_tolerance": 1e-10, "relative_tolerance": 1e-8,
+              "steady_state": False, "time_scale": 1.0, "max_wall_ms": 10000}
+PROVENANCE = {
+    "source_repository": "https://github.com/Sjefke03/EDES_container",
+    "source_path": "src/model.jl",
+    # Neither repository states a licence, and this file cannot grant one.
+    "license": "NOASSERTION",
+    "attribution": "Maas AH et al. (2015) and Rozendaal YJ et al. (2018), "
+                   "Eindhoven Diabetes Education Simulator",
+    "doi": "10.1177/1932296814562607",
+}
+
+
+def as_sbml(scenario, kind, sbml):
+    """The manifest of the container `edes-<scenario>-<kind>`, running `sbml` instead."""
+    base = json.loads((SERVICE / f"edes-{scenario}-{kind}/manifest.json").read_text(encoding="utf-8"))
     return {
         "executable_id": f"{base['executable_id']}-sbml",
         "name": f"{base['name']} (SBML)",
@@ -248,27 +278,171 @@ def build_manifest(scenario, checksum):
         "description": f"{base['description']} The same model as {base['executable_id']}, as an "
                        "SBML document that runs in the runner's own process instead of a container.",
         "ontology_version_tag": base["ontology_version_tag"],
-        "executable": {"format": "sbml", "sbml": {
-            "document_path": "../edes.xml",
-            "checksum": checksum,
-            "simulation": {"start": 0, "end": 240, "steps": 240, "integrator": "cvode",
-                           "absolute_tolerance": 1e-10, "relative_tolerance": 1e-8,
-                           "steady_state": False, "time_scale": 1.0, "max_wall_ms": 10000},
-            "parameters": parameters,
-            "outputs": [{"name": n, "selection": s, "unit": u, "kind": "series"}
-                        for n, s, u in SERIES],
-            "provenance": {
-                "source_repository": "https://github.com/Sjefke03/EDES_container",
-                "source_path": "src/model.jl",
-                # Neither repository states a licence, and this file cannot grant one.
-                "license": "NOASSERTION",
-                "attribution": "Maas AH et al. (2015) and Rozendaal YJ et al. (2018), "
-                               "Eindhoven Diabetes Education Simulator",
-                "doi": "10.1177/1932296814562607",
-            },
-        }},
+        "executable": {"format": "sbml", "sbml": {**sbml, "provenance": PROVENANCE}},
         "definitions": base["definitions"],
     }
+
+
+BODY_WEIGHT = {"input": "29463-7", "target": "BW", "unit": "kg", "default": 70.0}
+
+
+def model_parameters(scenario):
+    free = SCENARIOS[scenario]["k8"] is None
+    return ["k1", "k5", "k6"] + (["k8"] if free else [])
+
+
+def fixed_k8(scenario):
+    value = SCENARIOS[scenario]["k8"]
+    return [] if value is None else [{"target": "k8", "unit": BOUNDS["k8"][2], "const": value}]
+
+
+def build_predictor(scenario, checksum):
+    differs = SCENARIOS[scenario]
+    return as_sbml(scenario, "predictor", {
+        "document_path": "../edes.xml",
+        "checksum": checksum,
+        "simulation": SIMULATION,
+        "parameters": [
+            *(fitted(name) for name in model_parameters(scenario)), *fixed_k8(scenario),
+            {"input": "HDT-EDES-MEAL-DOSE", "target": "Dmeal", "unit": "mg", "default": 75000.0},
+            BODY_WEIGHT,
+            {"target": "Gb", "unit": "mmol/L", "const": differs["Gb"], "apply": "initial"},
+            {"target": "Ib", "unit": "mU/L", "const": 7.9, "apply": "initial"},
+        ],
+        "outputs": [{"name": n, "selection": s, "unit": u, "kind": "series"} for n, s, u in SERIES],
+    })
+
+
+def build_cumulative(scenario, checksum):
+    """`-mode cumulative` of ../../edes_universal_runner.jl."""
+    day = "HDT-EDES-MEAL-SEQUENCE"
+    return as_sbml(scenario, "cumulative", {
+        "document_path": "../edes_day.xml",
+        "checksum": checksum,
+        # Read every 5 minutes, up to the moment asked about or 4 hours past the last meal.
+        "simulation": {**SIMULATION, "interval": 5, "end_input": f"{day}.now_min",
+                       "end_after_schedule": 240},
+        "parameters": [
+            *(fitted(name) for name in model_parameters(scenario)), *fixed_k8(scenario), BODY_WEIGHT,
+            # The day rides on the person's own resting levels when they are known.
+            {"input": f"{day}.basal.14749-6", "target": "Gb", "unit": "mmol/L",
+             "default": SCENARIOS[scenario]["Gb"], "apply": "initial"},
+            {"input": f"{day}.basal.20448-7", "target": "Ib", "unit": "mU/L", "default": 7.9,
+             "apply": "initial"},
+        ],
+        # Meals come in grams; the model counts in mg.
+        "schedule": {"input": f"{day}.meals", "time": "clock_min", "amount": "dose", "scale": 1000,
+                     "slots": MEAL_SLOTS, "time_target": "meal_time_{i}",
+                     "amount_target": "meal_dose_{i}"},
+        "outputs": [{"name": n.replace("plasma_", "cumulative_").replace("gut_glucose", "cumulative_gut")
+                     .replace("interstitium_insulin", "cumulative_irem"),
+                     "selection": s, "unit": u, "kind": "series"} for n, s, u in SERIES],
+    })
+
+
+# The findings of ../../edes_universal_runner.jl, texts and limits as they are there.
+PEAK, HOMA = "maximum('[Gpl]')", "Gb * Ib / 22.5"
+INDEX = "(value('[Ipl]', 30) - Ib) / max(value('[Gpl]', 30) - Gb, 0.1)"
+PEAK_TEXT = f"peak_glucose={{{PEAK}:2}} mmol/L"
+HOMA_TEXT = f"HOMA-IR={{{HOMA}:2}}"
+DIAGNOSES = [
+    # output, code, label, holds when, evidence
+    ("dx_t2d", "44054006", "Type 2 Diabetes Mellitus Risk", f"{PEAK} >= 11.1", PEAK_TEXT),
+    ("dx_igt", "9414007", "Impaired Glucose Tolerance", f"{PEAK} >= 7.8 and {PEAK} < 11.1", PEAK_TEXT),
+    ("dx_normal_glucose", "HDT-DIAG-NORMAL-GLUCOSE", "Normal Glucose Regulation",
+     f"{PEAK} < 7.8 and Gb <= 6.1", f"peak={{{PEAK}:2}}, fasting={{Gb:2}}"),
+    ("dx_elevated_fasting", "HDT-DIAG-ELEVATED-FASTING-GLUCOSE", "Elevated Fasting Glucose",
+     "Gb > 6.1", "fasting={Gb:2} mmol/L"),
+    ("dx_insulin_resistance", "HDT-DIAG-INSULIN-RESISTANCE", "Insulin Resistance",
+     f"{HOMA} > 3.0", HOMA_TEXT),
+    ("dx_borderline_ir", "HDT-DIAG-BORDERLINE-IR", "Borderline Insulin Resistance",
+     f"{HOMA} > 2.0 and {HOMA} <= 3.0", HOMA_TEXT),
+    ("dx_normal_ir", "HDT-DIAG-NORMAL-IR", "Normal Insulin Sensitivity", f"{HOMA} <= 2.0", HOMA_TEXT),
+]
+BETA_CELL = [
+    ("dx_impaired_bcf", "HDT-DIAG-IMPAIRED-BCF", "Impaired Beta-cell Function", f"{INDEX} < 0.2"),
+    ("dx_reduced_bcf", "HDT-DIAG-REDUCED-BCF", "Reduced Beta-cell Function",
+     f"{INDEX} >= 0.2 and {INDEX} < 0.4"),
+    ("dx_normal_bcf", "HDT-DIAG-NORMAL-BCF", "Normal Beta-cell Function", f"{INDEX} >= 0.4"),
+]
+ADVICES = [
+    # output, code, label, the diagnosis it follows, message
+    ("adv_monitor_glucose", "HDT-ADVICE-MONITOR-GLUCOSE", "Increase Glucose Monitoring", "dx_igt",
+     "Increase CGM frequency — impaired glucose tolerance detected."),
+    ("adv_reduce_carbs", "HDT-ADVICE-REDUCE-CARBS", "Reduce Carbohydrate Intake", "dx_t2d",
+     "Reduce dietary carbohydrate intake."),
+    ("adv_increase_activity", "HDT-ADVICE-INCREASE-ACTIVITY", "Increase Physical Activity", "dx_igt",
+     "Increase aerobic activity to improve glucose tolerance."),
+    ("adv_consult_hcp", "HDT-ADVICE-CONSULT-HCP", "Consult Healthcare Provider", "dx_t2d",
+     "Consult a healthcare provider for evaluation."),
+    ("adv_lifestyle_ir", "HDT-ADVICE-LIFESTYLE-IR", "Lifestyle Intervention for IR",
+     "dx_insulin_resistance", "Structured lifestyle intervention to reduce insulin resistance."),
+    ("adv_beta_cell_followup", "HDT-ADVICE-BETA-CELL-FOLLOWUP", "Beta-cell Function Follow-up",
+     "dx_impaired_bcf", "Schedule follow-up for beta-cell function assessment."),
+]
+
+
+def findings(scenario):
+    if scenario == "ogtt4":
+        beta_cell = [(*d, f"insulinogenic_index={{{INDEX}:3}}") for d in BETA_CELL]
+    else:
+        beta_cell = [(*d[:3], "0", "not_applicable: requires OGTT4 insulin data") for d in BETA_CELL]
+    diagnoses = DIAGNOSES + beta_cell
+    when = {name: present for name, _, _, present, _ in diagnoses}
+    rows = [(n, c, label, present, "evidence", said) for n, c, label, present, said in diagnoses]
+    rows += [(n, c, label, when[dx], "message", said) for n, c, label, dx, said in ADVICES]
+    return [{"name": n, "kind": "finding", "ontology_term_code": c, "label": label,
+             "present": present, key: said} for n, c, label, present, key, said in rows]
+
+
+def build_estimator(scenario, checksum):
+    """`-mode estimate` of ../../edes_universal_runner.jl; bounds and starts from scenario.jl."""
+    if scenario == "cgm":
+        glucose, observations = "14749-6", ["14749-6"]
+        insulin = {"input": "20448-7.values.0", "fallback_inputs": ["20448-7.value", "20448-7"],
+                   "default": 7.9}
+    else:
+        glucose, observations = "113076002.14749-6", ["113076002.14749-6", "113076002.20448-7"]
+        insulin = {"input": "113076002.20448-7.values.0"}
+    return as_sbml(scenario, "estimator", {
+        "document_path": "../edes.xml",
+        "checksum": checksum,
+        "simulation": {**SIMULATION, "max_wall_ms": 300000},
+        "parameters": [
+            *fixed_k8(scenario), BODY_WEIGHT,
+            # The first measurement is the resting level the curve starts from.
+            {"input": f"{glucose}.values.0", "target": "Gb", "unit": "mmol/L", "apply": "initial"},
+            {**insulin, "target": "Ib", "unit": "mU/L", "apply": "initial"},
+        ],
+        "fit": {
+            "parameters": [
+                *({"name": n, "target": n, "min": BOUNDS[n][0], "max": BOUNDS[n][1], "unit": BOUNDS[n][2]}
+                  for n in model_parameters(scenario)),
+                {"name": "sigma_g", "min": 0.01, "max": 2.0, "unit": "mmol/L"},
+                # Nothing measures it in the CGM scenario; kept so the parameters keep their shape.
+                {"name": "sigma_i", "min": 0.1, "max": 50.0, "unit": "mU/L"},
+            ],
+            "observations": [{"input": i, "selection": s, "noise": n} for i, s, n in
+                             zip(observations, ("[Gpl]", "[Ipl]"), ("sigma_g", "sigma_i"))],
+            "starts": 300, "seed": 1, "max_iterations": 1000, "tolerance": 1e-8,
+            "absolute_tolerance": 1e-8, "relative_tolerance": 1e-6,
+        },
+        "outputs": [{"name": "fitted_parameters", "kind": "fitted"},
+                    *({"name": n, "selection": s, "unit": u, "kind": "series"} for n, s, u in SERIES),
+                    *findings(scenario)],
+    })
+
+
+def build_day_service(scenario):
+    """The demo's calibrate + accumulate service, one version up, on the SBML executables."""
+    path = SERVICE / f"workflow/service_manifest_{scenario}.json"
+    service = copy.deepcopy(json.loads(path.read_text(encoding="utf-8")))
+    service["version"] = "1.1.0"
+    service["description"] += " Runs the SBML estimator and day curve, inside executable_runners."
+    steps = service["workflow_definition"]["steps"]
+    for step, kind in (("calibrate", "estimator"), ("accumulate", "cumulative")):
+        steps[step]["run"] = f"edes-{scenario}-{kind}-sbml:{VERSION}"
+    return service
 
 
 def build_service(scenario):
@@ -286,15 +460,27 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def main():
-    text = build_model()
-    (HERE / "edes.xml").write_text(text, encoding="utf-8")
+def write_document(name, text):
+    (HERE / name).write_text(text, encoding="utf-8", newline="\n")
     checksum = "sha256:" + hashlib.sha256(text.encode()).hexdigest()
+    print(f"{name} {len(text)} bytes, {checksum}")
+    return checksum
+
+
+def main():
+    checksum = write_document("edes.xml", build_model())
+    day = write_document("edes_day.xml", build_model(*day_model(), "edes_day",
+                                                     "EDES glucose-insulin model, a day of meals"))
     for scenario in SCENARIOS:
         folder = HERE / f"edes-{scenario}-predictor-sbml"
-        write_json(folder / "manifest.json", build_manifest(scenario, checksum))
+        write_json(folder / "manifest.json", build_predictor(scenario, checksum))
         write_json(folder / "service_manifest.json", build_service(scenario))
-    print(f"edes.xml {len(text)} bytes, {checksum}")
+        write_json(HERE / f"edes-{scenario}-cumulative-sbml/manifest.json",
+                   build_cumulative(scenario, day))
+        write_json(HERE / f"edes-{scenario}-estimator-sbml/manifest.json",
+                   build_estimator(scenario, checksum))
+        write_json(SERVICE / f"workflow/service_manifest_{scenario}_sbml.json",
+                   build_day_service(scenario))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,169 @@
+{
+  "executable_id": "edes-cgm-cumulative-sbml",
+  "name": "EDES CGM Cumulative Meal-Stacking Predictor (SBML)",
+  "version": "1.0.0",
+  "description": "Stacks N verified meals into ONE continuous cgm-scenario simulation with baseline carry-over and emits the cumulative predicted glucose/insulin series. Requires HDT-EDES-CGM-PARAMS from a prior cgm calibration run. The same model as edes-cgm-cumulative, as an SBML document that runs in the runner's own process instead of a container.",
+  "ontology_version_tag": "HDT-EDES-1.0.0",
+  "executable": {
+    "format": "sbml",
+    "sbml": {
+      "document_path": "../edes_day.xml",
+      "checksum": "sha256:ddb51af9eef18ac4c3767fa099f39d590010c6805b744677de171f80c006e3ab",
+      "simulation": {
+        "start": 0,
+        "end": 240,
+        "steps": 240,
+        "integrator": "cvode",
+        "absolute_tolerance": 1e-10,
+        "relative_tolerance": 1e-08,
+        "steady_state": false,
+        "time_scale": 1.0,
+        "max_wall_ms": 10000,
+        "interval": 5,
+        "end_input": "HDT-EDES-MEAL-SEQUENCE.now_min",
+        "end_after_schedule": 240
+      },
+      "parameters": [
+        {
+          "input": "HDT-EDES-PARAMS.k1",
+          "target": "k1",
+          "unit": "1/min",
+          "min": 0.001,
+          "max": 0.1
+        },
+        {
+          "input": "HDT-EDES-PARAMS.k5",
+          "target": "k5",
+          "unit": "mmol/mU/min",
+          "min": 0.001,
+          "max": 0.15
+        },
+        {
+          "input": "HDT-EDES-PARAMS.k6",
+          "target": "k6",
+          "unit": "mU/mmol/min",
+          "min": 0.5,
+          "max": 5.0
+        },
+        {
+          "target": "k8",
+          "unit": "mU/mmol/min",
+          "const": 7.25
+        },
+        {
+          "input": "29463-7",
+          "target": "BW",
+          "unit": "kg",
+          "default": 70.0
+        },
+        {
+          "input": "HDT-EDES-MEAL-SEQUENCE.basal.14749-6",
+          "target": "Gb",
+          "unit": "mmol/L",
+          "default": 6.1,
+          "apply": "initial"
+        },
+        {
+          "input": "HDT-EDES-MEAL-SEQUENCE.basal.20448-7",
+          "target": "Ib",
+          "unit": "mU/L",
+          "default": 7.9,
+          "apply": "initial"
+        }
+      ],
+      "schedule": {
+        "input": "HDT-EDES-MEAL-SEQUENCE.meals",
+        "time": "clock_min",
+        "amount": "dose",
+        "scale": 1000,
+        "slots": 100,
+        "time_target": "meal_time_{i}",
+        "amount_target": "meal_dose_{i}"
+      },
+      "outputs": [
+        {
+          "name": "cumulative_glucose_sim",
+          "selection": "[Gpl]",
+          "unit": "mmol/L",
+          "kind": "series"
+        },
+        {
+          "name": "cumulative_insulin_sim",
+          "selection": "[Ipl]",
+          "unit": "mU/L",
+          "kind": "series"
+        },
+        {
+          "name": "cumulative_gut_sim",
+          "selection": "Ggut",
+          "unit": "mg",
+          "kind": "series"
+        },
+        {
+          "name": "cumulative_irem_sim",
+          "selection": "[Irem]",
+          "unit": "mU/L",
+          "kind": "series"
+        }
+      ],
+      "provenance": {
+        "source_repository": "https://github.com/Sjefke03/EDES_container",
+        "source_path": "src/model.jl",
+        "license": "NOASSERTION",
+        "attribution": "Maas AH et al. (2015) and Rozendaal YJ et al. (2018), Eindhoven Diabetes Education Simulator",
+        "doi": "10.1177/1932296814562607"
+      }
+    }
+  },
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-EDES-CGM-PARAMS",
+      "name": "pretrained_params",
+      "description": "Pre-fitted EDES parameters from an cgm calibration run",
+      "required": true
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-EDES-MEAL-SEQUENCE",
+      "name": "meal_sequence",
+      "description": "Verified meal sequence to stack into one continuous simulation",
+      "required": false
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "29463-7",
+      "name": "body_weight",
+      "description": "Patient body weight",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "14749-6",
+      "name": "cumulative_glucose_sim",
+      "description": "Continuous meal-stacked plasma glucose (CGM-comparable)",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "20448-7",
+      "name": "cumulative_insulin_sim",
+      "description": "Continuous meal-stacked plasma insulin",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-CUMULATIVE-GUT",
+      "name": "cumulative_gut_sim",
+      "description": "Continuous meal-stacked gut glucose",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-CUMULATIVE-IREM",
+      "name": "cumulative_irem_sim",
+      "description": "Continuous meal-stacked interstitium insulin",
+      "required": true
+    }
+  ]
+}

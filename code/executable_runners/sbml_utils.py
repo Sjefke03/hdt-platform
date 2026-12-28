@@ -51,6 +51,8 @@ import time
 from collections import OrderedDict
 from typing import Any, Dict, List, Tuple
 
+from shared.schemas import refuse_rust_only
+
 # ── Compiled-model cache ──────────────────────────────────────────────────────
 #
 # A RoadRunner instance owns JIT-compiled code and mutable model state, and is
@@ -965,6 +967,8 @@ def run_sbml(spec: dict, inputs: dict, executable_id: str = "",
     document = spec.get("document")
     if not document:
         raise RuntimeError("sbml executable carries no document")
+    # The Rust services may have stored it, in a database these services now use.
+    refuse_rust_only(spec)
 
     simulation = spec.get("simulation") or {}
     outputs_spec = spec.get("outputs") or []
