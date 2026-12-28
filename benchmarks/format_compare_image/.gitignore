@@ -1,0 +1,16 @@
+# Staged into this build context by `format_compare.py --build-image`, never committed.
+#
+#   venv/          a ~212 MB copy of the interpreter libroadrunner lives in, so the
+#                  docker arm and the sbml arm run bit-identical solver binaries
+#   sbml_utils.py  a copy of code/executable_runners/sbml_utils.py, so the image
+#                  cannot execute a different run path from the one it is compared to
+#   model.xml      the ICG SBML document, from --models-root. A König model is
+#   spec.json      CC BY-SA 4.0 (format spec §8) and travels as a separate artefact
+#                  with its provenance, not baked into a benchmark's build context.
+#
+# Staged rather than vendored because a committed copy would drift from the code and
+# the model it is supposed to mirror, and the comparison would quietly stop being an A/B.
+venv/
+sbml_utils.py
+model.xml
+spec.json

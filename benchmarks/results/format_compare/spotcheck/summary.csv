@@ -1,0 +1,3 @@
+model_id,document_bytes,compile_ms_median,compile_ms_p95,compile_n,warm_ms_median,warm_ms_p95,warm_n,warm_bind_ms_median,warm_integrate_ms_median,initial_apply_targets,docker_ms_measured,docker_ms_composed,speedup_vs_composed,break_even_runs_vs_composed,break_even_runs_vs_floor_only,break_even_runs_vs_matched_pair
+icg-liver-function,168614,44.0,57.0,5,2.346,2.847,30,0.186,1.791,0,,,,,,
+pravastatin-pbpk,248423,104.0,131.0,5,150.638,184.191,30,144.868,3.926,2,,,,,,

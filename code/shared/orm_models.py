@@ -226,10 +226,22 @@ class ExecutableVersion(Base):
     executable_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("executable.id", ondelete="CASCADE"), nullable=False
     )
-    image_uri: Mapped[str] = mapped_column(String(1024), nullable=False)
+    # format selects how this version runs: 'docker' (an image in the executable
+    # registry) or 'sbml' (a model document stored right here). image_uri is
+    # therefore nullable; a CHECK constraint (V2__executable_formats.sql) keeps
+    # each format's required column populated.
+    format: Mapped[str] = mapped_column(String(32), nullable=False, server_default="docker")
+    image_uri: Mapped[Optional[str]] = mapped_column(String(1024))
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="FALSE")
     execution_command: Mapped[Optional[list]] = mapped_column(JSONB)
     env_vars: Mapped[Optional[dict]] = mapped_column(JSONB)
+    # The format-specific spec minus the document (simulation, parameters,
+    # outputs, provenance…), the document itself, and the sha256 of the document
+    # — which is the runner's compiled-model cache key, so a changed document can
+    # never be served from a stale cache.
+    artifact: Mapped[Optional[dict]] = mapped_column(JSONB)
+    artifact_document: Mapped[Optional[str]] = mapped_column(Text)
+    artifact_checksum: Mapped[Optional[str]] = mapped_column(String(128))
     performance_profile: Mapped[Optional[dict]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

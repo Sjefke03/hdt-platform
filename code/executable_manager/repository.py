@@ -1,3 +1,6 @@
+import base64
+import binascii
+import hashlib
 import uuid
 from typing import Optional
 
@@ -10,6 +13,71 @@ from shared.orm_models import (
     Service, ServiceExecutable, ServiceExecutableContract, ServiceTrigger, ServiceVersion, Term,
     ValueTerm,
 )
+
+
+# Keys of the sbml spec that carry the document itself. They are split off from the
+# rest of the spec on upload: the document goes to its own `artifact_document`
+# column (and its sha256 to `artifact_checksum`), the remainder — simulation,
+# parameters, derived, outputs, provenance — to `artifact`.
+_SBML_DOCUMENT_KEYS = ("document", "document_base64", "document_path")
+
+
+def _resolve_sbml_artifact(spec: dict) -> tuple:
+    """Split an `executable.sbml` spec into (artifact, document, checksum).
+
+    The document arrives inline or base64-encoded; `document_path` is the
+    uploader's shorthand and must already have been resolved into one of those by
+    the time a manifest reaches storage — a path means nothing to a runner
+    replica, which is the whole reason the document is stored in the database.
+
+    A declared `checksum` is *verified*, not trusted: an upload whose bytes do not
+    match what the manifest claims is rejected here rather than quietly serving a
+    different model than the manifest documents.
+    """
+    if not isinstance(spec, dict) or not spec:
+        raise ValueError("manifest declares format 'sbml' but carries no executable.sbml spec")
+
+    inline = spec.get("document")
+    encoded = spec.get("document_base64")
+    if inline and encoded:
+        raise ValueError("executable.sbml declares both document and document_base64")
+    if inline:
+        document = inline
+    elif encoded:
+        try:
+            document = base64.b64decode(encoded, validate=True).decode("utf-8")
+        except (binascii.Error, ValueError, UnicodeDecodeError) as exc:
+            raise ValueError(f"executable.sbml.document_base64 is not valid base64 UTF-8: {exc}")
+    elif spec.get("document_path"):
+        raise ValueError(
+            "executable.sbml.document_path must be resolved to an inline document "
+            "before upload — the runners have no filesystem to resolve it against"
+        )
+    else:
+        raise ValueError("executable.sbml declares no document")
+
+    if not document.strip():
+        raise ValueError("executable.sbml document is empty")
+
+    provenance = spec.get("provenance") or {}
+    if not provenance.get("license"):
+        # §8: the model travels inside the platform, so its licence has to travel
+        # with it. No licence, no upload.
+        raise ValueError(
+            "format 'sbml' requires provenance.license — the model document is "
+            "distributed with the platform and its licence travels with it"
+        )
+
+    checksum = "sha256:" + hashlib.sha256(document.encode("utf-8")).hexdigest()
+    declared = spec.get("checksum")
+    if declared and declared != checksum:
+        raise ValueError(
+            f"executable.sbml.checksum mismatch: manifest declares {declared}, "
+            f"document hashes to {checksum}"
+        )
+
+    artifact = {k: v for k, v in spec.items() if k not in _SBML_DOCUMENT_KEYS and k != "checksum"}
+    return artifact, document, checksum
 
 
 class ExecutableRepository(BaseRepository):
@@ -46,10 +114,26 @@ class ExecutableRepository(BaseRepository):
         # The executable (Docker image) may arrive as a nested `executable` object
         # (preferred) or via legacy top-level fields — accept either.
         executable = manifest.get("executable") or {}
+        fmt = executable.get("format") or "docker"
         image_uri = executable.get("image_uri") or manifest.get("image_uri", "")
         execution_command = executable.get("execution_command") or manifest.get("execution_command", [])
         env_vars = executable.get("env_vars") if executable.get("env_vars") is not None else manifest.get("env_vars")
         definitions = manifest.get("definitions", [])
+
+        # Format-specific artifact. The document and its checksum live in their own
+        # columns; the rest of the spec is stored as-is so a runner can bind and
+        # simulate without consulting the original manifest.
+        artifact = artifact_document = artifact_checksum = None
+        if fmt == "sbml":
+            artifact, artifact_document, artifact_checksum = _resolve_sbml_artifact(
+                executable.get("sbml") or {}
+            )
+            image_uri = None
+        elif fmt == "docker":
+            if not image_uri:
+                raise ValueError("format 'docker' requires an image_uri")
+        else:
+            raise ValueError(f"unknown executable format '{fmt}' (expected 'docker' or 'sbml')")
 
         with self._session() as s:
             # 1. Upsert executable
@@ -70,10 +154,14 @@ class ExecutableRepository(BaseRepository):
                 insert(ExecutableVersion)
                 .values(
                     executable_id=executable_id,
+                    format=fmt,
                     image_uri=image_uri,
                     is_active=True,
                     execution_command=execution_command if execution_command else None,
                     env_vars=env_vars,
+                    artifact=artifact,
+                    artifact_document=artifact_document,
+                    artifact_checksum=artifact_checksum,
                 )
                 .returning(ExecutableVersion.id)
             )
@@ -114,6 +202,40 @@ class ExecutableRepository(BaseRepository):
             s.commit()
         return str(executable_version_id)
 
+    @staticmethod
+    def _executable_payload(dm, dmv, definitions: list) -> dict:
+        """The answer shape every reader of an executable sees.
+
+        Docker executables answer exactly as they always did, with `format` added;
+        an sbml executable additionally carries its whole spec under
+        `executable.sbml` **with the document inlined**, because the runner has no
+        second channel to fetch it through — one RPC must hand it everything it
+        needs to compile and run."""
+        fmt = dmv.format or "docker"
+        executable = {
+            "image_uri": dmv.image_uri,
+            "execution_command": dmv.execution_command or [],
+            "env_vars": dmv.env_vars,
+            "format": fmt,
+        }
+        if fmt != "docker":
+            executable["sbml"] = {
+                **(dmv.artifact or {}),
+                "document": dmv.artifact_document,
+                "checksum": dmv.artifact_checksum,
+            }
+        return {
+            "executable_id": dm.name,
+            "description": dm.description,
+            # executable (the runnable artifact) as a clearly-named object; flat keys
+            # kept for backward compatibility with existing readers.
+            "executable": executable,
+            "image_uri": dmv.image_uri,
+            "execution_command": dmv.execution_command or [],
+            "env_vars": dmv.env_vars,
+            "definitions": definitions,
+        }
+
     def get_executable(self, executable_id: str) -> Optional[dict]:
         with self._session() as s:
             row = (
@@ -126,21 +248,7 @@ class ExecutableRepository(BaseRepository):
                 return None
             dm, dmv = row
             definitions = self._fetch_terms_for_executable(s, dm.id)
-        return {
-            "executable_id": dm.name,
-            "description": dm.description,
-            # executable (the Docker image) as a clearly-named object; flat keys kept for
-            # backward compatibility with existing readers.
-            "executable": {
-                "image_uri": dmv.image_uri,
-                "execution_command": dmv.execution_command or [],
-                "env_vars": dmv.env_vars,
-            },
-            "image_uri": dmv.image_uri,
-            "execution_command": dmv.execution_command or [],
-            "env_vars": dmv.env_vars,
-            "definitions": definitions,
-        }
+        return self._executable_payload(dm, dmv, definitions)
 
     def list_executables(self) -> list:
         with self._session() as s:
@@ -153,19 +261,7 @@ class ExecutableRepository(BaseRepository):
             result = []
             for dm, dmv in rows:
                 definitions = self._fetch_terms_for_executable(s, dm.id)
-                result.append({
-                    "executable_id": dm.name,
-                    "description": dm.description,
-                    "executable": {
-                        "image_uri": dmv.image_uri,
-                        "execution_command": dmv.execution_command or [],
-                        "env_vars": dmv.env_vars,
-                    },
-                    "image_uri": dmv.image_uri,
-                    "execution_command": dmv.execution_command or [],
-                    "env_vars": dmv.env_vars,
-                    "definitions": definitions,
-                })
+                result.append(self._executable_payload(dm, dmv, definitions))
         return result
 
     def upsert_service(self, manifest: dict) -> str:

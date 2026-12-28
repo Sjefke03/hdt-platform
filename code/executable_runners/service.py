@@ -5,6 +5,7 @@ import uuid
 
 from shared.messaging import BaseService, produces, consumes, field
 from executable_runners.docker_utils import _remap_image_uri, _run_container, _make_dir_tar
+from executable_runners.sbml_utils import run_sbml
 
 # Liveness heartbeat cadence. An idle runner sends no busy/free events, so it must
 # re-announce itself periodically or the management plane would mark it inactive.
@@ -79,29 +80,56 @@ class ExecutableRunnersService(BaseService):
         stage_timings = None
 
         try:
+            fetch_t0 = time.perf_counter()
             model_info = self._fetch_executable_info(executable_id)
+            # For an sbml executable this RPC also carries the model document, so its
+            # duration is that format's "deployment" cost and is reported as such.
+            artifact_fetch_ms = int((time.perf_counter() - fetch_t0) * 1000)
             if not model_info or model_info.get("status") == "not_found":
                 raise RuntimeError(f"Model '{executable_id}' not found in executable_manager")
 
-            # The executable (Docker image) arrives nested under `executable` (preferred)
-            # or via legacy top-level keys — accept either.
+            # The executable arrives nested under `executable` (preferred) or via
+            # legacy top-level keys — accept either. `format` selects the runner;
+            # it is absent on every pre-format executable, which means docker.
             executable        = model_info.get("executable") or {}
-            image_uri         = _remap_image_uri(executable.get("image_uri") or model_info.get("image_uri", ""))
-            execution_command = executable.get("execution_command") or model_info.get("execution_command") or []
-            env_vars          = executable.get("env_vars") if executable.get("env_vars") is not None else (model_info.get("env_vars") or {})
+            fmt               = executable.get("format") or model_info.get("format") or "docker"
 
-            if not image_uri:
-                raise RuntimeError(f"Model '{executable_id}' has no image_uri configured")
+            if fmt == "sbml":
+                sbml_spec = executable.get("sbml") or {}
+                print(
+                    f"[executable_runners] run {run_id}: executable_id={executable_id} -> "
+                    f"format=sbml checksum={sbml_spec.get('checksum')}",
+                    flush=True,
+                )
+                outputs, stage_timings = run_sbml(
+                    sbml_spec, inputs,
+                    executable_id=executable_id,
+                    artifact_fetch_ms=artifact_fetch_ms,
+                )
+            elif fmt == "docker":
+                image_uri         = _remap_image_uri(executable.get("image_uri") or model_info.get("image_uri", ""))
+                execution_command = executable.get("execution_command") or model_info.get("execution_command") or []
+                env_vars          = executable.get("env_vars") if executable.get("env_vars") is not None else (model_info.get("env_vars") or {})
 
-            # Resolved-reference log: makes any model→image drift obvious in the
-            # logs and confirms the correlated lookup returned the right image.
-            print(
-                f"[executable_runners] run {run_id}: executable_id={executable_id} -> "
-                f"image={image_uri} cmd={execution_command}",
-                flush=True,
-            )
+                if not image_uri:
+                    raise RuntimeError(f"Model '{executable_id}' has no image_uri configured")
 
-            outputs, stage_timings = _run_container(image_uri, execution_command, env_vars, inputs)
+                # Resolved-reference log: makes any model→image drift obvious in the
+                # logs and confirms the correlated lookup returned the right image.
+                print(
+                    f"[executable_runners] run {run_id}: executable_id={executable_id} -> "
+                    f"image={image_uri} cmd={execution_command}",
+                    flush=True,
+                )
+
+                outputs, stage_timings = _run_container(image_uri, execution_command, env_vars, inputs)
+                # Tag the breakdown with the format so the two formats' stage
+                # timings can be compared row by row without guessing.
+                stage_timings = {**(stage_timings or {}), "format": "docker"}
+            else:
+                raise RuntimeError(
+                    f"Model '{executable_id}' declares unknown format '{fmt}'"
+                )
         except Exception as exc:
             error = str(exc)
 

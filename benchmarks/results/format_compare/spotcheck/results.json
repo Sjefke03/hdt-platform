@@ -1,0 +1,463 @@
+{
+  "run_id": "spotcheck",
+  "started_utc": "2026-12-24T19:10:49.608112+00:00",
+  "argv": [
+    "benchmarks/format_compare.py",
+    "--phases",
+    "sbml,bind",
+    "--models",
+    "icg-liver-function,pravastatin-pbpk",
+    "--cold-runs",
+    "5",
+    "--warm-runs",
+    "30",
+    "--bind-runs",
+    "10",
+    "--run-id",
+    "spotcheck"
+  ],
+  "args": {
+    "phases": "sbml,bind",
+    "models": "icg-liver-function,pravastatin-pbpk",
+    "models_root": "/home/claude/hdt-test-models/sbml_models",
+    "cold_runs": 5,
+    "warm_runs": 30,
+    "bind_runs": 10,
+    "docker_runs": 40,
+    "floor_runs": 40,
+    "conc_runs": 200,
+    "conc_docker_runs": 24,
+    "concurrency_levels": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "mem_repeats": 3,
+    "build_image": false,
+    "python": "/tmp/sbmlvenv/bin/python",
+    "out": "/home/claude/hdt-platform/benchmarks/results/format_compare",
+    "run_id": "spotcheck",
+    "tmp": "/tmp/format_compare",
+    "merge_into": null,
+    "with_docker": false
+  },
+  "host": {
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "python": "3.13.18",
+    "python_executable": "/tmp/sbmlvenv/bin/python",
+    "cpu_count": 4,
+    "mem_total_kb": 16473148,
+    "runner_sources": {
+      "sbml_utils.py": {
+        "sha256": "24b945f5bfa2592411a73fae221cb6d351dd1e7fc814bb3c39e5ac8d4a09a84c",
+        "mtime_utc": "2026-12-24T18:36:17.034181+00:00"
+      },
+      "docker_utils.py": {
+        "sha256": "82f566d476f9669f626c9fb85fbead64273a931c52e0e126e72002d626e4e3f4",
+        "mtime_utc": "2026-12-24T16:56:12.397335+00:00"
+      }
+    },
+    "libroadrunner": "2.12.0",
+    "docker": {
+      "server_version": "29.10.2",
+      "storage_driver": "overlayfs",
+      "ncpu": 4,
+      "mem_total": 16868503552,
+      "sdk": "7.2.0"
+    }
+  },
+  "phases_requested": [
+    "sbml",
+    "bind"
+  ],
+  "phases": {
+    "sbml": {
+      "icg-liver-function": {
+        "document_bytes": 168614,
+        "simulation": {
+          "start": 0,
+          "end": 30,
+          "steps": 360,
+          "integrator": "cvode",
+          "absolute_tolerance": 1e-10,
+          "relative_tolerance": 1e-08,
+          "steady_state": false,
+          "time_scale": 1.0,
+          "max_wall_ms": 10000
+        },
+        "n_outputs": 11,
+        "cold": {
+          "compile_ms": {
+            "n": 5,
+            "unit": "ms",
+            "median": 44.0,
+            "p95": 57.0,
+            "min": 44.0,
+            "max": 57.0,
+            "mean": 48.2,
+            "stdev": 6.017,
+            "p95_is_max": true
+          },
+          "first_run_total_ms": {
+            "n": 5,
+            "unit": "ms",
+            "median": 47.932,
+            "p95": 61.46,
+            "min": 47.093,
+            "max": 61.46,
+            "mean": 51.988,
+            "stdev": 6.505,
+            "p95_is_max": true
+          },
+          "roadrunner_import_ms": {
+            "n": 5,
+            "unit": "ms",
+            "median": 75.515,
+            "p95": 80.757,
+            "min": 59.545,
+            "max": 80.757,
+            "mean": 71.374,
+            "stdev": 9.142,
+            "p95_is_max": true
+          }
+        },
+        "warm": {
+          "total_ms": {
+            "n": 30,
+            "unit": "ms",
+            "median": 2.346,
+            "p95": 2.847,
+            "min": 1.642,
+            "max": 2.878,
+            "mean": 2.296,
+            "stdev": 0.403,
+            "p95_is_max": false
+          },
+          "stages": {
+            "io_put_ms": {
+              "n": 30,
+              "unit": "ms",
+              "median": 0.186,
+              "p95": 0.261,
+              "min": 0.125,
+              "max": 0.282,
+              "mean": 0.187,
+              "stdev": 0.042,
+              "p95_is_max": false
+            },
+            "exec_ms": {
+              "n": 30,
+              "unit": "ms",
+              "median": 1.791,
+              "p95": 2.194,
+              "min": 1.256,
+              "max": 2.198,
+              "mean": 1.751,
+              "stdev": 0.32,
+              "p95_is_max": false
+            },
+            "io_get_ms": {
+              "n": 30,
+              "unit": "ms",
+              "median": 0.242,
+              "p95": 0.367,
+              "min": 0.18,
+              "max": 0.375,
+              "mean": 0.252,
+              "stdev": 0.053,
+              "p95_is_max": false
+            },
+            "residue_ms": {
+              "n": 30,
+              "unit": "ms",
+              "median": 0.103,
+              "p95": 0.154,
+              "min": 0.079,
+              "max": 0.165,
+              "mean": 0.106,
+              "stdev": 0.021,
+              "p95_is_max": false
+            }
+          },
+          "missing_primitives": []
+        },
+        "fixture_timings_reference": {
+          "machine": "x86_64 linux container, libroadrunner 2.12.0",
+          "compile_ms_median": 16.56,
+          "compile_ms_min": 15.93,
+          "simulate_ms_median": 0.466,
+          "simulate_ms_min": 0.416,
+          "n_compile": 5,
+          "n_simulate": 25
+        }
+      },
+      "pravastatin-pbpk": {
+        "document_bytes": 248423,
+        "simulation": {
+          "start": 0,
+          "end": 1440,
+          "steps": 288,
+          "integrator": "cvode",
+          "absolute_tolerance": 1e-10,
+          "relative_tolerance": 1e-08,
+          "steady_state": false,
+          "time_scale": 1.0,
+          "max_wall_ms": 10000
+        },
+        "n_outputs": 14,
+        "cold": {
+          "compile_ms": {
+            "n": 5,
+            "unit": "ms",
+            "median": 104.0,
+            "p95": 131.0,
+            "min": 101.0,
+            "max": 131.0,
+            "mean": 108.6,
+            "stdev": 12.621,
+            "p95_is_max": true
+          },
+          "first_run_total_ms": {
+            "n": 5,
+            "unit": "ms",
+            "median": 305.479,
+            "p95": 317.782,
+            "min": 275.819,
+            "max": 317.782,
+            "mean": 303.09,
+            "stdev": 16.569,
+            "p95_is_max": true
+          },
+          "roadrunner_import_ms": {
+            "n": 5,
+            "unit": "ms",
+            "median": 65.119,
+            "p95": 72.848,
+            "min": 62.059,
+            "max": 72.848,
+            "mean": 66.196,
+            "stdev": 4.098,
+            "p95_is_max": true
+          }
+        },
+        "warm": {
+          "total_ms": {
+            "n": 30,
+            "unit": "ms",
+            "median": 150.638,
+            "p95": 184.191,
+            "min": 125.028,
+            "max": 227.291,
+            "mean": 153.547,
+            "stdev": 21.047,
+            "p95_is_max": false
+          },
+          "stages": {
+            "io_put_ms": {
+              "n": 30,
+              "unit": "ms",
+              "median": 144.868,
+              "p95": 178.978,
+              "min": 121.238,
+              "max": 220.413,
+              "mean": 148.806,
+              "stdev": 20.493,
+              "p95_is_max": false
+            },
+            "exec_ms": {
+              "n": 30,
+              "unit": "ms",
+              "median": 3.926,
+              "p95": 6.085,
+              "min": 2.965,
+              "max": 7.224,
+              "mean": 4.183,
+              "stdev": 0.991,
+              "p95_is_max": false
+            },
+            "io_get_ms": {
+              "n": 30,
+              "unit": "ms",
+              "median": 0.397,
+              "p95": 0.55,
+              "min": 0.281,
+              "max": 0.582,
+              "mean": 0.399,
+              "stdev": 0.075,
+              "p95_is_max": false
+            },
+            "residue_ms": {
+              "n": 30,
+              "unit": "ms",
+              "median": 0.15,
+              "p95": 0.237,
+              "min": 0.125,
+              "max": 0.243,
+              "mean": 0.159,
+              "stdev": 0.036,
+              "p95_is_max": false
+            }
+          },
+          "missing_primitives": []
+        },
+        "fixture_timings_reference": {
+          "machine": "x86_64 linux container, libroadrunner 2.12.0",
+          "compile_ms_median": 67.11,
+          "compile_ms_min": 62.23,
+          "simulate_ms_median": 2.469,
+          "simulate_ms_min": 2.176,
+          "n_compile": 5,
+          "n_simulate": 25
+        }
+      }
+    },
+    "bind": {
+      "icg-liver-function": {
+        "initial_targets": [],
+        "direct_targets": [
+          "BW",
+          "LI__f_oatp1b3",
+          "f_bloodflow",
+          "f_shunts",
+          "f_tissue_loss",
+          "resection_rate"
+        ],
+        "per_call_ms": {
+          "resetAll_ms": {
+            "n": 10,
+            "unit": "ms",
+            "median": 0.01,
+            "p95": 0.031,
+            "min": 0.01,
+            "max": 0.031,
+            "mean": 0.013,
+            "stdev": 0.007,
+            "p95_is_max": true
+          },
+          "reset_ms": {
+            "n": 10,
+            "unit": "ms",
+            "median": 0.007,
+            "p95": 0.01,
+            "min": 0.007,
+            "max": 0.01,
+            "mean": 0.007,
+            "stdev": 0.001,
+            "p95_is_max": true
+          },
+          "direct_write_ms": {
+            "n": 60,
+            "unit": "ms",
+            "median": 0.003,
+            "p95": 0.005,
+            "min": 0.003,
+            "max": 0.068,
+            "mean": 0.004,
+            "stdev": 0.008,
+            "p95_is_max": false
+          }
+        },
+        "per_run_totals_ms": {
+          "resetAll_ms": 0.01,
+          "reset_ms": 0.007,
+          "direct_write_ms": 0.018
+        },
+        "note": "per_call_ms is one roadrunner call; per_run_totals_ms multiplies it by how many such calls one bind makes for this model"
+      },
+      "pravastatin-pbpk": {
+        "initial_targets": [
+          "BW",
+          "f_cirrhosis"
+        ],
+        "direct_targets": [
+          "GU__fed",
+          "KI__f_OAT3",
+          "KI__f_renal_function",
+          "LI__f_MRP2",
+          "LI__f_OATP1B1",
+          "PODOSE_pra"
+        ],
+        "per_call_ms": {
+          "resetAll_ms": {
+            "n": 10,
+            "unit": "ms",
+            "median": 0.064,
+            "p95": 0.111,
+            "min": 0.062,
+            "max": 0.111,
+            "mean": 0.072,
+            "stdev": 0.016,
+            "p95_is_max": true
+          },
+          "init_write_ms": {
+            "n": 20,
+            "unit": "ms",
+            "median": 68.718,
+            "p95": 93.555,
+            "min": 61.729,
+            "max": 95.073,
+            "mean": 72.915,
+            "stdev": 10.308,
+            "p95_is_max": false
+          },
+          "reset_ms": {
+            "n": 10,
+            "unit": "ms",
+            "median": 0.064,
+            "p95": 0.085,
+            "min": 0.061,
+            "max": 0.085,
+            "mean": 0.068,
+            "stdev": 0.008,
+            "p95_is_max": true
+          },
+          "direct_write_ms": {
+            "n": 60,
+            "unit": "ms",
+            "median": 0.003,
+            "p95": 0.013,
+            "min": 0.002,
+            "max": 0.024,
+            "mean": 0.005,
+            "stdev": 0.004,
+            "p95_is_max": false
+          }
+        },
+        "per_run_totals_ms": {
+          "resetAll_ms": 0.064,
+          "init_write_ms": 137.436,
+          "reset_ms": 0.064,
+          "direct_write_ms": 0.018
+        },
+        "note": "per_call_ms is one roadrunner call; per_run_totals_ms multiplies it by how many such calls one bind makes for this model"
+      }
+    }
+  },
+  "fixture_cases": {
+    "icg-liver-function": {
+      "in_fixture": 8,
+      "runnable": 8,
+      "refused_by_runner": []
+    },
+    "pravastatin-pbpk": {
+      "in_fixture": 7,
+      "runnable": 7,
+      "refused_by_runner": []
+    }
+  },
+  "break_even": {
+    "icg-liver-function": {
+      "warm_ms": 2.346,
+      "compile_ms": 44.0,
+      "roadrunner_import_ms": 75.515
+    },
+    "pravastatin-pbpk": {
+      "warm_ms": 150.638,
+      "compile_ms": 104.0,
+      "roadrunner_import_ms": 65.119
+    }
+  },
+  "finished_utc": "2026-12-24T19:11:00.670819+00:00"
+}

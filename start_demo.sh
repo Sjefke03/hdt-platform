@@ -9,6 +9,7 @@
 #   --skip-push   Skip push (model images must already be in the registry)
 #   --skip-edes   Skip build + push of EDES container images
 #   --skip-tm     Skip build + push of test_models container images
+#   --rust        Run the platform services from code/rust instead of the Python ones
 #
 # Prerequisites: docker (with compose v2), curl
 
@@ -27,6 +28,7 @@ NO_BUILD=false
 SKIP_PUSH=false
 SKIP_EDES=false
 SKIP_TM=false
+RUST=false
 
 for arg in "$@"; do
     case "$arg" in
@@ -35,6 +37,7 @@ for arg in "$@"; do
         --skip-push) SKIP_PUSH=true ;;
         --skip-edes) SKIP_EDES=true ;;
         --skip-tm)   SKIP_TM=true ;;
+        --rust)      RUST=true ;;
         *) printf 'Unknown flag: %s\n' "$arg" >&2; exit 1 ;;
     esac
 done
@@ -42,6 +45,11 @@ done
 # ── Load .env ─────────────────────────────────────────────────────────────────
 ENV_FILE="$CODE_DIR/.env"
 [ -f "$ENV_FILE" ] && { set -a; source "$ENV_FILE"; set +a; }
+
+# Every `docker compose` call below reads these; the separator is set because it differs on Windows.
+if $RUST; then
+    export COMPOSE_PATH_SEPARATOR=":" COMPOSE_FILE="docker-compose.yml:docker-compose.rust.yml"
+fi
 
 REGISTRY_PORT="${REGISTRY_PORT:-8005}"
 REGISTRY="localhost:${REGISTRY_PORT}"

@@ -1,0 +1,4 @@
+*
+!shared/registry.yaml
+!rust
+rust/target

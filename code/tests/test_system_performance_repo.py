@@ -13,21 +13,30 @@ from shared.orm_models import (
     OrchestratorState, RunnerState, WorkflowExecution, WorkflowRun,
 )
 
-NOW = datetime.now(timezone.utc)
+def _now():
+    """Read the clock per row, not once at import.
+
+    These ages are compared against a freshness TTL by the repository, so a
+    module-level _now() makes the module's verdict depend on how long the *rest* of
+    the suite took before it: an "age_s=3" heartbeat is stale once more than a
+    minute of other tests has gone by (the opt-in sbml reference cross-check
+    takes two and a half).
+    """
+    return datetime.now(timezone.utc)
 
 
 def _orch(s, instance_id, age_s, status="ACTIVE"):
     s.add(OrchestratorState(
         instance_id=instance_id, status=status,
-        last_heartbeat=NOW - timedelta(seconds=age_s),
-        started_at=NOW - timedelta(seconds=age_s + 100),
+        last_heartbeat=_now() - timedelta(seconds=age_s),
+        started_at=_now() - timedelta(seconds=age_s + 100),
     ))
 
 
 def _runner(s, runner_id, age_s, status="ACTIVE"):
     s.add(RunnerState(
         runner_id=runner_id, status=status,
-        last_heartbeat=NOW - timedelta(seconds=age_s),
+        last_heartbeat=_now() - timedelta(seconds=age_s),
     ))
 
 
@@ -37,9 +46,9 @@ def _wf(s, status, created_age=None, finished_age=None):
         service_request_id=sr, user_id="u", cwl={}, workflow_inputs={},
         step_outputs={}, completed_steps=[], run_to_inputs={}, step_order_counter=0,
         status=status,
-        created_at=NOW - timedelta(seconds=created_age) if created_age else NOW,
-        finished_at=NOW - timedelta(seconds=finished_age) if finished_age else None,
-        updated_at=NOW,
+        created_at=_now() - timedelta(seconds=created_age) if created_age else _now(),
+        finished_at=_now() - timedelta(seconds=finished_age) if finished_age else None,
+        updated_at=_now(),
     ))
     return sr
 
@@ -47,8 +56,8 @@ def _wf(s, status, created_age=None, finished_age=None):
 def _run(s, sr, step_id, dispatched_age, finished_age, execution_ms, status="COMPLETE"):
     s.add(WorkflowRun(
         run_id=uuid.uuid4(), service_request_id=sr, step_id=step_id,
-        dispatched_at=NOW - timedelta(seconds=dispatched_age),
-        finished_at=(NOW - timedelta(seconds=finished_age)) if finished_age is not None else None,
+        dispatched_at=_now() - timedelta(seconds=dispatched_age),
+        finished_at=(_now() - timedelta(seconds=finished_age)) if finished_age is not None else None,
         execution_ms=execution_ms, status=status,
     ))
 
