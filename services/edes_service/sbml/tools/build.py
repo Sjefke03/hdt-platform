@@ -276,10 +276,8 @@ def build_service(scenario):
         (SERVICE / f"workflow/service_manifest_{scenario}_prediction.json").read_text())
     base["service_id"] += "-sbml"
     base["name"] += " (SBML)"
-    base["description"] += " Runs the SBML version of the predictor."
+    base["description"] += " A copy for benchmarks/rust_port/sbml_e2e.py; not part of the demo."
     base["workflow_definition"]["label"] += " (SBML)"
-    base["workflow_definition"]["steps"]["predict"]["run"] = \
-        f"edes-{scenario}-predictor-sbml:{VERSION}"
     return base
 
 

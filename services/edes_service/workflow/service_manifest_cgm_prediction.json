@@ -1,8 +1,8 @@
 {
   "service_id": "edes-cgm-prediction",
   "name": "EDES CGM Meal Prediction",
-  "version": "1.0.0",
-  "description": "Prediction service for the CGM scenario. Fires when a meal dose is logged (HDT-EDES-MEAL-DOSE) and forecasts the post-meal glucose/insulin response using the latest CGM fitted parameters (required; produced by the CGM estimation service). No raw CGM data is needed.",
+  "version": "1.1.0",
+  "description": "Prediction service for the CGM scenario. Fires when a meal dose is logged (HDT-EDES-MEAL-DOSE) and forecasts the post-meal glucose/insulin response using the latest CGM fitted parameters (required; produced by the CGM estimation service). No raw CGM data is needed. Runs the SBML predictor, inside executable_runners.",
   "ontology_version_tag": "HDT-EDES-1.0.0",
   "workflow_definition": {
     "cwlVersion": "HDT-CWL-1.1",
@@ -21,7 +21,7 @@
     },
     "steps": {
       "predict": {
-        "run": "edes-cgm-predictor:1.0.0",
+        "run": "edes-cgm-predictor-sbml:1.0.0",
         "when": "inputs.pretrained_params != null",
         "in": {
           "HDT-EDES-PARAMS":    "pretrained_params",

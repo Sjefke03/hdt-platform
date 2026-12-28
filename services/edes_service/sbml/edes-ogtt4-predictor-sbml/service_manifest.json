@@ -1,8 +1,8 @@
 {
   "service_id": "edes-ogtt4-prediction-sbml",
   "name": "EDES OGTT4 Meal Prediction (SBML)",
-  "version": "1.0.0",
-  "description": "Prediction service for the OGTT4 scenario. Fires when a meal dose is logged (HDT-EDES-MEAL-DOSE) and forecasts the post-meal glucose/insulin response using the latest OGTT4 fitted parameters (required, incl. free k8; produced by the OGTT4 estimation service). No raw OGTT data is needed. Runs the SBML version of the predictor.",
+  "version": "1.1.0",
+  "description": "Prediction service for the OGTT4 scenario. Fires when a meal dose is logged (HDT-EDES-MEAL-DOSE) and forecasts the post-meal glucose/insulin response using the latest OGTT4 fitted parameters (required, incl. free k8; produced by the OGTT4 estimation service). No raw OGTT data is needed. Runs the SBML predictor, inside executable_runners. A copy for benchmarks/rust_port/sbml_e2e.py; not part of the demo.",
   "ontology_version_tag": "HDT-EDES-1.0.0",
   "workflow_definition": {
     "cwlVersion": "HDT-CWL-1.1",

@@ -7,21 +7,21 @@ a container.
 
 | Executable | Same answers as | Service |
 |---|---|---|
-| `edes-cgm-predictor-sbml` | `edes-cgm-predictor` | `edes-cgm-prediction-sbml` |
-| `edes-ogtt3-predictor-sbml` | `edes-ogtt3-predictor` | `edes-ogtt3-prediction-sbml` |
-| `edes-ogtt4-predictor-sbml` | `edes-ogtt4-predictor` | `edes-ogtt4-prediction-sbml` |
+| `edes-cgm-predictor-sbml` | `edes-cgm-predictor` | `edes-cgm-prediction` |
+| `edes-ogtt3-predictor-sbml` | `edes-ogtt3-predictor` | `edes-ogtt3-prediction` |
+| `edes-ogtt4-predictor-sbml` | `edes-ogtt4-predictor` | `edes-ogtt4-prediction` |
 
 Inputs, outputs, bounds and defaults are those of the Docker predictors. One thing differs: the
 series are sampled every minute, not at the time points the Julia solver happened to choose.
 
-`start_demo.sh` registers all three next to the Docker ones. Nobody is enrolled in them, so to use one:
+The prediction services run these since their version 1.1.0, so every logged meal and every what-if
+prediction uses them. The Docker predictors are still registered, as the reference. To go back to one,
+change `run` in `../workflow/service_manifest_<scenario>_prediction.json` and raise the service's version:
+an uploaded version cannot be changed.
 
-```bash
-curl -X POST localhost:18000/user/enroll -H 'Content-Type: application/json' \
-  -d '{"user_id": "user-001", "service_id": "edes-ogtt3-prediction-sbml"}'
-```
-
-A user enrolled in both versions gets two predictions per meal, written to the same terms.
+Each `service_manifest.json` here is a copy of that service under its own name, for
+`benchmarks/rust_port/sbml_e2e.py`. The demo does not register it: a user enrolled in both would get
+two predictions per meal, written to the same terms.
 
 ## What stays in Docker
 
