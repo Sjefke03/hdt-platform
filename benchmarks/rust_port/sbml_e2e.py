@@ -2,6 +2,7 @@
 """The `sbml` executable format end to end, on whichever stack is up.
 
     python sbml_e2e.py <path to hdt-test-models/sbml_models> [--runs 20] [--out file.json]
+    python seed.py && python sbml_e2e.py ../../services/edes_service/sbml   # EDES, whose ontology the seed uploads
 
 Uploads the packaged SBML models and their one-step services through `management_api`,
 runs each model's reference cases as real workflow requests through the queue, checks the
@@ -32,14 +33,15 @@ def sql(query):
 
 def upload(models, slugs):
     """Ontology, the SBML executables with their documents inlined, and their services."""
-    status, body = call("POST", MGMT + "/ontology/upload",
-                        {"ontology": json.loads((models / "ontology/sbml_ontology.json").read_text())})
-    assert status < 300, (status, body)
+    ontology = models / "ontology/sbml_ontology.json"
+    if ontology.exists():
+        status, body = call("POST", MGMT + "/ontology/upload", {"ontology": json.loads(ontology.read_text())})
+        assert status < 300, (status, body)
     for slug in slugs:
         manifest = json.loads((models / slug / "manifest.json").read_text())
         # `document_path` is the packaging shorthand; the platform stores documents, not paths.
-        manifest["executable"]["sbml"].pop("document_path", None)
-        manifest["executable"]["sbml"]["document"] = (models / slug / "model.xml").read_text()
+        path = manifest["executable"]["sbml"].pop("document_path", "model.xml")
+        manifest["executable"]["sbml"]["document"] = (models / slug / path).read_text()
         status, body = call("POST", MGMT + "/executable/upload", {"manifest": manifest}, timeout=120)
         assert status < 300, (slug, status, body)
     for _ in range(200):
@@ -56,6 +58,14 @@ def upload(models, slugs):
         assert status < 300, (slug, status, body)
         services.append(manifest["service_id"])
     return services
+
+
+def service_inputs(models, slug, inputs):
+    """A fixture's inputs are the runner's; a request names the service's. The step's `in:`
+    says which is which."""
+    manifest = json.loads((models / slug / "service_manifest.json").read_text())
+    (step,) = manifest["workflow_definition"]["steps"].values()
+    return {source: inputs[key] for key, source in step["in"].items() if key in inputs}
 
 
 def one_run(user, service, inputs, run_id):
@@ -135,13 +145,14 @@ def main():
         stages = []
         wall = []
         for i, case in enumerate(cases):
-            outputs, stage, ms = one_run(f"{slug}-case-{i}", service, case["inputs"], f"{slug}-case-{i}")
+            outputs, stage, ms = one_run(f"{slug}-case-{i}", service, service_inputs(models, slug, case["inputs"]), f"{slug}-case-{i}")
             worst = max(worst, compare(outputs, case, fixture["tolerance"], f"{slug}/{case['name']}"))
             stages.append(stage)
             wall.append(ms)
         # Repeats of the first case: a warm cache, which is the steady state of a replica.
+        first = service_inputs(models, slug, cases[0]["inputs"])
         for i in range(args.runs):
-            _, stage, ms = one_run(f"{slug}-warm-{i}", service, cases[0]["inputs"], f"{slug}-warm-{i}")
+            _, stage, ms = one_run(f"{slug}-warm-{i}", service, first, f"{slug}-warm-{i}")
             stages.append(stage)
             wall.append(ms)
         median = lambda key: statistics.median([float(s.get(key) or 0) for s in stages[len(cases):]])

@@ -10,7 +10,8 @@ fn read(path: &std::path::Path) -> Result<Value> {
 }
 
 
-/// Run every case of every model in `root` (a checkout of `hdt-test-models/sbml_models`) and
+/// Run every case of every model in `root` (a checkout of `hdt-test-models/sbml_models`, or
+/// this repository's `services/edes_service/sbml`) and
 /// compare it with that model's reference fixture, within the fixture's own tolerances.
 /// Returns `(cases, checks, failures)`; `report` is called with one line per case.
 pub fn check(root: &std::path::Path, report: &mut dyn FnMut(String)) -> Result<(usize, usize, Vec<String>)> {
@@ -28,7 +29,9 @@ pub fn check(root: &std::path::Path, report: &mut dyn FnMut(String)) -> Result<(
         let fixture = read(&path)?;
         let manifest = read(&root.join(&slug).join("manifest.json"))?;
         let mut spec = manifest["executable"]["sbml"].clone();
-        let document = std::fs::read_to_string(root.join(&slug).join("model.xml"))?;
+        // The path is relative to the manifest: the EDES predictors share one document.
+        let document = spec["document_path"].as_str().unwrap_or("model.xml");
+        let document = std::fs::read_to_string(root.join(&slug).join(document))?;
         spec["document"] = json!(document);
         let tolerance = &fixture["tolerance"];
         let (srel, sabs) = (

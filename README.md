@@ -94,6 +94,7 @@ Tear down with `docker compose -f code/docker-compose.yml down` (add `-v` to als
 code/           # Platform microservices, both React frontends, DB migrations, shared libs
 services/       # Model services (built into Docker images):
                 #   edes_service/          Julia glucose/insulin engine (9 images)
+                #                          and its predictors as SBML (sbml/)
                 #   test_service/          4 cardiorespiratory models
                 #   baseline_service/      naive baseline predictor (tournament control)
                 #   flat_baseline_service/ flat baseline predictor

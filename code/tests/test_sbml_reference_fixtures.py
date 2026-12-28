@@ -7,9 +7,12 @@ documentation/v4/executable-formats.md §3. Agreeing with them is the only
 evidence that the spec says what both implementations think it says — and the
 same evidence the Rust port will be held to (§6.5).
 
-This is a heavy test: five real whole-body models, ~0.3–1 s of LLVM JIT each and
-one integration per case. It is therefore **skipped unless** HDT_SBML_MODELS
-points at the `sbml_models` directory of a checkout of hdt-test-models:
+The EDES predictors (services/edes_service/sbml) are held to the same bar, against
+the Julia model they were converted from, and always run: they are in this
+repository and compile in milliseconds. The König models are a heavy test, five
+real whole-body models, ~0.3–1 s of LLVM JIT each and one integration per case.
+They are therefore **skipped unless** HDT_SBML_MODELS points at the `sbml_models`
+directory of a checkout of hdt-test-models:
 
     HDT_SBML_MODELS=/path/to/hdt-test-models/sbml_models \\
         PYTHONPATH=code python -m pytest code/tests/test_sbml_reference_fixtures.py -v
@@ -27,33 +30,40 @@ from executable_runners.sbml_utils import clear_cache, run_sbml
 
 pytest.importorskip("roadrunner", reason="libroadrunner not installed")
 
-_MODELS_DIR = os.environ.get("HDT_SBML_MODELS", "")
-_REFERENCE_DIR = os.path.join(_MODELS_DIR, "reference") if _MODELS_DIR else ""
+_EDES_DIR = os.path.join(os.path.dirname(__file__), "..", "..",
+                         "services", "edes_service", "sbml")
 
-pytestmark = pytest.mark.skipif(
-    not _MODELS_DIR or not os.path.isdir(_REFERENCE_DIR),
-    reason="set HDT_SBML_MODELS to hdt-test-models/sbml_models to run the cross-check",
-)
+
+def _models():
+    """slug → the directory its model, manifest and reference live under."""
+    found = {}
+    for root in (_EDES_DIR, os.environ.get("HDT_SBML_MODELS", "")):
+        reference = os.path.join(root, "reference")
+        if root and os.path.isdir(reference):
+            found.update({f[:-5]: root for f in os.listdir(reference) if f.endswith(".json")})
+    return found
+
+
+_MODELS = _models()
 
 
 def _slugs():
-    if not os.path.isdir(_REFERENCE_DIR):
-        return []
-    return sorted(f[:-5] for f in os.listdir(_REFERENCE_DIR) if f.endswith(".json"))
+    return sorted(_MODELS)
 
 
 def _load(slug):
     """The fixture and the runnable spec for one model, with the document inlined
     exactly as `executable_manager` inlines it for a runner."""
-    with open(os.path.join(_REFERENCE_DIR, slug + ".json"), encoding="utf-8") as fh:
+    root = _MODELS[slug]
+    with open(os.path.join(root, "reference", slug + ".json"), encoding="utf-8") as fh:
         fixture = json.load(fh)
-    base = os.path.join(_MODELS_DIR, slug)
+    base = os.path.join(root, slug)
     with open(os.path.join(base, "manifest.json"), encoding="utf-8") as fh:
         manifest = json.load(fh)
     spec = manifest["executable"]["sbml"]
-    with open(os.path.join(base, "model.xml"), encoding="utf-8") as fh:
+    path = os.path.join(base, spec.pop("document_path", "model.xml"))
+    with open(path, encoding="utf-8") as fh:
         spec["document"] = fh.read()
-    spec.pop("document_path", None)
     return fixture, spec
 
 

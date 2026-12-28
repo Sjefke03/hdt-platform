@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version1/core" level="3" version="1">
+  <model id="edes" name="EDES glucose-insulin model" substanceUnits="mmol" timeUnits="min" volumeUnits="litre" extentUnits="mmol">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <h1>EDES: Eindhoven Diabetes Education Simulator</h1>
+        <p>Glucose and insulin after an oral carbohydrate load. This is the model of
+services/edes_service/src/model.jl (function edesode!) in SBML, equation for equation.</p>
+        <p>Model: Maas AH et al., J Diabetes Sci Technol 2015;9(2):282-292,
+doi:10.1177/1932296814562607; equations as revised by Rozendaal YJ et al., Model-based analysis
+of postprandial glycemic response dynamics for different types of food, Clinical Nutrition
+Experimental 2018. See services/edes_service/EDES_Explained.pdf.</p>
+        <p>Body weight has no effect on the result: Vg is 17 l divided by body weight, and the
+equations only use Vg multiplied by body weight.</p>
+      </body>
+    </notes>
+    <listOfUnitDefinitions>
+      <unitDefinition id="min">
+        <listOfUnits>
+          <unit kind="second" exponent="1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="per_min">
+        <listOfUnits>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmol">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="-3" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mg">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="-3" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mg_per_min">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="-3" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mU">
+        <listOfUnits>
+          <unit kind="item" exponent="1" scale="-3" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmol_per_l">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="-3" multiplier="1"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mU_per_l">
+        <listOfUnits>
+          <unit kind="item" exponent="1" scale="-3" multiplier="1"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmol_per_l_min">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="-3" multiplier="1"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mU_per_l_min">
+        <listOfUnits>
+          <unit kind="item" exponent="1" scale="-3" multiplier="1"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmol_per_mU_min">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="-3" multiplier="1"/>
+          <unit kind="item" exponent="-1" scale="-3" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mU_per_mmol_min">
+        <listOfUnits>
+          <unit kind="item" exponent="1" scale="-3" multiplier="1"/>
+          <unit kind="mole" exponent="-1" scale="-3" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mU_per_mmol">
+        <listOfUnits>
+          <unit kind="item" exponent="1" scale="-3" multiplier="1"/>
+          <unit kind="mole" exponent="-1" scale="-3" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmol_per_mg">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="-3" multiplier="1"/>
+          <unit kind="gram" exponent="-1" scale="-3" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="l_per_min">
+        <listOfUnits>
+          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="l_per_kg">
+        <listOfUnits>
+          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="kilogram" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment id="V" name="plasma (glucose distribution volume)" spatialDimensions="3" size="17" units="litre" constant="true"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species id="Ggut" name="glucose in the gut" compartment="V" initialAmount="0" substanceUnits="mg" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species id="Gpl" name="plasma glucose" compartment="V" substanceUnits="mmol" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="Ipl" name="plasma insulin" compartment="V" substanceUnits="mU" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species id="Irem" name="interstitial (remote) insulin" compartment="V" initialConcentration="0" substanceUnits="mU" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter id="k1" name="rate of gastric emptying (fitted)" value="0.015" units="per_min" constant="true"/>
+      <parameter id="k2" name="glucose appearance from the gut" value="0.28" units="per_min" constant="true"/>
+      <parameter id="k3" name="suppression of hepatic glucose release by plasma glucose" value="0.00607" units="per_min" constant="true"/>
+      <parameter id="k4" name="suppression of hepatic glucose release by remote insulin" value="0.000235" units="mmol_per_mU_min" constant="true"/>
+      <parameter id="k5" name="insulin-dependent glucose uptake into tissue (fitted)" value="0.05" units="mmol_per_mU_min" constant="true"/>
+      <parameter id="k6" name="insulin production, proportional term (fitted)" value="1.55" units="mU_per_mmol_min" constant="true"/>
+      <parameter id="k7" name="insulin production, integral term" value="1.15" units="mU_per_mmol" constant="true"/>
+      <parameter id="k8" name="insulin production, derivative term (fitted in ogtt4)" value="7.25" units="mU_per_mmol_min" constant="true"/>
+      <parameter id="k9" name="outflow of plasma insulin to the remote compartment" value="0.0383" units="per_min" constant="true"/>
+      <parameter id="k10" name="degradation of remote insulin" value="0.284" units="per_min" constant="true"/>
+      <parameter id="tau_i" name="time constant of the integral term" value="31" units="min" constant="true"/>
+      <parameter id="tau_d" name="time constant of the derivative term" value="3" units="min" constant="true"/>
+      <parameter id="beta" name="insulin conversion factor" value="1" units="dimensionless" constant="true"/>
+      <parameter id="Gren" name="renal threshold for glucose" value="9" units="mmol_per_l" constant="true"/>
+      <parameter id="EGPb" name="basal endogenous glucose production" value="0.043" units="mmol_per_l_min" constant="true"/>
+      <parameter id="Km" name="Michaelis constant of glucose uptake" value="13.2" units="mmol_per_l" constant="true"/>
+      <parameter id="f_G" name="conversion of glucose from mg to mmol" value="0.005551" units="mmol_per_mg" constant="true"/>
+      <parameter id="c1" name="renal glucose clearance above the threshold" value="0.1" units="l_per_min" constant="true"/>
+      <parameter id="sigma" name="shape of the gastric emptying curve" value="1.4" units="dimensionless" constant="true"/>
+      <parameter id="Dmeal" name="carbohydrate load" value="75000" units="mg" constant="true"/>
+      <parameter id="BW" name="body weight" value="70" units="kilogram" constant="true"/>
+      <parameter id="Gb" name="basal plasma glucose, set point and initial value" value="5.4" units="mmol_per_l" constant="true"/>
+      <parameter id="Ib" name="basal plasma insulin, set point and initial value" value="7.9" units="mU_per_l" constant="true"/>
+      <parameter id="Vg" name="glucose distribution volume per kg body weight" units="l_per_kg" constant="false"/>
+      <parameter id="meal" name="glucose entering the gut from the stomach" units="mg_per_min" constant="false"/>
+      <parameter id="g_liv" name="net hepatic glucose flux" units="mmol_per_l_min" constant="false"/>
+      <parameter id="g_gut" name="glucose appearing from the gut" units="mmol_per_l_min" constant="false"/>
+      <parameter id="u_ii" name="insulin-independent glucose uptake" units="mmol_per_l_min" constant="false"/>
+      <parameter id="u_id" name="insulin-dependent glucose uptake" units="mmol_per_l_min" constant="false"/>
+      <parameter id="u_ren" name="renal glucose excretion" units="mmol_per_l_min" constant="false"/>
+      <parameter id="dGpl" name="rate of change of plasma glucose" units="mmol_per_l_min" constant="false"/>
+      <parameter id="i_pnc" name="pancreatic insulin production (PID controller)" units="mU_per_l_min" constant="false"/>
+      <parameter id="i_liv" name="hepatic insulin degradation" units="mU_per_l_min" constant="false"/>
+      <parameter id="i_int" name="insulin transport to the interstitium" units="mU_per_l_min" constant="false"/>
+    </listOfParameters>
+    <listOfInitialAssignments>
+      <initialAssignment symbol="Gpl">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <ci> Gb </ci>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Ipl">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <ci> Ib </ci>
+        </math>
+      </initialAssignment>
+    </listOfInitialAssignments>
+    <listOfRules>
+      <assignmentRule variable="Vg">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> V </ci>
+            <ci> BW </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="meal">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> sigma </ci>
+            <ci> k1 </ci>
+            <apply>
+              <power/>
+              <apply>
+                <times/>
+                <ci> k1 </ci>
+                <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/time"> time </csymbol>
+              </apply>
+              <apply>
+                <minus/>
+                <ci> sigma </ci>
+                <cn type="integer"> 1 </cn>
+              </apply>
+            </apply>
+            <apply>
+              <exp/>
+              <apply>
+                <minus/>
+                <apply>
+                  <power/>
+                  <apply>
+                    <times/>
+                    <ci> k1 </ci>
+                    <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/time"> time </csymbol>
+                  </apply>
+                  <ci> sigma </ci>
+                </apply>
+              </apply>
+            </apply>
+            <ci> Dmeal </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="g_liv">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <minus/>
+            <apply>
+              <minus/>
+              <ci> EGPb </ci>
+              <apply>
+                <times/>
+                <ci> k3 </ci>
+                <apply>
+                  <minus/>
+                  <ci> Gpl </ci>
+                  <ci> Gb </ci>
+                </apply>
+              </apply>
+            </apply>
+            <apply>
+              <times/>
+              <ci> k4 </ci>
+              <ci> beta </ci>
+              <ci> Irem </ci>
+            </apply>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="g_gut">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> k2 </ci>
+            <apply>
+              <divide/>
+              <ci> f_G </ci>
+              <apply>
+                <times/>
+                <ci> Vg </ci>
+                <ci> BW </ci>
+              </apply>
+            </apply>
+            <ci> Ggut </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="u_ii">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> EGPb </ci>
+            <apply>
+              <divide/>
+              <apply>
+                <plus/>
+                <ci> Km </ci>
+                <ci> Gb </ci>
+              </apply>
+              <ci> Gb </ci>
+            </apply>
+            <apply>
+              <divide/>
+              <ci> Gpl </ci>
+              <apply>
+                <plus/>
+                <ci> Km </ci>
+                <ci> Gpl </ci>
+              </apply>
+            </apply>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="u_id">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> k5 </ci>
+            <ci> beta </ci>
+            <ci> Irem </ci>
+            <apply>
+              <divide/>
+              <ci> Gpl </ci>
+              <apply>
+                <plus/>
+                <ci> Km </ci>
+                <ci> Gpl </ci>
+              </apply>
+            </apply>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="u_ren">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version1/core">
+          <piecewise>
+            <piece>
+              <apply>
+                <times/>
+                <apply>
+                  <divide/>
+                  <ci> c1 </ci>
+                  <apply>
+                    <times/>
+                    <ci> Vg </ci>
+                    <ci> BW </ci>
+                  </apply>
+                </apply>
+                <apply>
+                  <minus/>
+                  <ci> Gpl </ci>
+                  <ci> Gren </ci>
+                </apply>
+              </apply>
+              <apply>
+                <gt/>
+                <ci> Gpl </ci>
+                <ci> Gren </ci>
+              </apply>
+            </piece>
+            <otherwise>
+              <cn sbml:units="mmol_per_l_min" type="integer"> 0 </cn>
+            </otherwise>
+          </piecewise>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="dGpl">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <minus/>
+            <apply>
+              <minus/>
+              <apply>
+                <minus/>
+                <apply>
+                  <plus/>
+                  <ci> g_liv </ci>
+                  <ci> g_gut </ci>
+                </apply>
+                <ci> u_ii </ci>
+              </apply>
+              <ci> u_id </ci>
+            </apply>
+            <ci> u_ren </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="i_pnc">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <apply>
+              <plus/>
+              <apply>
+                <times/>
+                <ci> k6 </ci>
+                <apply>
+                  <minus/>
+                  <ci> Gpl </ci>
+                  <ci> Gb </ci>
+                </apply>
+              </apply>
+              <apply>
+                <times/>
+                <apply>
+                  <divide/>
+                  <ci> k7 </ci>
+                  <ci> tau_i </ci>
+                </apply>
+                <ci> Gb </ci>
+              </apply>
+              <apply>
+                <times/>
+                <ci> k8 </ci>
+                <ci> tau_d </ci>
+                <ci> dGpl </ci>
+              </apply>
+            </apply>
+            <ci> beta </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="i_liv">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> k7 </ci>
+              <ci> Gb </ci>
+              <ci> Ipl </ci>
+            </apply>
+            <apply>
+              <times/>
+              <ci> beta </ci>
+              <ci> tau_i </ci>
+              <ci> Ib </ci>
+            </apply>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="i_int">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> k9 </ci>
+            <apply>
+              <minus/>
+              <ci> Ipl </ci>
+              <ci> Ib </ci>
+            </apply>
+          </apply>
+        </math>
+      </assignmentRule>
+      <rateRule variable="Ggut">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <minus/>
+            <ci> meal </ci>
+            <apply>
+              <times/>
+              <ci> k2 </ci>
+              <ci> Ggut </ci>
+            </apply>
+          </apply>
+        </math>
+      </rateRule>
+      <rateRule variable="Gpl">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <ci> dGpl </ci>
+        </math>
+      </rateRule>
+      <rateRule variable="Ipl">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <minus/>
+            <apply>
+              <minus/>
+              <ci> i_pnc </ci>
+              <ci> i_liv </ci>
+            </apply>
+            <ci> i_int </ci>
+          </apply>
+        </math>
+      </rateRule>
+      <rateRule variable="Irem">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <minus/>
+            <ci> i_int </ci>
+            <apply>
+              <times/>
+              <ci> k10 </ci>
+              <ci> Irem </ci>
+            </apply>
+          </apply>
+        </math>
+      </rateRule>
+    </listOfRules>
+  </model>
+</sbml>

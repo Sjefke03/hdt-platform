@@ -324,6 +324,18 @@ for dir in edes-cgm-estimator  edes-ogtt3-estimator  edes-ogtt4-estimator \
     upload "/executable/upload" "$EDES_DIR/$dir/manifest.json" "manifest"
 done
 
+# The same predictors as SBML documents, which run inside executable_runners instead of a
+# container. The API takes the document itself, not a path to it, so it goes in as base64.
+info "Uploading EDES SBML manifests..."
+SBML_DOCUMENT=$(tr -d '\r' < "$EDES_DIR/sbml/edes.xml" | base64 | tr -d '\n')
+for dir in edes-cgm-predictor-sbml edes-ogtt3-predictor-sbml edes-ogtt4-predictor-sbml; do
+    inlined=$(mktemp -d)/$dir.json
+    sed "s|\"document_path\": \"[^\"]*\"|\"document_base64\": \"$SBML_DOCUMENT\"|" \
+        "$EDES_DIR/sbml/$dir/manifest.json" > "$inlined"
+    upload "/executable/upload" "$inlined" "manifest"
+    rm -r "$(dirname "$inlined")"
+done
+
 info "Uploading baseline model manifests..."
 for dir in baseline-estimator baseline-cumulative; do
     upload "/executable/upload" "$BASELINE_DIR/$dir/manifest.json" "manifest"
@@ -353,6 +365,10 @@ for f in "$EDES_DIR/workflow"/service_manifest_cgm.json \
          "$EDES_DIR/workflow"/service_manifest_ogtt3_prediction.json \
          "$EDES_DIR/workflow"/service_manifest_ogtt4_prediction.json; do
     upload "/service/upload" "$f" "service_manifest"
+done
+# The SBML predictors' services: nobody is enrolled, so nothing fires until someone is.
+for dir in edes-cgm-predictor-sbml edes-ogtt3-predictor-sbml edes-ogtt4-predictor-sbml; do
+    upload "/service/upload" "$EDES_DIR/sbml/$dir/service_manifest.json" "service_manifest"
 done
 # baseline: ONE consolidated service (calibrate + accumulate), glucose-only — a cheap
 # non-EDES comparator that competes in the same OGTT panel trigger + glucose tournament.
