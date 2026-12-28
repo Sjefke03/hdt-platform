@@ -99,6 +99,17 @@ def test_resolve_parameters_rejects_structured_input():
                            {"glucose": {"value": 5.5, "unit": "mmol/l"}})
 
 
+def test_a_stored_scalar_arrives_wrapped_and_counts_as_its_number():
+    """The platform sends a person's stored scalar as {"value": x}, to a parameter and to
+    a formula alike."""
+    entries = [{"input": "bw", "target": "BW", "default": 75}]
+    wrapped = {"bw": {"value": 60}}
+    resolved = resolve_parameters(entries, wrapped)
+    assert resolved == {"BW": 60.0}
+    assert resolve_derived([{"target": "DOSE", "formula": "0.5 * bw"}], wrapped,
+                           resolved, entries) == {"DOSE": 30.0}
+
+
 def test_resolve_parameters_rejects_boolean():
     with pytest.raises(ValueError, match="boolean"):
         resolve_parameters([{"input": "flag", "target": "F"}], {"flag": True})

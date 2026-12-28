@@ -166,7 +166,9 @@ the workflow's `in:` mapping produced). A `parameters` entry binds a model targe
 2 `"const": <number>` — a fixed value;
 3. nothing but a `default` — used when the input is absent.
 
-Values are **numbers**. A series-valued input is not a parameter; a model that needs a driving
+Values are **numbers**, plain or in the platform's own wrapper for a stored scalar observation,
+`{ "value": 75000 }` (what a trigger and the frontends send). An object with anything else in it
+is a structured value and needs a dotted path. A series-valued input is not a parameter; a model that needs a driving
 trace takes it through `assignments` (see §7, not yet implemented) or is left to the Docker
 format.
 

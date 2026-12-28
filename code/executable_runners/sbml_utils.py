@@ -321,6 +321,16 @@ def _lookup_input(inputs: dict, name: str):
     return node
 
 
+def _unwrap_scalar(value: Any) -> Any:
+    """`{"value": x}` → `x`: how the platform hands over a stored scalar observation
+    (`user_data_manager` on a trigger, the frontends' input registry on a request),
+    already in the model's unit. Exactly that shape — an object that also names a unit
+    or a time is a structured value, and stays one."""
+    if isinstance(value, dict) and value.keys() == {"value"}:
+        return value["value"]
+    return value
+
+
 def _as_number(value: Any, what: str) -> float:
     """Parameters are numbers. A structured value (an observation object, a
     series) is not silently reduced to one — the manifest says which member it
@@ -361,7 +371,8 @@ def resolve_parameters(parameters: List[dict], inputs: dict) -> Dict[str, float]
         if entry.get("const") is not None:
             value = _as_number(entry["const"], f"{what} const")
         else:
-            raw = _lookup_input(inputs, entry["input"]) if entry.get("input") else None
+            raw = (_unwrap_scalar(_lookup_input(inputs, entry["input"]))
+                   if entry.get("input") else None)
             if raw is None:
                 if entry.get("default") is None:
                     source = f" (input '{entry['input']}')" if entry.get("input") else ""
@@ -404,12 +415,14 @@ def partition_parameters(parameters: List[dict]) -> Tuple[List[dict], List[dict]
 
 
 def _numeric_inputs(inputs: dict) -> Dict[str, float]:
-    """The plainly-numeric top-level inputs, usable as names in a `derived`
-    formula. Non-numeric and nested inputs are left out rather than coerced."""
+    """The numeric top-level inputs, usable as names in a `derived` formula: a plain
+    number, or the platform's `{"value": x}` around one. Non-numeric and nested inputs
+    are left out rather than coerced."""
     names: Dict[str, float] = {}
     for key, value in (inputs or {}).items():
         if not isinstance(key, str) or not key.isidentifier():
             continue
+        value = _unwrap_scalar(value)
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             continue
         if math.isfinite(float(value)):
@@ -434,7 +447,7 @@ def defaulted_input_values(parameters: List[dict], inputs: dict) -> Dict[str, fl
         key = entry.get("input")
         if not key or not isinstance(key, str) or not key.isidentifier():
             continue
-        if _lookup_input(inputs, key) is not None:
+        if _unwrap_scalar(_lookup_input(inputs, key)) is not None:
             continue                    # the request carries it; it wins
         if entry.get("default") is None:
             continue

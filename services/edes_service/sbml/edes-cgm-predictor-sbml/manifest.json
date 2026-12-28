@@ -1,0 +1,161 @@
+{
+  "executable_id": "edes-cgm-predictor-sbml",
+  "name": "EDES CGM Carbohydrate Predictor (SBML)",
+  "version": "1.0.0",
+  "description": "Forward-simulates plasma glucose and insulin response to a carbohydrate load using pre-fitted EDES parameters (CGM scenario, k8 fixed). Requires HDT-EDES-PARAMS from a prior estimator run. The same model as edes-cgm-predictor, as an SBML document that runs in the runner's own process instead of a container.",
+  "ontology_version_tag": "HDT-EDES-1.0.0",
+  "executable": {
+    "format": "sbml",
+    "sbml": {
+      "document_path": "../edes.xml",
+      "checksum": "sha256:b479146b03767966a3dbd3c9b256963729706e1d0bff2dbef852f1371458f088",
+      "simulation": {
+        "start": 0,
+        "end": 240,
+        "steps": 240,
+        "integrator": "cvode",
+        "absolute_tolerance": 1e-10,
+        "relative_tolerance": 1e-08,
+        "steady_state": false,
+        "time_scale": 1.0,
+        "max_wall_ms": 10000
+      },
+      "parameters": [
+        {
+          "input": "HDT-EDES-PARAMS.k1",
+          "target": "k1",
+          "unit": "1/min",
+          "min": 0.001,
+          "max": 0.1
+        },
+        {
+          "input": "HDT-EDES-PARAMS.k5",
+          "target": "k5",
+          "unit": "mmol/mU/min",
+          "min": 0.001,
+          "max": 0.15
+        },
+        {
+          "input": "HDT-EDES-PARAMS.k6",
+          "target": "k6",
+          "unit": "mU/mmol/min",
+          "min": 0.5,
+          "max": 5.0
+        },
+        {
+          "target": "k8",
+          "unit": "mU/mmol/min",
+          "const": 7.25
+        },
+        {
+          "input": "HDT-EDES-MEAL-DOSE",
+          "target": "Dmeal",
+          "unit": "mg",
+          "default": 75000.0
+        },
+        {
+          "input": "29463-7",
+          "target": "BW",
+          "unit": "kg",
+          "default": 70.0
+        },
+        {
+          "target": "Gb",
+          "unit": "mmol/L",
+          "const": 6.1,
+          "apply": "initial"
+        },
+        {
+          "target": "Ib",
+          "unit": "mU/L",
+          "const": 7.9,
+          "apply": "initial"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "plasma_glucose_sim",
+          "selection": "[Gpl]",
+          "unit": "mmol/L",
+          "kind": "series"
+        },
+        {
+          "name": "plasma_insulin_sim",
+          "selection": "[Ipl]",
+          "unit": "mU/L",
+          "kind": "series"
+        },
+        {
+          "name": "gut_glucose_sim",
+          "selection": "Ggut",
+          "unit": "mg",
+          "kind": "series"
+        },
+        {
+          "name": "interstitium_insulin_sim",
+          "selection": "[Irem]",
+          "unit": "mU/L",
+          "kind": "series"
+        }
+      ],
+      "provenance": {
+        "source_repository": "https://github.com/Sjefke03/EDES_container",
+        "source_path": "src/model.jl",
+        "license": "NOASSERTION",
+        "attribution": "Maas AH et al. (2015) and Rozendaal YJ et al. (2018), Eindhoven Diabetes Education Simulator",
+        "doi": "10.1177/1932296814562607"
+      }
+    }
+  },
+  "definitions": [
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-EDES-CGM-PARAMS",
+      "name": "pretrained_params",
+      "description": "Pre-fitted EDES parameters from a CGM estimator run",
+      "required": true
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "29463-7",
+      "name": "body_weight",
+      "description": "Patient body weight",
+      "required": false
+    },
+    {
+      "type": "INPUT",
+      "ontology_term_code": "HDT-EDES-MEAL-DOSE",
+      "name": "meal_dose",
+      "description": "Carbohydrate load to simulate (default 75 g)",
+      "required": false
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-PLASMA-GLUCOSE",
+      "name": "plasma_glucose_sim",
+      "description": "Predicted plasma glucose trajectory over 240 min",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-PLASMA-INSULIN",
+      "name": "plasma_insulin_sim",
+      "description": "Predicted plasma insulin trajectory over 240 min",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-GUT-GLUCOSE",
+      "name": "gut_glucose_sim",
+      "description": "Predicted gut glucose absorption over 240 min",
+      "required": true
+    },
+    {
+      "type": "OUTPUT",
+      "ontology_term_code": "HDT-EDES-INTERSTITIUM-INSULIN",
+      "name": "interstitium_insulin_sim",
+      "description": "Predicted interstitium insulin over 240 min",
+      "required": true
+    }
+  ]
+}

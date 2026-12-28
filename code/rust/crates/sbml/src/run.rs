@@ -101,9 +101,24 @@ fn target_of(entry: &Map<String, Value>) -> Option<&str> {
     entry.get("target").and_then(Value::as_str)
 }
 
+/// `{"value": x}` → `x`: how the platform hands over a stored scalar observation
+/// (`user_data_manager` on a trigger, the frontends' input registry on a request), already in
+/// the model's unit. Exactly that shape: an object that also names a unit or a time is a
+/// structured value, and stays one.
+fn unwrap_scalar(value: &Value) -> &Value {
+    match value.as_object() {
+        Some(object) if object.len() == 1 => object.get("value").unwrap_or(value),
+        _ => value,
+    }
+}
+
 /// Find an input by name: a plain key first, then a dotted path into a grouped observation.
 /// A term code can itself contain dots, which is why the flat key is tried first.
 fn lookup<'a>(inputs: &'a Value, name: &str) -> Option<&'a Value> {
+    find(inputs, name).map(unwrap_scalar)
+}
+
+fn find<'a>(inputs: &'a Value, name: &str) -> Option<&'a Value> {
     if let Some(found) = inputs.get(name) {
         return Some(found);
     }
@@ -214,7 +229,7 @@ fn formula_names(
     if let Some(object) = inputs.as_object() {
         for (key, value) in object {
             if is_name(key) {
-                if let Value::Number(n) = value {
+                if let Value::Number(n) = unwrap_scalar(value) {
                     if let Some(v) = n.as_f64().filter(|v| v.is_finite()) {
                         names.insert(key.clone(), v);
                     }
@@ -588,6 +603,19 @@ mod tests {
         assert_eq!(lookup(&inputs, "113076002.29463-7"), Some(&json!(72)));
         assert_eq!(lookup(&inputs, "profile.bw"), Some(&json!(61)));
         assert_eq!(lookup(&inputs, "nothing"), None);
+    }
+
+    #[test]
+    fn a_stored_scalar_arrives_wrapped_and_counts_as_its_number() {
+        let spec = json!([{"input": "bw", "target": "BW", "default": 75}]);
+        let entries = entries(&spec);
+        let wrapped = json!({"bw": {"value": 60}});
+        let resolved = resolve(&entries, &wrapped, Apply::Direct).unwrap();
+        assert_eq!(resolved, [("BW".to_owned(), 60.0)]);
+        assert_eq!(formula_names(&entries, &wrapped, &resolved).unwrap().get("bw"), Some(&60.0));
+        let with_unit = json!({"bw": {"value": 60, "unit": "lb"}});
+        let err = resolve(&entries, &with_unit, Apply::Direct).unwrap_err();
+        assert!(err.to_string().contains("dotted path"), "{err}");
     }
 
     fn entries(value: &Value) -> Vec<&Map<String, Value>> {
