@@ -42,8 +42,9 @@ if HERE not in sys.path:
 
 import collect_perf as cp  # noqa: E402
 
-# Default workload = the real EDES model (thesis-relevant), a single heavy Julia predict step, so
-# 1 service == 1 executable run (no 4-step pipeline). Fired self-contained via /executable/run: the CGM
+# Default workload = the real EDES model (thesis-relevant), a single predict step, so 1 service ==
+# 1 executable run (no 4-step pipeline). Version 1.1.0 of this service runs SBML inside the runner;
+# the recorded results are of 1.0.0, a Julia container per step. Fired self-contained via /executable/run: the CGM
 # params bundle is a direct workflow input (fetched at runtime from a calibrated user), plus a fixed
 # meal dose + body weight — no stored calibration state needed.
 DEFAULT_SERVICE = "edes-cgm-prediction"

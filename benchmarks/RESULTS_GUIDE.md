@@ -74,6 +74,10 @@ Two workloads appear across the folders, and they change how the figures read:
 | `edes-cgm-prediction` | The real EDES CGM predictor — one heavy Julia predict step | **1 step = 1 workflow** |
 | `cardiorespiratory-assessment` | A light 4-step demo pipeline | **4 steps per workflow** |
 
+> `edes-cgm-prediction` runs the predictor as SBML, inside the runner, since its version 1.1.0. The
+> recorded results used version 1.0.0, which started a Julia container per step. Do not compare new
+> measurements of this service with them.
+
 For the EDES workload, 1 service = 1 executable run, so the timeline's in-flight lines and the
 "services in flight" line coincide. For the cardio workload, the left-axis in-flight lines count
 individual **steps**, so they run ~4× the whole-workflow count.

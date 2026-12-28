@@ -61,7 +61,7 @@ deployment overhead (image resolve/pull + container create/start + IO injection/
     ("code", "viz.plot_perop_cost(mx)"),
 
     ("md", """## 5 · Closed-loop control timeline (bound requests → saturate → drain)
-The default workload is the real **EDES CGM predictor** (`edes-cgm-prediction`) — one heavy Julia step per
+The default workload is the real **EDES CGM predictor** (`edes-cgm-prediction`) — one predict step (a Julia container before service version 1.1.0, SBML since) per
 call, so **1 service = 1 executable run = 1 request** (the granularities coincide; for a multi-step service
 the left-axis lines would count individual steps). Every series:
 - **LEFT axis — requests in flight:**

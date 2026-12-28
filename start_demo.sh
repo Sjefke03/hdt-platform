@@ -325,7 +325,8 @@ for dir in edes-cgm-estimator  edes-ogtt3-estimator  edes-ogtt4-estimator \
 done
 
 # The same predictors as SBML documents, which run inside executable_runners instead of a
-# container. The API takes the document itself, not a path to it, so it goes in as base64.
+# container. The prediction services run these. The API takes the document itself, not a path to
+# it, so it goes in as base64.
 info "Uploading EDES SBML manifests..."
 SBML_DOCUMENT=$(tr -d '\r' < "$EDES_DIR/sbml/edes.xml" | base64 | tr -d '\n')
 for dir in edes-cgm-predictor-sbml edes-ogtt3-predictor-sbml edes-ogtt4-predictor-sbml; do
@@ -365,10 +366,6 @@ for f in "$EDES_DIR/workflow"/service_manifest_cgm.json \
          "$EDES_DIR/workflow"/service_manifest_ogtt3_prediction.json \
          "$EDES_DIR/workflow"/service_manifest_ogtt4_prediction.json; do
     upload "/service/upload" "$f" "service_manifest"
-done
-# The SBML predictors' services: nobody is enrolled, so nothing fires until someone is.
-for dir in edes-cgm-predictor-sbml edes-ogtt3-predictor-sbml edes-ogtt4-predictor-sbml; do
-    upload "/service/upload" "$EDES_DIR/sbml/$dir/service_manifest.json" "service_manifest"
 done
 # baseline: ONE consolidated service (calibrate + accumulate), glucose-only — a cheap
 # non-EDES comparator that competes in the same OGTT panel trigger + glucose tournament.

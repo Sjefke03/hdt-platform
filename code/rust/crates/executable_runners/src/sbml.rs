@@ -5,7 +5,7 @@
 use std::time::Instant;
 
 use hdt_shared::json::Obj;
-use hdt_shared::{bail, Result, Value};
+use hdt_shared::{bail, log, Result, Value};
 
 #[derive(Clone, Default)]
 pub struct SbmlRuntime;
@@ -21,6 +21,8 @@ impl SbmlRuntime {
                  document inlined, so an empty one means the stored version has none"
             );
         }
+        let checksum = sbml.get("checksum").and_then(Value::as_str).unwrap_or("none");
+        log!("INFO", "executable_id={id} -> sbml document={checksum}");
         // Integration is CPU-bound and synchronous, and a runner replica runs one step at a
         // time; off the event loop so a heartbeat still goes out while a model integrates.
         let (sbml, inputs, name) = (sbml.clone(), inputs.clone(), id.to_owned());
